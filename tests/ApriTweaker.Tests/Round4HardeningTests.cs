@@ -645,4 +645,54 @@ public sealed class Round4HardeningTests : IDisposable
         public string? PickSavePs1Path(string defaultFileName) => null;
         public string? PickFolder(string? initialDirectory = null) => null;
     }
+
+    [Fact]
+    public async Task ToolboxViewModel_CommandExceptions_ReportErrorAndResetBusyState()
+    {
+        var runner = new ThrowingCommandRunner(new System.ComponentModel.Win32Exception("winget.exe missing"));
+        var snackbars = new List<string>();
+        var vm = new ToolboxViewModel(
+            new ToolboxServices(runner),
+            new NoopRestorePointService(),
+            (msg, _, _) => snackbars.Add(msg),
+            fileDialogs: new NoopFileDialogService());
+
+        vm.WingetOnlineQuery = "7zip";
+        await vm.SearchWingetOnlineCommand.ExecuteAsync(null);
+
+        Assert.False(vm.IsBusy);
+        Assert.NotEmpty(snackbars);
+        Assert.Contains("winget.exe missing", snackbars[^1]);
+        if (System.Windows.Application.Current is null)
+        {
+            Assert.Contains("[Error]", vm.ConsoleOutput);
+            Assert.Contains("winget.exe missing", vm.ConsoleOutput);
+        }
+
+        snackbars.Clear();
+        await vm.RefreshInstalledWingetCommand.ExecuteAsync(null);
+        Assert.NotEmpty(snackbars);
+        Assert.Contains("winget.exe missing", snackbars[^1]);
+    }
+
+    private sealed class ThrowingCommandRunner(Exception exception) : ICommandRunner
+    {
+        public Task<(int ExitCode, string StdOut, string StdErr)> RunAsync(
+            string command,
+            bool usePowerShell = false,
+            Action<CommandOutputLine>? onOutput = null,
+            CancellationToken ct = default) => Task.FromException<(int, string, string)>(exception);
+
+        public Task<(int ExitCode, string StdOut, string StdErr)> RunExecutableAsync(
+            string executablePath,
+            IReadOnlyList<string> arguments,
+            Action<CommandOutputLine>? onOutput = null,
+            CancellationToken ct = default) => Task.FromException<(int, string, string)>(exception);
+    }
+
+    private sealed class NoopRestorePointService : IRestorePointService
+    {
+        public Task<(bool Success, string Message)> CreateRestorePointAsync(string description, CancellationToken ct = default) =>
+            Task.FromResult((true, "OK"));
+    }
 }

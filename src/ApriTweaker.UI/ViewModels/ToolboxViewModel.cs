@@ -347,6 +347,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
 
     private static string L(string ru, string en) => AppLocalization.Pick(ru, en);
 
+    private void ReportCommandError(Exception ex, string? context = null)
+    {
+        var msg = string.IsNullOrWhiteSpace(context) ? ex.Message : $"{context}: {ex.Message}";
+        AppendConsole($"[Error] {msg}");
+        _showSnackbar(msg, null, null);
+    }
+
     private void RunSafe(Task task, string context)
     {
         _ = ObserveAsync(task, context);
@@ -541,6 +548,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
             foreach (var app in list) AllWin32Apps.Add(app);
             ApplyWin32Filter();
         }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
+        }
         finally
         {
             _isLoadingWin32 = false;
@@ -616,6 +630,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
         try
         {
             await RefreshHostsCoreAsync();
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
         }
         finally
         {
@@ -774,6 +795,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
         {
             await RefreshPathEntriesCoreAsync();
         }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
+        }
         finally
         {
             _isLoadingPath = false;
@@ -865,6 +893,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
             PowerPlans.Clear();
             foreach (var p in list) PowerPlans.Add(p);
         }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
+        }
         finally
         {
             _isLoadingPowerPlans = false;
@@ -887,6 +922,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
                 foreach (var p in list) PowerPlans.Add(p);
             }
         }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
+        }
         finally
         {
             IsBusy = false;
@@ -904,6 +946,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
             AllServices.Clear();
             foreach (var s in list) AllServices.Add(new ServiceInspectorItemViewModel(s));
             ApplyServicesFilter();
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
         }
         finally
         {
@@ -926,6 +975,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
                 item.StatusLabel = targetStart ? L("Работает", "Running") : L("Остановлена", "Stopped");
             }
             _showSnackbar(msg, null, null);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
         }
         finally
         {
@@ -955,6 +1011,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
             if (ok) item.StartMode = mode;
             _showSnackbar(msg, null, null);
         }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
+        }
         finally
         {
             IsBusy = false;
@@ -969,6 +1032,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
         try
         {
             await RefreshCleanerCoreAsync();
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
         }
         finally
         {
@@ -1010,6 +1080,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
             _showSnackbar(L($"Освобождено {freedLabel} (удалено файлов: {deleted}).", $"Freed {freedLabel} ({deleted} files removed)."), null, null);
             await RefreshCleanerCoreAsync();
         }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
+        }
         finally
         {
             IsBusy = false;
@@ -1039,6 +1116,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
             StartupEntries.Clear();
             foreach (var item in list) StartupEntries.Add(new StartupItemViewModel(item));
             ApplyStartupFilter();
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
         }
         finally
         {
@@ -1139,6 +1223,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
             foreach (var item in list) AppXPackages.Add(new SelectableAppXViewModel(item));
             ApplyAppXFilter();
         }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
+        }
         finally
         {
             _isLoadingAppX = false;
@@ -1176,6 +1267,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
             ApplyAppXFilter();
             _showSnackbar(L($"Удалено приложений: {removed} из {selected.Count}.", $"Removed apps: {removed} of {selected.Count}."), null, null);
         }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
+        }
         finally
         {
             IsBusy = false;
@@ -1190,6 +1288,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
         try
         {
             await RefreshDnsCoreAsync();
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
         }
         finally
         {
@@ -1229,6 +1334,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
             }
             _showSnackbar(L("Бенчмарк DNS завершён.", "DNS benchmark complete."), null, null);
         }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
+        }
         finally
         {
             IsBusy = false;
@@ -1252,6 +1364,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
             _showSnackbar(msg, null, null);
             if (ok) await RefreshDnsCoreAsync();
         }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
+        }
         finally
         {
             IsBusy = false;
@@ -1269,6 +1388,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
             _showSnackbar(msg, null, null);
             if (ok) await RefreshDnsCoreAsync();
         }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
+        }
         finally
         {
             IsBusy = false;
@@ -1285,6 +1411,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
             var updated = await _toolbox.QueryOptionalFeaturesAsync(ToolboxCatalog.GetOptionalFeatures(AppLocalization.CurrentLanguage));
             OptionalFeatures.Clear();
             foreach (var f in updated) OptionalFeatures.Add(new FeatureItemViewModel(f));
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
         }
         finally
         {
@@ -1322,6 +1455,15 @@ public sealed partial class ToolboxViewModel : ObservableObject
             }
             _showSnackbar(msg, null, null);
         }
+        catch (OperationCanceledException)
+        {
+            feature.RefreshIsEnabledBinding();
+        }
+        catch (Exception ex)
+        {
+            feature.RefreshIsEnabledBinding();
+            ReportCommandError(ex);
+        }
         finally
         {
             feature.IsUpdating = false;
@@ -1341,6 +1483,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
         try
         {
             await RefreshWingetStateCoreAsync(showToast: true);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
         }
         finally
         {
@@ -1379,6 +1528,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
             {
                 _showSnackbar(L($"Ничего не найдено в Winget по запросу «{query}».", $"No Winget packages found for \"{query}\"."), null, null);
             }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
         }
         finally
         {
@@ -1423,6 +1579,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
                     : L($"Ошибка удаления {app.Name}: {errDetail}", $"Failed to uninstall {app.Name}: {errDetail}"));
             _showSnackbar(msg, null, null);
         }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
+        }
         finally
         {
             IsBusy = false;
@@ -1454,6 +1617,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
                 null,
                 null);
         }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
+        }
         finally
         {
             IsBusy = false;
@@ -1482,6 +1652,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
                 null,
                 null);
         }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
+        }
         finally
         {
             IsBusy = false;
@@ -1500,6 +1677,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
             AppendConsole(consoleBanner);
             var (ok, msg) = await action(line => AppendConsole(line.Text), CancellationToken.None);
             _showSnackbar(ok ? successMessage : msg, null, null);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
         }
         finally
         {
@@ -1577,6 +1761,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
             }
             _showSnackbar(msg, null, null);
         }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
+        }
         finally
         {
             IsBusy = false;
@@ -1592,6 +1783,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
         {
             await ExplorerHelper.RestartExplorerAsync();
             _showSnackbar(L("Проводник Windows перезапущен.", "Windows Explorer restarted."), null, null);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
         }
         finally
         {
@@ -1717,6 +1915,13 @@ public sealed partial class ToolboxViewModel : ObservableObject
             var (code, _, _) = await _toolbox.RunRepairCommandAsync(command, usePowerShell, line => AppendConsole(line.Text));
             AppendConsole(L($"[Завершено, код выхода: {code}]", $"[Finished, exit code: {code}]"));
             _showSnackbar(L($"{label}: завершено (код {code}).", $"{label}: completed (exit code {code})."), null, null);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
         }
         finally
         {
