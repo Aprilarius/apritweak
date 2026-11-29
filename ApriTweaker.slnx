@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ApriTweaker.Catalog/ApriTweaker.Catalog.csproj" />
+    <Project Path="src/ApriTweaker.Core/ApriTweaker.Core.csproj" />
+    <Project Path="src/ApriTweaker.Engine/ApriTweaker.Engine.csproj" />
+    <Project Path="src/ApriTweaker.UI/ApriTweaker.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ApriTweaker.Tests/ApriTweaker.Tests.csproj" />
+  </Folder>
+</Solution>

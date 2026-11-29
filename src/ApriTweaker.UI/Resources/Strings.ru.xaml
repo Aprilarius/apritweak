@@ -1,0 +1,322 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Top App Bar & Search -->
+    <sys:String x:Key="S_AppSubtitle">Material 3 Windows Suite</sys:String>
+    <sys:String x:Key="S_RestartAdmin">Перезапуск (Admin)</sys:String>
+    <sys:String x:Key="S_NeedsRestart">Нужна перезагрузка</sys:String>
+    <sys:String x:Key="S_SearchPlaceholder">Поиск по всем твикам — Ctrl+F (Copilot, телеметрия, меню...)</sys:String>
+    <sys:String x:Key="S_TooltipTheme">Переключить Dark / Light тему</sys:String>
+    <sys:String x:Key="S_TooltipRefresh">Обновить статусы всех твиков</sys:String>
+    <sys:String x:Key="S_TooltipMinimize">Свернуть</sys:String>
+    <sys:String x:Key="S_TooltipMaximize">Развернуть / Восстановить</sys:String>
+    <sys:String x:Key="S_TooltipClose">Закрыть</sys:String>
+
+    <!-- Navigation Rail -->
+    <sys:String x:Key="S_NavDashboard">Обзор</sys:String>
+    <sys:String x:Key="S_NavTweaks">Твики</sys:String>
+    <sys:String x:Key="S_NavDebloat">Деблоат</sys:String>
+    <sys:String x:Key="S_NavNetworkDns">Сеть и DNS</sys:String>
+    <sys:String x:Key="S_NavToolbox">Утилиты</sys:String>
+    <sys:String x:Key="S_NavBackups">Бэкапы</sys:String>
+    <sys:String x:Key="S_NavDefenderSettings">Defender</sys:String>
+    <sys:String x:Key="S_NavWindowsUpdate">Обновления</sys:String>
+    <sys:String x:Key="S_NavAppearance">Тема M3</sys:String>
+
+    <!-- Dashboard -->
+    <sys:String x:Key="S_HeroTitle">Добро пожаловать в ApriTweaker</sys:String>
+    <sys:String x:Key="S_HeroDesc">Тонкая настройка Windows с автоматическим бэкапом исходного состояния и мгновенным откатом каждого изменения.</sys:String>
+    <sys:String x:Key="S_HeroOpenCatalog">Перейти к каталогу твиков</sys:String>
+    <sys:String x:Key="S_HeroRestorePoint">Создать точку восстановления</sys:String>
+    <sys:String x:Key="S_HeroExportProfile">Экспорт профиля</sys:String>
+    <sys:String x:Key="S_HeroImportProfile">Импорт профиля</sys:String>
+    <sys:String x:Key="S_HeroCopySummary">Копировать сводку ПК</sys:String>
+    <sys:String x:Key="S_HeroHtmlReport">Отчёт HTML</sys:String>
+    <sys:String x:Key="S_StatOf">из </sys:String>
+    <sys:String x:Key="S_StatApplied"> применено</sys:String>
+    <sys:String x:Key="S_SysStateHeader">Состояние системы</sys:String>
+    <sys:String x:Key="S_CardOs">ОПЕРАЦИОННАЯ СИСТЕМА</sys:String>
+    <sys:String x:Key="S_CardCpuGpu">ПРОЦЕССОР И ГРАФИКА</sys:String>
+    <sys:String x:Key="S_CardMemDisk">ПАМЯТЬ И ДИСК</sys:String>
+    <sys:String x:Key="S_CardRights">ПРАВА И СКАНИРОВАНИЕ</sys:String>
+    <sys:String x:Key="S_AdminFull">Администратор (Полный доступ)</sys:String>
+    <sys:String x:Key="S_StandardUser">Обычный режим (Только HKCU)</sys:String>
+    <sys:String x:Key="S_RestoreReady">Точки восстановления: Доступны</sys:String>
+    <sys:String x:Key="S_RestoreDisabled">Точки восстановления: Отключены</sys:String>
+    <sys:String x:Key="S_RefreshStates">Обновить статусы</sys:String>
+    <sys:String x:Key="S_PresetsTitle">Готовые пресеты в 1 клик</sys:String>
+    <sys:String x:Key="S_PresetsDesc">Перед применением вы увидите точный список изменений. Исходное состояние автоматически сохранится в бэкап.</sys:String>
+    <sys:String x:Key="S_PresetPreviewBtn">Предпросмотр и применение</sys:String>
+    <sys:String x:Key="S_CategoriesTitle">Разделы тонкой настройки</sys:String>
+
+    <!-- Tweaks View -->
+    <sys:String x:Key="S_TweaksTitle">Каталог твиков Windows</sys:String>
+    <sys:String x:Key="S_TweaksSubtitle">Каждый переключатель сначала делает бэкап исходного значения. Нажмите «Детали», чтобы увидеть ключи реестра и команды.</sys:String>
+    <sys:String x:Key="S_ShownCount">Показано: </sys:String>
+    <sys:String x:Key="S_RevertFiltered">Откатить выборку</sys:String>
+    <sys:String x:Key="S_ApplySafeFiltered">Применить безопасные</sys:String>
+    <sys:String x:Key="S_Rescan">Пересканировать</sys:String>
+    <sys:String x:Key="S_CatAll">Все категории</sys:String>
+    <sys:String x:Key="S_CatPrivacy">Приватность</sys:String>
+    <sys:String x:Key="S_CatAiDebloat">AI и Деблоат</sys:String>
+    <sys:String x:Key="S_CatInterface">Интерфейс</sys:String>
+    <sys:String x:Key="S_CatPerformance">Производительность</sys:String>
+    <sys:String x:Key="S_CatServices">Службы и задачи</sys:String>
+    <sys:String x:Key="S_CatNetwork">Сеть</sys:String>
+    <sys:String x:Key="S_CatSecurity">Безопасность</sys:String>
+    <sys:String x:Key="S_CatSystem">Система</sys:String>
+    <sys:String x:Key="S_StateAll">Любой статус</sys:String>
+    <sys:String x:Key="S_StateApplied">Только применённые</sys:String>
+    <sys:String x:Key="S_StateDefault">Не применённые</sys:String>
+    <sys:String x:Key="S_StateCustom">Изменено вручную</sys:String>
+    <sys:String x:Key="S_RiskAll">Все риски</sys:String>
+    <sys:String x:Key="S_RiskSafe">Безопасно</sys:String>
+    <sys:String x:Key="S_RiskModerate">Умеренный</sys:String>
+    <sys:String x:Key="S_RiskAdvanced">Продвинутый</sys:String>
+    <sys:String x:Key="S_RiskExpert">Эксперт</sys:String>
+    <sys:String x:Key="S_SortDefault">Порядок каталога</sys:String>
+    <sys:String x:Key="S_SortApplied">Сначала применённые</sys:String>
+    <sys:String x:Key="S_SortSafe">Сначала безопасные</sys:String>
+    <sys:String x:Key="S_SortAlpha">А–Я</sys:String>
+    <sys:String x:Key="S_FavoritesChip">★ Избранное</sys:String>
+    <sys:String x:Key="S_BtnRevert">Откатить</sys:String>
+    <sys:String x:Key="S_BtnDetails">Детали</sys:String>
+    <sys:String x:Key="S_RestartPcBadge">Перезагрузка ПК</sys:String>
+    <sys:String x:Key="S_RestartExplorerBadge">Перезапуск Проводника</sys:String>
+    <sys:String x:Key="S_EmptyTweaksTitle">По текущим фильтрам твики не найдены</sys:String>
+    <sys:String x:Key="S_EmptyTweaksDesc">Попробуйте изменить поисковый запрос или сбросить фильтры категорий и риска.</sys:String>
+    <sys:String x:Key="S_ResetFilters">Сбросить все фильтры</sys:String>
+
+    <!-- Status Labels -->
+    <sys:String x:Key="S_StatusApplied">Применено</sys:String>
+    <sys:String x:Key="S_StatusDefault">По умолчанию</sys:String>
+    <sys:String x:Key="S_StatusCustom">Изменено вручную</sys:String>
+    <sys:String x:Key="S_StatusUnsupported">Не поддерживается</sys:String>
+    <sys:String x:Key="S_StatusError">Ошибка</sys:String>
+    <sys:String x:Key="S_StatusChecking">Проверка...</sys:String>
+
+    <!-- Debloat / Network / Toolbox / Backups / Appearance Headers -->
+    <sys:String x:Key="S_DebloatTitle">Удаление программ и встроенных пакетов</sys:String>
+    <sys:String x:Key="S_DebloatSubtitle">Безопасная очистка встроенного bloatware (AppX) и деинсталляция классических программ Windows.</sys:String>
+    <sys:String x:Key="S_DebloatTabAppX">Встроенные AppX</sys:String>
+    <sys:String x:Key="S_DebloatTabWin32">Программы (Win32)</sys:String>
+    <sys:String x:Key="S_NetworkTitle">Сеть, DNS-бенчмарк и файл hosts</sys:String>
+    <sys:String x:Key="S_NetworkSubtitle">Измерьте реальную задержку DNS, переключите серверы в 1 клик или заблокируйте телеметрию через hosts с бэкапом.</sys:String>
+    <sys:String x:Key="S_NetTabDns">DNS и Бенчмарк</sys:String>
+    <sys:String x:Key="S_NetTabHosts">Редактор hosts и блокировка</sys:String>
+    <sys:String x:Key="S_ToolboxTitle">Утилиты, Очистка, Службы и Компоненты</sys:String>
+    <sys:String x:Key="S_ToolboxSubtitle">Комплексное обслуживание: очистка кэшей, автозагрузка, инспектор служб, схемы питания, Winget, WSL/Sandbox и переменная PATH.</sys:String>
+    <sys:String x:Key="S_BackupsTitle">Бэкапы, История и Профили</sys:String>
+    <sys:String x:Key="S_BackupsSubtitle">Каждый изменённый твик хранит точный снимок состояния до первого изменения. Вы можете откатить любой пункт или экспортировать профиль.</sys:String>
+    <sys:String x:Key="S_AppearanceTitle">Оформление Material Design 3 (Material You)</sys:String>
+    <sys:String x:Key="S_AppearanceSubtitle">Палитра автоматически рассчитывает гармоничные поверхности, контейнеры и контрастные акценты из выбранного базового цвета.</sys:String>
+    <sys:String x:Key="S_LanguageTitle">Язык интерфейса (Language)</sys:String>
+    <sys:String x:Key="S_LanguageDesc">Мгновенное переключение между русским и английским языком интерфейса.</sys:String>
+
+    <!-- Modals -->
+    <sys:String x:Key="S_Cancel">Отмена</sys:String>
+    <sys:String x:Key="S_CreateRestoreAndApply">Создать точку восстановления и применить</sys:String>
+    <sys:String x:Key="S_ApplyWithoutRestore">Применить без точки</sys:String>
+    <sys:String x:Key="S_HighRiskBanner">В выборке есть твики повышенного риска (Продвинутый / Эксперт). Рекомендуется создать точку восстановления.</sys:String>
+
+    <!-- Debloat Inner Controls -->
+    <sys:String x:Key="S_AppXRemoveSelected">Удалить выбранные</sys:String>
+    <sys:String x:Key="S_AppXSelectBloat">Выбрать весь мусор</sys:String>
+    <sys:String x:Key="S_RefreshList">Обновить список</sys:String>
+    <sys:String x:Key="S_ClearSelection">Снять выбор</sys:String>
+    <sys:String x:Key="S_HideCriticalAppX">Скрыть системные компоненты</sys:String>
+    <sys:String x:Key="S_AppXSearchHint">Поиск AppX пакета по имени или категории...</sys:String>
+    <sys:String x:Key="S_Win32SearchHint">Поиск установленной программы по названию или издателю...</sys:String>
+    <sys:String x:Key="S_Uninstall">Удалить</sys:String>
+
+    <!-- Network & DNS Inner Controls -->
+    <sys:String x:Key="S_Refresh">Обновить</sys:String>
+    <sys:String x:Key="S_ResetDhcp">Сброс на DHCP</sys:String>
+    <sys:String x:Key="S_BenchmarkDns">Бенчмарк пинга DNS</sys:String>
+    <sys:String x:Key="S_AdapterLabel">Адаптер:</sys:String>
+    <sys:String x:Key="S_ThreatFilter">Фильтр угроз</sys:String>
+    <sys:String x:Key="S_Apply">Применить</sys:String>
+    <sys:String x:Key="S_RestoreFromBackup">Восстановить из бэкапа</sys:String>
+    <sys:String x:Key="S_HostsTelemetryTitle">Блокировать домены телеметрии Microsoft в файле hosts</sys:String>
+    <sys:String x:Key="S_HostsTelemetryDesc">Добавляет управляемую секцию (0.0.0.0) для 18 телеметрических хостов. Перед изменением создаётся резервная копия hosts.baseline.bak.</sys:String>
+    <sys:String x:Key="S_HostDomainHint">Домен (например ads.example.com)</sys:String>
+    <sys:String x:Key="S_HostCommentHint">Комментарий (необязательно)</sys:String>
+    <sys:String x:Key="S_Add">Добавить</sys:String>
+    <sys:String x:Key="S_Delete">Удалить</sys:String>
+
+    <!-- Toolbox Tabs & Inner Controls -->
+    <sys:String x:Key="S_TbMaintenance">Обслуживание и оснастки</sys:String>
+    <sys:String x:Key="S_TbCleaner">Очистка кэшей</sys:String>
+    <sys:String x:Key="S_TbStartup">Автозагрузка</sys:String>
+    <sys:String x:Key="S_TbServices">Службы Windows</sys:String>
+    <sys:String x:Key="S_TbFeatures">Компоненты (WSL/Hyper-V)</sys:String>
+    <sys:String x:Key="S_TbWinget">Софт (Winget)</sys:String>
+    <sys:String x:Key="S_TbEnvPath">Переменные PATH</sys:String>
+    <sys:String x:Key="S_TbQuickMaint">Быстрое обслуживание и восстановление</sys:String>
+    <sys:String x:Key="S_TbQuickTools">Быстрый запуск системных оснасток</sys:String>
+    <sys:String x:Key="S_TbPowerPlans">Схемы электропитания Windows (Power Plans)</sys:String>
+    <sys:String x:Key="S_TbRefreshPlans">Обновить схемы</sys:String>
+    <sys:String x:Key="S_TbActivate">Активировать</sys:String>
+    <sys:String x:Key="S_TbActive">Активна</sys:String>
+    <sys:String x:Key="S_TbCleanerTitle">Анализатор и очистка системных кэшей</sys:String>
+    <sys:String x:Key="S_TbScan">Сканировать</sys:String>
+    <sys:String x:Key="S_TbCleanSelected">Очистить выбранное</sys:String>
+    <sys:String x:Key="S_TbStartupTitle">Программы в автозагрузке Windows (StartupApproved)</sys:String>
+    <sys:String x:Key="S_TbStartupSearchHint">Поиск программы в автозагрузке по названию или пути...</sys:String>
+    <sys:String x:Key="S_TbOpenFolder">Папка</sys:String>
+    <sys:String x:Key="S_TbServicesTitle">Инспектор всех служб Windows</sys:String>
+    <sys:String x:Key="S_TbRefreshServices">Обновить службы</sys:String>
+    <sys:String x:Key="S_TbRunningOnly">Только работающие</sys:String>
+    <sys:String x:Key="S_TbServicesSearchHint">Поиск службы по названию или системному имени...</sys:String>
+    <sys:String x:Key="S_TbFeaturesTitle">Компоненты Windows (Features)</sys:String>
+    <sys:String x:Key="S_TbCheckStates">Проверить статусы</sys:String>
+    <sys:String x:Key="S_TbWingetTitle">Быстрая установка программ (Winget)</sys:String>
+    <sys:String x:Key="S_TbWingetUpgradeAll">Обновить всё (winget upgrade)</sys:String>
+    <sys:String x:Key="S_TbWingetFilterHint">Фильтр каталога по названию или категории...</sys:String>
+    <sys:String x:Key="S_TbWingetIdHint">Любой Winget ID (напр. Valve.Steam)</sys:String>
+    <sys:String x:Key="S_TbInstallId">Установить ID</sys:String>
+    <sys:String x:Key="S_TbInstall">Установить</sys:String>
+    <sys:String x:Key="S_TbPathTitle">Редактор переменной среды PATH (User &amp; System)</sys:String>
+    <sys:String x:Key="S_TbCleanDeadPath">Очистить битые (User)</sys:String>
+    <sys:String x:Key="S_TbAddUserPath">Добавить в User PATH</sys:String>
+    <sys:String x:Key="S_TbNewPathHint">Новый путь для добавления в User PATH (например: C:\Tools\bin)</sys:String>
+    <sys:String x:Key="S_TbMissingOnDisk">Не найдено</sys:String>
+    <sys:String x:Key="S_TbConsoleTitle">ЖИВОЙ ВЫВОД ВЫПОЛНЕНИЯ</sys:String>
+
+    <!-- Backups & History Inner Controls -->
+    <sys:String x:Key="S_BackupsFolderBtn">Папка бэкапов</sys:String>
+    <sys:String x:Key="S_BackupsExportPs1Btn">Экспорт .ps1 скрипта</sys:String>
+    <sys:String x:Key="S_BackupsExportRollbackPs1Btn">Откат .ps1</sys:String>
+    <sys:String x:Key="S_DriftBannerTitle">Обнаружен сброс ранее применённых твиков</sys:String>
+    <sys:String x:Key="S_DriftBannerDesc">Некоторые сохранённые твики изменились (вероятно, после обновления Windows). Вы можете вернуть их в один клик.</sys:String>
+    <sys:String x:Key="S_DriftRestoreBtn">Восстановить</sys:String>
+    <sys:String x:Key="S_DriftDismissBtn">Забыть</sys:String>
+    <sys:String x:Key="S_DriftPreviewTitle">Восстановление сброшенных твиков</sys:String>
+    <sys:String x:Key="S_DriftPreviewDesc">Эти твики входили в ваш желаемый профиль, но сейчас сброшены.</sys:String>
+    <sys:String x:Key="S_DriftPreviewConfirm">Восстановить всё</sys:String>
+    <sys:String x:Key="S_DriftDismissedMsg">Список сброшенных твиков очищен.</sys:String>
+    <sys:String x:Key="S_BackupsRevertAllBtn">Откатить всё к исходному</sys:String>
+    <sys:String x:Key="S_BackupsSavedHeader">Сохранённые базовые бэкапы</sys:String>
+    <sys:String x:Key="S_BackupsEmptyText">Сохранённых бэкапов пока нет. Измените любой твик — здесь появится исходный снимок.</sys:String>
+    <sys:String x:Key="S_AuditLogHeader">Журнал аудита изменений</sys:String>
+    <sys:String x:Key="S_Clear">Очистить</sys:String>
+
+    <!-- Appearance Inner Controls -->
+    <sys:String x:Key="S_DarkModeTitle">Тёмная тема (Material 3 Dark)</sys:String>
+    <sys:String x:Key="S_DarkModeDesc">Комфортные глубокие поверхности с тональным возвышением для долгой работы.</sys:String>
+    <sys:String x:Key="S_WinAccentTitle">Dynamic Color из системного акцента Windows</sys:String>
+    <sys:String x:Key="S_WinAccentDesc">Подстраивает всю M3-палитру под акцентный цвет вашей темы Windows.</sys:String>
+    <sys:String x:Key="S_CompactCardsTitle">Компактный режим карточек твиков</sys:String>
+    <sys:String x:Key="S_CompactCardsDesc">Уменьшает отступы в списке твиков, чтобы на экране помещалось больше пунктов.</sys:String>
+    <sys:String x:Key="S_CustomHexLabel">Свой цвет акцента:</sys:String>
+    <sys:String x:Key="S_ApplyHexBtn">Применить HEX</sys:String>
+    <sys:String x:Key="S_PresetsPaletteHeader">Дизайнерские акценты Material You</sys:String>
+    <sys:String x:Key="S_SelectAccent">Выбрать акцент</sys:String>
+    <sys:String x:Key="S_PreviewTokensHeader">Превью активных M3-токенов и кнопок</sys:String>
+    <sys:String x:Key="S_AboutHotkeysHeader">О программе и горячие клавиши</sys:String>
+    <sys:String x:Key="S_AboutStorageInfo">Все базовые снимки реестра, файл hosts.baseline.bak, профиль-бэкапы и журнал аудита хранятся локально в %LocalAppData%\ApriTweaker\.</sys:String>
+    <sys:String x:Key="S_HotkeySearch">Ctrl + F — Глобальный поиск</sys:String>
+    <sys:String x:Key="S_HotkeyRescan">F5 — Пересканировать твики</sys:String>
+    <sys:String x:Key="S_HotkeyEsc">Esc — Закрыть диалог / очистить поиск</sys:String>
+
+    <!-- v1.4 Extra Maintenance, Cleaner, Services & History Labels -->
+    <sys:String x:Key="S_ActRestorePoint">Точка восстановления</sys:String>
+    <sys:String x:Key="S_ActRestartExplorer">Перезапустить Проводник</sys:String>
+    <sys:String x:Key="S_ActCleanTemp">Очистить %TEMP%</sys:String>
+    <sys:String x:Key="S_ActCleanWu">Очистить кэш обновлений</sys:String>
+    <sys:String x:Key="S_ActFlushNet">Сброс DNS и Winsock</sys:String>
+    <sys:String x:Key="S_ActBatteryReport">Отчёт о батарее</sys:String>
+    <sys:String x:Key="S_ToolRegedit">Редактор реестра</sys:String>
+    <sys:String x:Key="S_ToolServices">Службы</sys:String>
+    <sys:String x:Key="S_ToolDevMgmt">Диспетчер устройств</sys:String>
+    <sys:String x:Key="S_ToolTaskSchd">Планировщик задач</sys:String>
+    <sys:String x:Key="S_ToolResmon">Монитор ресурсов</sys:String>
+    <sys:String x:Key="S_ToolCleanMgr">Очистка диска</sys:String>
+    <sys:String x:Key="S_SvcAuto">Авто</sys:String>
+    <sys:String x:Key="S_SvcManual">Вручную</sys:String>
+    <sys:String x:Key="S_SvcDisabled">Откл.</sys:String>
+    <sys:String x:Key="S_SelectAll">Выбрать все</sys:String>
+    <sys:String x:Key="S_FilesSuffix"> файлов</sys:String>
+    <sys:String x:Key="S_HistorySearchHint">Поиск по журналу аудита...</sys:String>
+
+    <!-- v1.8 Winget 2.0 & Deep Debloat -->
+    <sys:String x:Key="S_TbWingetCheckInstalled">Проверить установленные</sys:String>
+    <sys:String x:Key="S_TbWingetExport">Экспорт списка</sys:String>
+    <sys:String x:Key="S_TbWingetImport">Импорт списка</sys:String>
+    <sys:String x:Key="S_TbWingetOnlineHint">Онлайн-поиск в репозитории Winget...</sys:String>
+    <sys:String x:Key="S_TbWingetSearchOnline">Найти в Winget</sys:String>
+    <sys:String x:Key="S_TbWingetOnlineResultsTitle">Результаты онлайн-поиска Winget</sys:String>
+    <sys:String x:Key="S_TbInstalledBadge">Установлено</sys:String>
+    <sys:String x:Key="S_DebloatTabDeep">Глубокий деблоат (OneDrive / Edge)</sys:String>
+    <sys:String x:Key="S_DeepOneDriveTitle">Полное удаление Microsoft OneDrive</sys:String>
+    <sys:String x:Key="S_DeepOneDriveDesc">Останавливает процесс OneDrive, запускает системный деинсталлятор OneDriveSetup.exe /uninstall, блокирует автозапуск через политику DisableFileSyncNGSC и убирает ярлык из Проводника.</sys:String>
+    <sys:String x:Key="S_DeepOneDriveUninstall">Удалить и заблокировать OneDrive</sys:String>
+    <sys:String x:Key="S_DeepOneDriveRestore">Восстановить OneDrive</sys:String>
+    <sys:String x:Key="S_DeepEdgeTitle">Глубокая зачистка фоновых служб Microsoft Edge</sys:String>
+    <sys:String x:Key="S_DeepEdgeDesc">Отключает службы обновления edgeupdate / edgeupdatem / ElevationService, задачи планировщика MicrosoftEdgeUpdateTaskMachine и фоновые политики (Startup Boost, Background Mode, боковую панель).</sys:String>
+    <sys:String x:Key="S_DeepEdgeDisable">Отключить службы и фон Edge</sys:String>
+    <sys:String x:Key="S_DeepEdgeRestore">Вернуть стандартный Edge</sys:String>
+
+    <!-- v1.9 Parametric, Custom JSON & Power Tuning -->
+    <sys:String x:Key="S_CustomJsonBtn">Свои JSON</sys:String>
+    <sys:String x:Key="S_TbPowerTuningHeader">Тонкая настройка питания (Active Plan)</sys:String>
+    <sys:String x:Key="S_PowerDisableParking">Отключить парковку ядер (AC)</sys:String>
+    <sys:String x:Key="S_PowerRestoreParking">Парковка ядер по умолчанию</sys:String>
+    <sys:String x:Key="S_PowerDisableUsbSuspend">Отключить сон USB (AC)</sys:String>
+    <sys:String x:Key="S_PowerRestoreUsbSuspend">Сон USB по умолчанию</sys:String>
+
+    <!-- v2.0 TrustedInstaller & Update Check -->
+    <sys:String x:Key="S_RunAsTrustedInstallerCheck">Выполнить с повышенным токеном TrustedInstaller (только для Expert, без обхода Tamper Protection)</sys:String>
+    <sys:String x:Key="S_CheckUpdatesBtn">Проверить обновления</sys:String>
+    <sys:String x:Key="S_OpenReleaseBtn">Открыть страницу релиза</sys:String>
+    <sys:String x:Key="S_UptimePrefix">Аптайм: </sys:String>
+    <sys:String x:Key="S_GbFreeSuffix"> ГБ свободно</sys:String>
+    <sys:String x:Key="S_FavoritesTooltip">Добавить в избранное</sys:String>
+    <sys:String x:Key="S_BuildPrefix"> (сборка </sys:String>
+    <sys:String x:Key="S_RevertAllPreviewTitle">Откатить все твики к исходному состоянию</sys:String>
+    <sys:String x:Key="S_RevertAllPreviewDesc">Все сохранённые базовые снимки ({0}) будут восстановлены в реестре и службах Windows.</sys:String>
+    <sys:String x:Key="S_RevertAllPreviewConfirm">Откатить всё</sys:String>
+    <sys:String x:Key="S_AuditApply">Применение</sys:String>
+    <sys:String x:Key="S_AuditRevert">Откат</sys:String>
+    <sys:String x:Key="S_AuditRestorePoint">Точка восстановления</sys:String>
+    <sys:String x:Key="S_AuditPresetApply">Пресет</sys:String>
+    <sys:String x:Key="S_AuditProfileImport">Импорт профиля</sys:String>
+    <sys:String x:Key="S_AuditError">Ошибка</sys:String>
+
+    <!-- Defender Settings / Achilles Method -->
+    <sys:String x:Key="S_DefenderTitle">Настройки Defender</sys:String>
+    <sys:String x:Key="S_DefenderSubtitle">Управление компонентами Windows Defender, политиками безопасности и сценариями восстановления.</sys:String>
+    <sys:String x:Key="S_DefenderTabAchilles">Achilles Метод</sys:String>
+    <sys:String x:Key="S_DefenderTabDefendnot">Defendnot (WSC)</sys:String>
+    <sys:String x:Key="S_DefenderTabRemover">Defender Remover</sys:String>
+    <sys:String x:Key="S_AchillesMethodHeader">Achilles Метод</sys:String>
+    <sys:String x:Key="S_AchillesExportCmd">Экспорт .cmd</sys:String>
+    <sys:String x:Key="S_AchillesLaunchMenu">Запустить скрипт</sys:String>
+    <sys:String x:Key="S_AchillesRunAction">Запустить</sys:String>
+    <sys:String x:Key="S_DefendnotDesc">Регистрация фиктивного антивируса через Windows Security Center (WSC API) — Windows сама переводит Defender в пассивный режим без удаления файлов.</sys:String>
+    <sys:String x:Key="S_DefendnotNameLabel">Отображаемое имя антивируса в WSC (--name)</sys:String>
+    <sys:String x:Key="S_DefendnotSilentHint">Запуск без отдельного окна консоли.</sys:String>
+    <sys:String x:Key="S_DefendnotDisableAutorunHint">Разовый запуск без создания задачи автозапуска.</sys:String>
+    <sys:String x:Key="S_DefendnotAutorunUserHint">Создать задачу автозапуска от имени текущего пользователя.</sys:String>
+    <sys:String x:Key="S_DefendnotFirewallHint">Также управлять состоянием встроенного брандмауэра Windows.</sys:String>
+    <sys:String x:Key="S_DefendnotActivateBtn">Активировать</sys:String>
+    <sys:String x:Key="S_DefendnotDisableBtn">Отключить (--disable)</sys:String>
+    <sys:String x:Key="S_RemoverDesc">Официальный скрипт ionuttbara/windows-defender-remover для полного удаления компонентов Defender и политик безопасности.</sys:String>
+
+    <!-- Windows Update -->
+    <sys:String x:Key="S_WuTitle">Windows Update</sys:String>
+    <sys:String x:Key="S_WuSubtitle">Управление службами обновлений Windows, паузой, отсрочкой обновлений и политиками драйверов.</sys:String>
+    <sys:String x:Key="S_WuRefreshBtn">Обновить статус</sys:String>
+    <sys:String x:Key="S_WuQuickControlHeader">Быстрое управление службами</sys:String>
+    <sys:String x:Key="S_WuEnableDefaultBtn">Включить (по умолчанию)</sys:String>
+    <sys:String x:Key="S_WuStopServicesBtn">Остановить службы</sys:String>
+    <sys:String x:Key="S_WuDisableAllBtn">Отключить полностью (WUB)</sys:String>
+    <sys:String x:Key="S_WuPauseHeader">Отложить обновления (Pause Updates)</sys:String>
+    <sys:String x:Key="S_WuPause7d">Пауза 7 дней</sys:String>
+    <sys:String x:Key="S_WuPause30d">Пауза 30 дней</sys:String>
+    <sys:String x:Key="S_WuPause365d">Пауза 365 дней</sys:String>
+    <sys:String x:Key="S_WuClearPauseBtn">Снять паузу</sys:String>
+    <sys:String x:Key="S_WuPoliciesHeader">Политики и твики Windows Update</sys:String>
+    <sys:String x:Key="S_WuToolsHeader">Инструменты с GitHub</sys:String>
+</ResourceDictionary>

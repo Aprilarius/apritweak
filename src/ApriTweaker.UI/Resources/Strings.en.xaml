@@ -1,0 +1,322 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Top App Bar & Search -->
+    <sys:String x:Key="S_AppSubtitle">Material 3 Windows Suite</sys:String>
+    <sys:String x:Key="S_RestartAdmin">Restart (Admin)</sys:String>
+    <sys:String x:Key="S_NeedsRestart">Restart Required</sys:String>
+    <sys:String x:Key="S_SearchPlaceholder">Search all tweaks — Ctrl+F (Copilot, telemetry, menu...)</sys:String>
+    <sys:String x:Key="S_TooltipTheme">Toggle Dark / Light theme</sys:String>
+    <sys:String x:Key="S_TooltipRefresh">Refresh all tweak states</sys:String>
+    <sys:String x:Key="S_TooltipMinimize">Minimize</sys:String>
+    <sys:String x:Key="S_TooltipMaximize">Maximize / Restore</sys:String>
+    <sys:String x:Key="S_TooltipClose">Close</sys:String>
+
+    <!-- Navigation Rail -->
+    <sys:String x:Key="S_NavDashboard">Overview</sys:String>
+    <sys:String x:Key="S_NavTweaks">Tweaks</sys:String>
+    <sys:String x:Key="S_NavDebloat">Debloat</sys:String>
+    <sys:String x:Key="S_NavNetworkDns">Network &amp; DNS</sys:String>
+    <sys:String x:Key="S_NavToolbox">Toolbox</sys:String>
+    <sys:String x:Key="S_NavBackups">Backups</sys:String>
+    <sys:String x:Key="S_NavDefenderSettings">Defender</sys:String>
+    <sys:String x:Key="S_NavWindowsUpdate">Updates</sys:String>
+    <sys:String x:Key="S_NavAppearance">M3 Theme</sys:String>
+
+    <!-- Dashboard -->
+    <sys:String x:Key="S_HeroTitle">Welcome to ApriTweaker</sys:String>
+    <sys:String x:Key="S_HeroDesc">Fine-tune Windows with automatic baseline backups and instant one-click rollback for every change.</sys:String>
+    <sys:String x:Key="S_HeroOpenCatalog">Open Tweak Catalog</sys:String>
+    <sys:String x:Key="S_HeroRestorePoint">Create Restore Point</sys:String>
+    <sys:String x:Key="S_HeroExportProfile">Export Profile</sys:String>
+    <sys:String x:Key="S_HeroImportProfile">Import Profile</sys:String>
+    <sys:String x:Key="S_HeroCopySummary">Copy PC Summary</sys:String>
+    <sys:String x:Key="S_HeroHtmlReport">HTML Report</sys:String>
+    <sys:String x:Key="S_StatOf">of </sys:String>
+    <sys:String x:Key="S_StatApplied"> applied</sys:String>
+    <sys:String x:Key="S_SysStateHeader">System Status</sys:String>
+    <sys:String x:Key="S_CardOs">OPERATING SYSTEM</sys:String>
+    <sys:String x:Key="S_CardCpuGpu">PROCESSOR &amp; GRAPHICS</sys:String>
+    <sys:String x:Key="S_CardMemDisk">MEMORY &amp; STORAGE</sys:String>
+    <sys:String x:Key="S_CardRights">PRIVILEGES &amp; SCAN</sys:String>
+    <sys:String x:Key="S_AdminFull">Administrator (Full Access)</sys:String>
+    <sys:String x:Key="S_StandardUser">Standard User (HKCU Only)</sys:String>
+    <sys:String x:Key="S_RestoreReady">System Restore: Available</sys:String>
+    <sys:String x:Key="S_RestoreDisabled">System Restore: Disabled</sys:String>
+    <sys:String x:Key="S_RefreshStates">Refresh States</sys:String>
+    <sys:String x:Key="S_PresetsTitle">One-Click Curated Presets</sys:String>
+    <sys:String x:Key="S_PresetsDesc">Preview the exact list of changes before applying. Baseline state is backed up automatically.</sys:String>
+    <sys:String x:Key="S_PresetPreviewBtn">Preview &amp; Apply</sys:String>
+    <sys:String x:Key="S_CategoriesTitle">Tuning Categories</sys:String>
+
+    <!-- Tweaks View -->
+    <sys:String x:Key="S_TweaksTitle">Windows Tweak Catalog</sys:String>
+    <sys:String x:Key="S_TweaksSubtitle">Every switch backs up your baseline first. Click Details to inspect exact registry paths and commands.</sys:String>
+    <sys:String x:Key="S_ShownCount">Showing: </sys:String>
+    <sys:String x:Key="S_RevertFiltered">Revert Filtered</sys:String>
+    <sys:String x:Key="S_ApplySafeFiltered">Apply Safe</sys:String>
+    <sys:String x:Key="S_Rescan">Rescan</sys:String>
+    <sys:String x:Key="S_CatAll">All Categories</sys:String>
+    <sys:String x:Key="S_CatPrivacy">Privacy</sys:String>
+    <sys:String x:Key="S_CatAiDebloat">AI &amp; Debloat</sys:String>
+    <sys:String x:Key="S_CatInterface">Interface</sys:String>
+    <sys:String x:Key="S_CatPerformance">Performance</sys:String>
+    <sys:String x:Key="S_CatServices">Services &amp; Tasks</sys:String>
+    <sys:String x:Key="S_CatNetwork">Network</sys:String>
+    <sys:String x:Key="S_CatSecurity">Security</sys:String>
+    <sys:String x:Key="S_CatSystem">System</sys:String>
+    <sys:String x:Key="S_StateAll">Any State</sys:String>
+    <sys:String x:Key="S_StateApplied">Applied Only</sys:String>
+    <sys:String x:Key="S_StateDefault">Not Applied</sys:String>
+    <sys:String x:Key="S_StateCustom">Custom / Modified</sys:String>
+    <sys:String x:Key="S_RiskAll">All Risks</sys:String>
+    <sys:String x:Key="S_RiskSafe">Safe</sys:String>
+    <sys:String x:Key="S_RiskModerate">Moderate</sys:String>
+    <sys:String x:Key="S_RiskAdvanced">Advanced</sys:String>
+    <sys:String x:Key="S_RiskExpert">Expert</sys:String>
+    <sys:String x:Key="S_SortDefault">Catalog Order</sys:String>
+    <sys:String x:Key="S_SortApplied">Applied First</sys:String>
+    <sys:String x:Key="S_SortSafe">Safe First</sys:String>
+    <sys:String x:Key="S_SortAlpha">A–Z</sys:String>
+    <sys:String x:Key="S_FavoritesChip">★ Favorites</sys:String>
+    <sys:String x:Key="S_BtnRevert">Revert</sys:String>
+    <sys:String x:Key="S_BtnDetails">Details</sys:String>
+    <sys:String x:Key="S_RestartPcBadge">PC Restart</sys:String>
+    <sys:String x:Key="S_RestartExplorerBadge">Restart Explorer</sys:String>
+    <sys:String x:Key="S_EmptyTweaksTitle">No tweaks match the current filters</sys:String>
+    <sys:String x:Key="S_EmptyTweaksDesc">Try adjusting your search query or resetting category and risk filters.</sys:String>
+    <sys:String x:Key="S_ResetFilters">Reset All Filters</sys:String>
+
+    <!-- Status Labels -->
+    <sys:String x:Key="S_StatusApplied">Applied</sys:String>
+    <sys:String x:Key="S_StatusDefault">Default</sys:String>
+    <sys:String x:Key="S_StatusCustom">Custom</sys:String>
+    <sys:String x:Key="S_StatusUnsupported">Unsupported</sys:String>
+    <sys:String x:Key="S_StatusError">Error</sys:String>
+    <sys:String x:Key="S_StatusChecking">Checking...</sys:String>
+
+    <!-- Debloat / Network / Toolbox / Backups / Appearance Headers -->
+    <sys:String x:Key="S_DebloatTitle">Apps &amp; Bloatware Removal</sys:String>
+    <sys:String x:Key="S_DebloatSubtitle">Safely remove built-in AppX bloatware and uninstall classic Win32 desktop applications.</sys:String>
+    <sys:String x:Key="S_DebloatTabAppX">Built-in AppX</sys:String>
+    <sys:String x:Key="S_DebloatTabWin32">Programs (Win32)</sys:String>
+    <sys:String x:Key="S_NetworkTitle">Network, DNS Benchmark &amp; Hosts Editor</sys:String>
+    <sys:String x:Key="S_NetworkSubtitle">Measure live DNS latency, switch servers in 1 click, or block telemetry in hosts with backup.</sys:String>
+    <sys:String x:Key="S_NetTabDns">DNS &amp; Benchmark</sys:String>
+    <sys:String x:Key="S_NetTabHosts">Hosts Editor &amp; Blocking</sys:String>
+    <sys:String x:Key="S_ToolboxTitle">Toolbox, Cleaner, Services &amp; Features</sys:String>
+    <sys:String x:Key="S_ToolboxSubtitle">All-in-one maintenance: cache cleaner, startup apps, services inspector, power plans, Winget, WSL/Sandbox, and PATH editor.</sys:String>
+    <sys:String x:Key="S_BackupsTitle">Backups, Audit History &amp; Profiles</sys:String>
+    <sys:String x:Key="S_BackupsSubtitle">Every modified tweak stores an exact pre-change snapshot. Revert any item or export a portable profile.</sys:String>
+    <sys:String x:Key="S_AppearanceTitle">Material Design 3 Theme (Material You)</sys:String>
+    <sys:String x:Key="S_AppearanceSubtitle">Generates harmonious tonal surfaces, containers, and accessible accents from your chosen seed color.</sys:String>
+    <sys:String x:Key="S_LanguageTitle">Interface Language</sys:String>
+    <sys:String x:Key="S_LanguageDesc">Instant switching between Russian and English interface languages.</sys:String>
+
+    <!-- Modals -->
+    <sys:String x:Key="S_Cancel">Cancel</sys:String>
+    <sys:String x:Key="S_CreateRestoreAndApply">Create Restore Point &amp; Apply</sys:String>
+    <sys:String x:Key="S_ApplyWithoutRestore">Apply Without Restore Point</sys:String>
+    <sys:String x:Key="S_HighRiskBanner">Selection includes Advanced or Expert tweaks. Creating a System Restore Point first is recommended.</sys:String>
+
+    <!-- Debloat Inner Controls -->
+    <sys:String x:Key="S_AppXRemoveSelected">Remove Selected</sys:String>
+    <sys:String x:Key="S_AppXSelectBloat">Select Bloatware</sys:String>
+    <sys:String x:Key="S_RefreshList">Refresh List</sys:String>
+    <sys:String x:Key="S_ClearSelection">Clear Selection</sys:String>
+    <sys:String x:Key="S_HideCriticalAppX">Hide critical system apps</sys:String>
+    <sys:String x:Key="S_AppXSearchHint">Search AppX packages by name or category...</sys:String>
+    <sys:String x:Key="S_Win32SearchHint">Search installed Win32 programs by name or publisher...</sys:String>
+    <sys:String x:Key="S_Uninstall">Uninstall</sys:String>
+
+    <!-- Network & DNS Inner Controls -->
+    <sys:String x:Key="S_Refresh">Refresh</sys:String>
+    <sys:String x:Key="S_ResetDhcp">Reset to DHCP</sys:String>
+    <sys:String x:Key="S_BenchmarkDns">Benchmark DNS Ping</sys:String>
+    <sys:String x:Key="S_AdapterLabel">Adapter:</sys:String>
+    <sys:String x:Key="S_ThreatFilter">Threat Filter</sys:String>
+    <sys:String x:Key="S_Apply">Apply</sys:String>
+    <sys:String x:Key="S_RestoreFromBackup">Restore Backup</sys:String>
+    <sys:String x:Key="S_HostsTelemetryTitle">Block Microsoft telemetry domains in hosts</sys:String>
+    <sys:String x:Key="S_HostsTelemetryDesc">Adds a managed 0.0.0.0 block section for 18 telemetry endpoints. Creates hosts.baseline.bak before editing.</sys:String>
+    <sys:String x:Key="S_HostDomainHint">Domain (e.g. ads.example.com)</sys:String>
+    <sys:String x:Key="S_HostCommentHint">Comment (optional)</sys:String>
+    <sys:String x:Key="S_Add">Add</sys:String>
+    <sys:String x:Key="S_Delete">Delete</sys:String>
+
+    <!-- Toolbox Tabs & Inner Controls -->
+    <sys:String x:Key="S_TbMaintenance">Maintenance &amp; Tools</sys:String>
+    <sys:String x:Key="S_TbCleaner">Cache Cleaner</sys:String>
+    <sys:String x:Key="S_TbStartup">Startup</sys:String>
+    <sys:String x:Key="S_TbServices">Windows Services</sys:String>
+    <sys:String x:Key="S_TbFeatures">Features (WSL/Hyper-V)</sys:String>
+    <sys:String x:Key="S_TbWinget">Software (Winget)</sys:String>
+    <sys:String x:Key="S_TbEnvPath">PATH Editor</sys:String>
+    <sys:String x:Key="S_TbQuickMaint">Quick Maintenance &amp; Repair</sys:String>
+    <sys:String x:Key="S_TbQuickTools">Quick System Consoles</sys:String>
+    <sys:String x:Key="S_TbPowerPlans">Windows Power Plans</sys:String>
+    <sys:String x:Key="S_TbRefreshPlans">Refresh Plans</sys:String>
+    <sys:String x:Key="S_TbActivate">Activate</sys:String>
+    <sys:String x:Key="S_TbActive">Active</sys:String>
+    <sys:String x:Key="S_TbCleanerTitle">System Cache Analyzer &amp; Cleaner</sys:String>
+    <sys:String x:Key="S_TbScan">Scan</sys:String>
+    <sys:String x:Key="S_TbCleanSelected">Clean Selected</sys:String>
+    <sys:String x:Key="S_TbStartupTitle">Windows Startup Programs (StartupApproved)</sys:String>
+    <sys:String x:Key="S_TbStartupSearchHint">Search startup apps by name or command...</sys:String>
+    <sys:String x:Key="S_TbOpenFolder">Folder</sys:String>
+    <sys:String x:Key="S_TbServicesTitle">Windows Services Inspector</sys:String>
+    <sys:String x:Key="S_TbRefreshServices">Refresh Services</sys:String>
+    <sys:String x:Key="S_TbRunningOnly">Running only</sys:String>
+    <sys:String x:Key="S_TbServicesSearchHint">Search services by display or service name...</sys:String>
+    <sys:String x:Key="S_TbFeaturesTitle">Windows Optional Features</sys:String>
+    <sys:String x:Key="S_TbCheckStates">Check States</sys:String>
+    <sys:String x:Key="S_TbWingetTitle">Quick App Installer (Winget)</sys:String>
+    <sys:String x:Key="S_TbWingetUpgradeAll">Upgrade All (winget upgrade)</sys:String>
+    <sys:String x:Key="S_TbWingetFilterHint">Filter catalog by name or category...</sys:String>
+    <sys:String x:Key="S_TbWingetIdHint">Any Winget ID (e.g. Valve.Steam)</sys:String>
+    <sys:String x:Key="S_TbInstallId">Install ID</sys:String>
+    <sys:String x:Key="S_TbInstall">Install</sys:String>
+    <sys:String x:Key="S_TbPathTitle">Environment PATH Editor (User &amp; System)</sys:String>
+    <sys:String x:Key="S_TbCleanDeadPath">Clean Dead (User)</sys:String>
+    <sys:String x:Key="S_TbAddUserPath">Add to User PATH</sys:String>
+    <sys:String x:Key="S_TbNewPathHint">New path for User PATH (e.g. C:\Tools\bin)</sys:String>
+    <sys:String x:Key="S_TbMissingOnDisk">Not Found</sys:String>
+    <sys:String x:Key="S_TbConsoleTitle">LIVE EXECUTION OUTPUT</sys:String>
+
+    <!-- Backups & History Inner Controls -->
+    <sys:String x:Key="S_BackupsFolderBtn">Backups Folder</sys:String>
+    <sys:String x:Key="S_BackupsExportPs1Btn">Export .ps1 Script</sys:String>
+    <sys:String x:Key="S_BackupsExportRollbackPs1Btn">Rollback .ps1</sys:String>
+    <sys:String x:Key="S_DriftBannerTitle">Detected Reset of Previously Applied Tweaks</sys:String>
+    <sys:String x:Key="S_DriftBannerDesc">Some tweaks from your desired configuration were reverted (likely after a Windows update). You can restore them in one click.</sys:String>
+    <sys:String x:Key="S_DriftRestoreBtn">Restore</sys:String>
+    <sys:String x:Key="S_DriftDismissBtn">Dismiss</sys:String>
+    <sys:String x:Key="S_DriftPreviewTitle">Restore Reset Tweaks</sys:String>
+    <sys:String x:Key="S_DriftPreviewDesc">These tweaks were part of your desired profile, but are currently reset.</sys:String>
+    <sys:String x:Key="S_DriftPreviewConfirm">Restore All</sys:String>
+    <sys:String x:Key="S_DriftDismissedMsg">Cleared reset tweak reminders.</sys:String>
+    <sys:String x:Key="S_BackupsRevertAllBtn">Revert All to Baseline</sys:String>
+    <sys:String x:Key="S_BackupsSavedHeader">Saved Baseline Backups</sys:String>
+    <sys:String x:Key="S_BackupsEmptyText">No backups captured yet. Toggle any tweak to record its initial snapshot here.</sys:String>
+    <sys:String x:Key="S_AuditLogHeader">Audit Change Log</sys:String>
+    <sys:String x:Key="S_Clear">Clear</sys:String>
+
+    <!-- Appearance Inner Controls -->
+    <sys:String x:Key="S_DarkModeTitle">Dark Mode (Material 3 Dark)</sys:String>
+    <sys:String x:Key="S_DarkModeDesc">Comfortable deep surfaces with tonal elevation for extended use.</sys:String>
+    <sys:String x:Key="S_WinAccentTitle">Dynamic Color from Windows Accent</sys:String>
+    <sys:String x:Key="S_WinAccentDesc">Adapts the entire Material 3 palette to your Windows accent color.</sys:String>
+    <sys:String x:Key="S_CompactCardsTitle">Compact Tweak Cards</sys:String>
+    <sys:String x:Key="S_CompactCardsDesc">Reduces padding in tweak cards to fit more items on screen.</sys:String>
+    <sys:String x:Key="S_CustomHexLabel">Custom Accent Color:</sys:String>
+    <sys:String x:Key="S_ApplyHexBtn">Apply HEX</sys:String>
+    <sys:String x:Key="S_PresetsPaletteHeader">Material You Curated Accents</sys:String>
+    <sys:String x:Key="S_SelectAccent">Select accent</sys:String>
+    <sys:String x:Key="S_PreviewTokensHeader">Live M3 Tokens &amp; Controls Preview</sys:String>
+    <sys:String x:Key="S_AboutHotkeysHeader">About &amp; Hotkeys</sys:String>
+    <sys:String x:Key="S_AboutStorageInfo">All baseline registry snapshots, hosts.baseline.bak, backups, and the audit log are stored locally in %LocalAppData%\ApriTweaker\.</sys:String>
+    <sys:String x:Key="S_HotkeySearch">Ctrl + F — Global Search</sys:String>
+    <sys:String x:Key="S_HotkeyRescan">F5 — Rescan Tweaks</sys:String>
+    <sys:String x:Key="S_HotkeyEsc">Esc — Close Dialog / Clear Search</sys:String>
+
+    <!-- v1.4 Extra Maintenance, Cleaner, Services & History Labels -->
+    <sys:String x:Key="S_ActRestorePoint">Restore Point</sys:String>
+    <sys:String x:Key="S_ActRestartExplorer">Restart Explorer</sys:String>
+    <sys:String x:Key="S_ActCleanTemp">Clean %TEMP%</sys:String>
+    <sys:String x:Key="S_ActCleanWu">Clean Update Cache</sys:String>
+    <sys:String x:Key="S_ActFlushNet">Flush DNS &amp; Winsock</sys:String>
+    <sys:String x:Key="S_ActBatteryReport">Battery Report</sys:String>
+    <sys:String x:Key="S_ToolRegedit">Registry Editor</sys:String>
+    <sys:String x:Key="S_ToolServices">Services</sys:String>
+    <sys:String x:Key="S_ToolDevMgmt">Device Manager</sys:String>
+    <sys:String x:Key="S_ToolTaskSchd">Task Scheduler</sys:String>
+    <sys:String x:Key="S_ToolResmon">Resource Monitor</sys:String>
+    <sys:String x:Key="S_ToolCleanMgr">Disk Cleanup</sys:String>
+    <sys:String x:Key="S_SvcAuto">Auto</sys:String>
+    <sys:String x:Key="S_SvcManual">Manual</sys:String>
+    <sys:String x:Key="S_SvcDisabled">Disable</sys:String>
+    <sys:String x:Key="S_SelectAll">Select All</sys:String>
+    <sys:String x:Key="S_FilesSuffix"> files</sys:String>
+    <sys:String x:Key="S_HistorySearchHint">Search audit log entries...</sys:String>
+
+    <!-- v1.8 Winget 2.0 & Deep Debloat -->
+    <sys:String x:Key="S_TbWingetCheckInstalled">Check Installed</sys:String>
+    <sys:String x:Key="S_TbWingetExport">Export List</sys:String>
+    <sys:String x:Key="S_TbWingetImport">Import List</sys:String>
+    <sys:String x:Key="S_TbWingetOnlineHint">Search online Winget repository...</sys:String>
+    <sys:String x:Key="S_TbWingetSearchOnline">Search Winget</sys:String>
+    <sys:String x:Key="S_TbWingetOnlineResultsTitle">Winget Online Search Results</sys:String>
+    <sys:String x:Key="S_TbInstalledBadge">Installed</sys:String>
+    <sys:String x:Key="S_DebloatTabDeep">Deep Debloat (OneDrive / Edge)</sys:String>
+    <sys:String x:Key="S_DeepOneDriveTitle">Complete Microsoft OneDrive Removal</sys:String>
+    <sys:String x:Key="S_DeepOneDriveDesc">Stops OneDrive, runs OneDriveSetup.exe /uninstall, blocks background re-enablement via DisableFileSyncNGSC policy, and unpins the Explorer sidebar icon.</sys:String>
+    <sys:String x:Key="S_DeepOneDriveUninstall">Uninstall &amp; Block OneDrive</sys:String>
+    <sys:String x:Key="S_DeepOneDriveRestore">Restore OneDrive</sys:String>
+    <sys:String x:Key="S_DeepEdgeTitle">Suppress Microsoft Edge Background &amp; Updater Services</sys:String>
+    <sys:String x:Key="S_DeepEdgeDesc">Disables edgeupdate / edgeupdatem / ElevationService, MicrosoftEdgeUpdate scheduled tasks, Startup Boost, Background Mode, Copilot Sidebar, and Shopping Assistant policies.</sys:String>
+    <sys:String x:Key="S_DeepEdgeDisable">Disable Edge Bloat &amp; Updater</sys:String>
+    <sys:String x:Key="S_DeepEdgeRestore">Restore Edge Defaults</sys:String>
+
+    <!-- v1.9 Parametric, Custom JSON & Power Tuning -->
+    <sys:String x:Key="S_CustomJsonBtn">Custom JSON</sys:String>
+    <sys:String x:Key="S_TbPowerTuningHeader">Power &amp; Latency Tuning (Active Plan)</sys:String>
+    <sys:String x:Key="S_PowerDisableParking">Disable Core Parking (AC)</sys:String>
+    <sys:String x:Key="S_PowerRestoreParking">Default Core Parking</sys:String>
+    <sys:String x:Key="S_PowerDisableUsbSuspend">Disable USB Suspend (AC)</sys:String>
+    <sys:String x:Key="S_PowerRestoreUsbSuspend">Default USB Suspend</sys:String>
+
+    <!-- v2.0 TrustedInstaller & Update Check -->
+    <sys:String x:Key="S_RunAsTrustedInstallerCheck">Run with TrustedInstaller service token (Expert only, no Tamper Protection bypass)</sys:String>
+    <sys:String x:Key="S_CheckUpdatesBtn">Check for Updates</sys:String>
+    <sys:String x:Key="S_OpenReleaseBtn">Open Release Page</sys:String>
+    <sys:String x:Key="S_UptimePrefix">Uptime: </sys:String>
+    <sys:String x:Key="S_GbFreeSuffix"> GB free</sys:String>
+    <sys:String x:Key="S_FavoritesTooltip">Toggle Favorite</sys:String>
+    <sys:String x:Key="S_BuildPrefix"> (Build </sys:String>
+    <sys:String x:Key="S_RevertAllPreviewTitle">Revert All Tweaks to Baseline</sys:String>
+    <sys:String x:Key="S_RevertAllPreviewDesc">All captured baseline snapshots ({0}) will be restored across registry, services, and tasks.</sys:String>
+    <sys:String x:Key="S_RevertAllPreviewConfirm">Revert All</sys:String>
+    <sys:String x:Key="S_AuditApply">Apply</sys:String>
+    <sys:String x:Key="S_AuditRevert">Revert</sys:String>
+    <sys:String x:Key="S_AuditRestorePoint">Restore Point</sys:String>
+    <sys:String x:Key="S_AuditPresetApply">Preset</sys:String>
+    <sys:String x:Key="S_AuditProfileImport">Profile Import</sys:String>
+    <sys:String x:Key="S_AuditError">Error</sys:String>
+
+    <!-- Defender Settings / Achilles Method -->
+    <sys:String x:Key="S_DefenderTitle">Defender Settings</sys:String>
+    <sys:String x:Key="S_DefenderSubtitle">Manage Windows Defender components, security policies, and restoration workflows.</sys:String>
+    <sys:String x:Key="S_DefenderTabAchilles">Achilles Method</sys:String>
+    <sys:String x:Key="S_DefenderTabDefendnot">Defendnot (WSC)</sys:String>
+    <sys:String x:Key="S_DefenderTabRemover">Defender Remover</sys:String>
+    <sys:String x:Key="S_AchillesMethodHeader">Achilles Method</sys:String>
+    <sys:String x:Key="S_AchillesExportCmd">Export .cmd</sys:String>
+    <sys:String x:Key="S_AchillesLaunchMenu">Launch Script</sys:String>
+    <sys:String x:Key="S_AchillesRunAction">Run</sys:String>
+    <sys:String x:Key="S_DefendnotDesc">Registers a dummy antivirus via Windows Security Center (WSC API) so Windows natively puts Defender into passive mode without deleting files.</sys:String>
+    <sys:String x:Key="S_DefendnotNameLabel">Antivirus display name in WSC (--name)</sys:String>
+    <sys:String x:Key="S_DefendnotSilentHint">Run without allocating a separate console window.</sys:String>
+    <sys:String x:Key="S_DefendnotDisableAutorunHint">Run once without creating a persistence autorun task.</sys:String>
+    <sys:String x:Key="S_DefendnotAutorunUserHint">Create the autorun task under the current user context.</sys:String>
+    <sys:String x:Key="S_DefendnotFirewallHint">Also manage Windows Firewall state alongside WSC registration.</sys:String>
+    <sys:String x:Key="S_DefendnotActivateBtn">Activate</sys:String>
+    <sys:String x:Key="S_DefendnotDisableBtn">Disable (--disable)</sys:String>
+    <sys:String x:Key="S_RemoverDesc">Official ionuttbara/windows-defender-remover script to permanently remove Defender components and security mitigations.</sys:String>
+
+    <!-- Windows Update -->
+    <sys:String x:Key="S_WuTitle">Windows Update</sys:String>
+    <sys:String x:Key="S_WuSubtitle">Manage Windows Update services, extended pauses, feature/quality deferrals, and driver delivery policies.</sys:String>
+    <sys:String x:Key="S_WuRefreshBtn">Refresh Status</sys:String>
+    <sys:String x:Key="S_WuQuickControlHeader">Quick Service Controls</sys:String>
+    <sys:String x:Key="S_WuEnableDefaultBtn">Enable (Default)</sys:String>
+    <sys:String x:Key="S_WuStopServicesBtn">Stop Services</sys:String>
+    <sys:String x:Key="S_WuDisableAllBtn">Disable Completely (WUB)</sys:String>
+    <sys:String x:Key="S_WuPauseHeader">Defer / Pause Updates</sys:String>
+    <sys:String x:Key="S_WuPause7d">Pause 7 Days</sys:String>
+    <sys:String x:Key="S_WuPause30d">Pause 30 Days</sys:String>
+    <sys:String x:Key="S_WuPause365d">Pause 365 Days</sys:String>
+    <sys:String x:Key="S_WuClearPauseBtn">Resume Updates</sys:String>
+    <sys:String x:Key="S_WuPoliciesHeader">Windows Update Policies &amp; Tweaks</sys:String>
+    <sys:String x:Key="S_WuToolsHeader">GitHub Tools</sys:String>
+</ResourceDictionary>

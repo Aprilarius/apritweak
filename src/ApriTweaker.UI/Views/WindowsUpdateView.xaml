@@ -1,0 +1,149 @@
+<UserControl x:Class="ApriTweaker.UI.Views.WindowsUpdateView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="24,18,24,16" DataContext="{Binding WindowsUpdate}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+            <TextBlock Text="{DynamicResource S_WuTitle}" Style="{StaticResource M3HeadlineMedium}" />
+            <TextBlock Text="{DynamicResource S_WuSubtitle}"
+                       Style="{StaticResource M3BodyMedium}" Margin="0,2,0,0" />
+            <ProgressBar IsIndeterminate="True" Height="3" Margin="0,6,0,0"
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,12">
+            <StackPanel>
+                <!-- Live Service & Pause Status Card -->
+                <Border Style="{StaticResource M3TonalCardBorder}" Margin="0,0,0,16">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right"
+                                Style="{StaticResource M3TextButton}"
+                                Content="{DynamicResource S_WuRefreshBtn}"
+                                Command="{Binding RefreshStatusCommand}"
+                                IsEnabled="{Binding IsNotBusy}"
+                                VerticalAlignment="Center" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ServiceStatusSummary}"
+                                       FontFamily="Consolas, monospace"
+                                       Style="{StaticResource M3TitleSmall}" />
+                            <TextBlock Text="{Binding PauseStatusSummary}"
+                                       Style="{StaticResource M3BodyMedium}"
+                                       Foreground="{DynamicResource M3OnSurfaceVariantBrush}"
+                                       Margin="0,3,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- Quick Service & Blocker Controls -->
+                <TextBlock Text="{DynamicResource S_WuQuickControlHeader}" Style="{StaticResource M3TitleLarge}" Margin="0,0,0,10" />
+                <WrapPanel Margin="0,0,0,18">
+                    <Button Style="{StaticResource M3FilledButton}"
+                            Content="{DynamicResource S_WuEnableDefaultBtn}"
+                            Command="{Binding EnableUpdatesDefaultCommand}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3TonalButton}"
+                            Content="{DynamicResource S_WuStopServicesBtn}"
+                            Command="{Binding StopUpdateServicesCommand}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3OutlinedButton}"
+                            Content="{DynamicResource S_WuDisableAllBtn}"
+                            Command="{Binding DisableUpdatesCompletelyCommand}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            Margin="0,0,8,8" />
+                </WrapPanel>
+
+                <!-- Pause Updates (UX Settings Hack) -->
+                <TextBlock Text="{DynamicResource S_WuPauseHeader}" Style="{StaticResource M3TitleLarge}" Margin="0,0,0,10" />
+                <WrapPanel Margin="0,0,0,18">
+                    <Button Style="{StaticResource M3TonalButton}"
+                            Content="{DynamicResource S_WuPause7d}"
+                            Command="{Binding PauseUpdatesDaysCommand}"
+                            CommandParameter="7"
+                            IsEnabled="{Binding IsNotBusy}"
+                            Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3TonalButton}"
+                            Content="{DynamicResource S_WuPause30d}"
+                            Command="{Binding PauseUpdatesDaysCommand}"
+                            CommandParameter="30"
+                            IsEnabled="{Binding IsNotBusy}"
+                            Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3TonalButton}"
+                            Content="{DynamicResource S_WuPause365d}"
+                            Command="{Binding PauseUpdatesDaysCommand}"
+                            CommandParameter="365"
+                            IsEnabled="{Binding IsNotBusy}"
+                            Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3OutlinedButton}"
+                            Content="{DynamicResource S_WuClearPauseBtn}"
+                            Command="{Binding ClearPauseCommand}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            Margin="0,0,8,8" />
+                </WrapPanel>
+
+                <!-- Policy Toggles -->
+                <TextBlock Text="{DynamicResource S_WuPoliciesHeader}" Style="{StaticResource M3TitleLarge}" Margin="0,0,0,10" />
+                <ItemsControl ItemsSource="{Binding Policies}" Margin="0,0,0,16">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource M3CardBorder}" Padding="16,12" Margin="0,0,0,8">
+                                <DockPanel>
+                                    <ToggleButton DockPanel.Dock="Right"
+                                                  Style="{StaticResource M3SwitchStyle}"
+                                                  IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                                  IsEnabled="{Binding IsNotBusy}"
+                                                  VerticalAlignment="Center"
+                                                  Margin="16,0,0,0" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource M3TitleSmall}" />
+                                        <TextBlock Text="{Binding Hint}"
+                                                   Style="{StaticResource M3BodyMedium}"
+                                                   Foreground="{DynamicResource M3OnSurfaceVariantBrush}"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding TargetKeyHint}"
+                                                   FontFamily="Consolas, monospace"
+                                                   Style="{StaticResource M3BodySmall}"
+                                                   Foreground="{DynamicResource M3OutlineBrush}"
+                                                   Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Open-Source GitHub References -->
+                <TextBlock Text="{DynamicResource S_WuToolsHeader}" Style="{StaticResource M3TitleLarge}" Margin="0,0,0,10" />
+                <WrapPanel>
+                    <Button Style="{StaticResource M3OutlinedButton}"
+                            Content="WU10Man (GitHub)"
+                            Command="{Binding OpenExternalRepoCommand}"
+                            CommandParameter="https://github.com/WereDev/Wu10Man"
+                            Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3OutlinedButton}"
+                            Content="Pause Windows Updates (GitHub)"
+                            Command="{Binding OpenExternalRepoCommand}"
+                            CommandParameter="https://github.com/Aetherinox/pause-windows-updates"
+                            Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3OutlinedButton}"
+                            Content="Chris Titus WinUtil (GitHub)"
+                            Command="{Binding OpenExternalRepoCommand}"
+                            CommandParameter="https://github.com/ChrisTitusTech/winutil"
+                            Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3OutlinedButton}"
+                            Content="Sophia Script (GitHub)"
+                            Command="{Binding OpenExternalRepoCommand}"
+                            CommandParameter="https://github.com/farag2/Sophia-Script-for-Windows"
+                            Margin="0,0,8,8" />
+                </WrapPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

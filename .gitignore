@@ -1,0 +1,26 @@
+# Build & publish artifacts
+bin/
+obj/
+publish/
+artifacts/
+*.exe
+*.dll
+*.pdb
+*.nupkg
+
+# IDE & user files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.cache
+*.log
+*.tmp
+
+# Local agent / assistant / spec metadata
+.agents/
+.claude/
+.gemini/
+.specify/
+specs/

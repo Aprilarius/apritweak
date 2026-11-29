@@ -1,0 +1,541 @@
+using ApriTweaker.Core.Enums;
+using ApriTweaker.Core.Models;
+
+namespace ApriTweaker.Catalog.Providers;
+
+internal static class PrivacyTweaksProvider
+{
+    public static IEnumerable<TweakDefinition> GetTweaks()
+    {
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-telemetry",
+            Title = "Отключить телеметрию Windows",
+            Description = "Снижает уровень диагностических данных Windows до минимально возможного (Security/0) и блокирует сбор статистики.",
+            Details = "Устанавливает AllowTelemetry = 0 в DataCollection. Для полной блокировки также отключите службу DiagTrack.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Телеметрия и диагностика",
+            RiskLevel = TweakRiskLevel.Moderate,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["telemetry", "диагностика", "слежка", "privacy"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry", RegistryDataType.DWord, 0, 1),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection", "AllowTelemetry", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-advertising-id",
+            Title = "Отключить рекламный идентификатор (Advertising ID)",
+            Description = "Запрещает приложениям использовать уникальный рекламный ID для персонализированной рекламы.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Реклама и отслеживание",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["ads", "реклама", "tracking", "id"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-tailored-experiences",
+            Title = "Отключить персонализированные возможности",
+            Description = "Запрещает Microsoft использовать диагностические данные для показа персональных советов и рекламы.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Телеметрия и диагностика",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["tailored", "реклама", "советы"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Privacy", "TailoredExperiencesWithDiagnosticDataEnabled", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-activity-history",
+            Title = "Отключить журнал действий (Activity History)",
+            Description = "Отключает сбор и отправку истории запусков приложений, открытых файлов и веб-активности в Microsoft.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "История и синхронизация",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["activity", "timeline", "история"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\System", "EnableActivityFeed", RegistryDataType.DWord, 0, null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\System", "PublishUserActivities", RegistryDataType.DWord, 0, null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\System", "UploadUserActivities", RegistryDataType.DWord, 0, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-bing-search",
+            Title = "Отключить поиск Bing в меню «Пуск»",
+            Description = "Убирает веб-результаты Bing из локального поиска Windows — меню «Пуск» работает быстрее и не отправляет запросы в сеть.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Поиск и Bing",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["bing", "search", "поиск", "cortana"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Search", "BingSearchEnabled", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-search-highlights",
+            Title = "Отключить «Интересное в поиске» (Search Highlights)",
+            Description = "Убирает динамические иллюстрации, новости и подборки Bing из панели поиска.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Поиск и Bing",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["search", "highlights", "поиск"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\SearchSettings", "IsDynamicSearchBoxEnabled", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-feedback",
+            Title = "Отключить запросы отзывов Windows",
+            Description = "Отключает всплывающие окна Windows Feedback с просьбами оценить систему.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Телеметрия и диагностика",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["feedback", "отзывы", "siuf"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Siuf\Rules", "NumberOfSIUFInPeriod", RegistryDataType.DWord, 0, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-windows-suggestions",
+            Title = "Отключить советы и рекомендации Windows (ContentDelivery)",
+            Description = "Блокирует рекламные подсказки на экране блокировки, в Параметрах, Проводнике и меню «Пуск».",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Реклама и отслеживание",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["suggestions", "реклама", "подсказки", "contentdelivery"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338389Enabled", RegistryDataType.DWord, 0, 1),
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338393Enabled", RegistryDataType.DWord, 0, 1),
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-353694Enabled", RegistryDataType.DWord, 0, 1),
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-353696Enabled", RegistryDataType.DWord, 0, 1),
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SoftLandingEnabled", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-silent-apps",
+            Title = "Запретить тихую автоустановку рекламных приложений",
+            Description = "Запрещает Windows автоматически скачивать и устанавливать спонсорские UWP-приложения (Candy Crush, TikTok и т.п.).",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Реклама и отслеживание",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["silent", "bloat", "apps", "реклама"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SilentInstalledAppsEnabled", RegistryDataType.DWord, 0, 1),
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "PreInstalledAppsEnabled", RegistryDataType.DWord, 0, 1),
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "OemPreInstalledAppsEnabled", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-lockscreen-tips",
+            Title = "Отключить факты и подсказки на экране блокировки",
+            Description = "Убирает текстовые ссылки и рекламные подсказки с экрана блокировки Windows.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Реклама и отслеживание",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["lockscreen", "экран блокировки", "советы"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "RotatingLockScreenOverlayEnabled", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-welcome-experience",
+            Title = "Отключить экран приветствия после обновлений",
+            Description = "Отключает показ «Windows Welcome Experience» и предложений настроить облачные сервисы после апдейтов.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Реклама и отслеживание",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["welcome", "обновление", "oobe"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-310093Enabled", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-location",
+            Title = "Отключить службы геолокации Windows",
+            Description = "Запрещает системе и приложениям определять физическое местоположение устройства.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Moderate,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["location", "геолокация", "gps"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location", "Value", RegistryDataType.String, "Deny", "Allow")
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-language-list",
+            Title = "Запретить сайтам доступ к списку языков",
+            Description = "Отключает передачу списка установленных языков Windows веб-сайтам для фингерпринтинга.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["language", "язык", "браузер", "privacy"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Control Panel\International\User Profile", "HttpAcceptLanguageOptOut", RegistryDataType.DWord, 1, 0)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-app-launch-tracking",
+            Title = "Отключить отслеживание запуска приложений в Пуске",
+            Description = "Отключает сбор статистики частоты запуска программ для персонализации меню «Пуск».",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["start", "tracking", "запуск"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_TrackProgs", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-inking-typing",
+            Title = "Отключить персонализацию ввода текста и рукописного ввода",
+            Description = "Запрещает системе собирать локальный словарь вводимых слов и шаблоны печати.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["typing", "inking", "ввод", "словарь"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\InputPersonalization", "RestrictImplicitTextCollection", RegistryDataType.DWord, 1, 0),
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\InputPersonalization", "RestrictImplicitInkCollection", RegistryDataType.DWord, 1, 0),
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Personalization\Settings", "AcceptedPrivacyPolicy", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-error-reporting",
+            Title = "Отключить отчёты об ошибках Windows (WER)",
+            Description = "Запрещает автоматическую отправку дампов памяти и отчётов о сбоях в Microsoft.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Телеметрия и диагностика",
+            RiskLevel = TweakRiskLevel.Moderate,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["wer", "error", "ошибки", "дампы"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting", "Disabled", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-save-zone-info",
+            Title = "Не сохранять метку зоны для скачанных файлов (Zone.Identifier)",
+            Description = "Убирает постоянные предупреждения «Этот файл получен с другого компьютера» при запуске загруженных архивов и скриптов.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Moderate,
+            Tags = ["zone", "smartscreen", "блокировка файлов"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Policies\Attachments", "SaveZoneInformation", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-find-my-device",
+            Title = "Отключить службу «Поиск устройства» (Find My Device)",
+            Description = "Отключает периодическую отправку координат ПК на серверы Microsoft.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Moderate,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["find my device", "геолокация", "поиск устройства"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\FindMyDevice", "AllowFindMyDevice", RegistryDataType.DWord, 0, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-clipboard-cloud",
+            Title = "Отключить облачную синхронизацию буфера обмена",
+            Description = "Запрещает отправку скопированного текста и изображений между устройствами через облако Microsoft.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "История и синхронизация",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["clipboard", "буфер обмена", "облако"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\System", "AllowCrossDeviceClipboard", RegistryDataType.DWord, 0, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-edge-telemetry",
+            Title = "Отключить диагностику и персонализацию рекламы в Edge",
+            Description = "Блокирует отправку телеметрии использования браузера Microsoft Edge и рекламную персонализацию.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Телеметрия и диагностика",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["edge", "телеметрия", "реклама"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Edge", "DiagnosticData", RegistryDataType.DWord, 0, null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Edge", "PersonalizationReportingEnabled", RegistryDataType.DWord, 0, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-consumer-features",
+            Title = "Отключить Windows Consumer Features (блокировка облачной рекламы)",
+            Description = "Запрещает Windows загружать рекламные плитки, предложения Store и облачный контент через политику CloudContent.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Реклама и отслеживание",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["cloudcontent", "consumer", "реклама", "store"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableWindowsConsumerFeatures", RegistryDataType.DWord, 1, null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableSoftLanding", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-lockscreen-camera",
+            Title = "Запретить включение камеры на экране блокировки",
+            Description = "Блокирует случайный или несанкционированный запуск камеры до входа в систему.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["камера", "экран блокировки", "приватность"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\Personalization", "NoLockScreenCamera", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-nvidia-telemetry",
+            Title = "Отключить службу телеметрии NVIDIA (NvTelemetryContainer)",
+            Description = "Останавливает и отключает фоновый сбор статистики драйвера NVIDIA (если установлен).",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Телеметрия и диагностика",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["nvidia", "телеметрия", "служба"],
+            Operations =
+            [
+                new ServiceOperation("NvTelemetryContainer", ServiceStartModeValue.Disabled, ServiceStartModeValue.Automatic)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-cloud-search",
+            Title = "Отключить облачный поиск по аккаунту Microsoft в Поиске Windows",
+            Description = "Запрещает системе подмешивать облачные файлы OneDrive и почты в локальный поиск.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Поиск и Bing",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["облако", "поиск", "onedrive"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\Windows Search", "AllowCloudSearch", RegistryDataType.DWord, 0, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-online-speech",
+            Title = "Отключить облачное распознавание речи",
+            Description = "Запрещает отправку голосовых запросов на серверы Microsoft для онлайн-распознавания.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["речь", "микрофон", "голос", "облако"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy", "HasAccepted", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-explorer-search-history",
+            Title = "Не сохранять историю поисковых запросов в Проводнике",
+            Description = "Отключает запоминание последних поисковых строк в адресной строке поиска Проводника.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Поиск и Bing",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["поиск", "история", "проводник"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Policies\Microsoft\Windows\Explorer", "DisableSearchBoxSuggestions", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-inventory-collector",
+            Title = "Отключить сбор инвентаря установленных программ (Inventory)",
+            Description = "Запрещает службе телеметрии сканировать список установленных приложений и драйверов.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Телеметрия и диагностика",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["инвентарь", "телеметрия", "приложения"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\AppCompat", "DisableInventory", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-steps-recorder",
+            Title = "Отключить средство записи действий пользователя (Steps Recorder)",
+            Description = "Отключает встроенный инструмент записи шагов и скриншотов psr.exe политикой DisableUAR.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["psr", "запись действий", "приватность"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\AppCompat", "DisableUAR", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-handwriting-reports",
+            Title = "Отключить отправку отчётов об ошибках рукописного ввода",
+            Description = "Блокирует отправку образцов рукописного текста в Microsoft.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Телеметрия и диагностика",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["рукописный ввод", "отчеты", "телеметрия"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\HandwritingErrorReports", "PreventHandwritingErrorReports", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-wmp-codec-telemetry",
+            Title = "Запретить Windows Media Player автозагрузку кодеков и метаданных",
+            Description = "Предотвращает обращение системных медиаплееров к онлайн-сервисам метаданных.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["медиа", "wmp", "кодеки", "метаданные"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"SOFTWARE\Policies\Microsoft\WindowsMediaPlayer", "PreventCodecDownload", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-cortana-policy",
+            Title = "Отключить Cortana на уровне системной политики",
+            Description = "Блокирует фоновую активность Cortana через политику AllowCortana = 0.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Поиск и Bing",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["cortana", "поиск", "политика"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\Windows Search", "AllowCortana", RegistryDataType.DWord, 0, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-ab-experiments",
+            Title = "Отключить A/B эксперименты функций Microsoft",
+            Description = "Запрещает включать скрытые экспериментальные тесты интерфейса и телеметрии.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Телеметрия и диагностика",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["эксперименты", "телеметрия", "тесты"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\PolicyManager\current\device\System", "AllowExperimentation", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-settings-sync",
+            Title = "Отключить синхронизацию тем и настроек с аккаунтом Microsoft",
+            Description = "Держит ваши локальные настройки интерфейса строго на этом устройстве.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "История и синхронизация",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["синхронизация", "облако", "настройки"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\SettingSync", "DisableSettingSync", RegistryDataType.DWord, 2, null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\SettingSync", "DisableSettingSyncUserOverride", RegistryDataType.DWord, 1, null)
+            ]
+        };
+    }
+}

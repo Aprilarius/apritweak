@@ -1,0 +1,1206 @@
+{
+  "Tweaks": {
+    "ai-disable-copilot": {
+      "Subcategory": "Windows AI",
+      "Title": "Disable Windows Copilot",
+      "Description": "Completely disables the built-in Windows Copilot AI assistant and hides its taskbar button."
+    },
+    "ai-disable-recall": {
+      "Subcategory": "Windows AI",
+      "Title": "Disable Windows Recall (AI Snapshots)",
+      "Description": "Blocks the Windows Recall screen snapshot feature (AICapture/Snapshots) via system policies."
+    },
+    "ai-disable-click-to-do": {
+      "Subcategory": "Windows AI",
+      "Title": "Disable Click to Do (AI Screen Actions)",
+      "Description": "Disables the Click to Do screen overlay in Windows 11 24H2+."
+    },
+    "ai-disable-edge-ai": {
+      "Subcategory": "Built-in AI Apps",
+      "Title": "Disable AI Features and Copilot Sidebar in Microsoft Edge",
+      "Description": "Disables HubsSidebar, Copilot, AI suggestions, and Compose inside Microsoft Edge."
+    },
+    "ai-disable-edge-bloat": {
+      "Subcategory": "Edge Debloat",
+      "Title": "Remove Ads, Shopping, and Recommendations in Microsoft Edge",
+      "Description": "Disables Edge Shopping Assistant, promo banners, first-run import, and Edge background mode."
+    },
+    "ai-disable-notepad-ai": {
+      "Subcategory": "Built-in AI Apps",
+      "Title": "Disable AI Features in Notepad",
+      "Description": "Disables Rewrite/AI assistant features in the updated Windows 11 Notepad."
+    },
+    "ai-disable-paint-ai": {
+      "Subcategory": "Built-in AI Apps",
+      "Title": "Disable AI Features in Paint (Cocreator / Image Creator)",
+      "Description": "Disables generative AI tools in Microsoft Paint."
+    },
+    "debloat-disable-start-recommended": {
+      "Subcategory": "Start Menu & Settings",
+      "Title": "Disable Recommended Section and Ads in Start Menu",
+      "Description": "Removes recommended items and promotional suggestions from the Start menu (including Start_IrisRecommendations)."
+    },
+    "debloat-disable-start-webview2": {
+      "Subcategory": "Start Menu & Settings",
+      "Title": "Disable Bing Web Search and WebView2 in Start Menu",
+      "Description": "Reduces background search memory usage and stops web content loading inside Start."
+    },
+    "debloat-disable-phone-link-start": {
+      "Subcategory": "Start Menu & Settings",
+      "Title": "Remove Phone Link Integration from Start Menu",
+      "Description": "Hides the Phone Link / Mobile Devices sidebar in the Windows 11 Start menu."
+    },
+    "debloat-disable-settings-365-ads": {
+      "Subcategory": "Start Menu & Settings",
+      "Title": "Disable Microsoft 365 Banners and Home in Settings",
+      "Description": "Hides Microsoft 365 and OneDrive subscription ad cards inside the Settings app."
+    },
+    "debloat-disable-onedrive-explorer-ad": {
+      "Subcategory": "OneDrive & Explorer",
+      "Title": "Remove OneDrive Ads and Sync Notifications in Explorer",
+      "Description": "Disables OneDrive promo banners and sync provider notifications inside File Explorer."
+    },
+    "debloat-disable-device-auto-app": {
+      "Subcategory": "System Cleanup",
+      "Title": "Disable Automatic OEM Device App Installation",
+      "Description": "Stops Windows from automatically downloading vendor companion UWP panels (HP/Dell/Realtek, etc.) when hardware connects."
+    },
+    "debloat-disable-widgets": {
+      "Subcategory": "System Cleanup",
+      "Title": "Disable Widgets Panel (News and Interests)",
+      "Description": "Removes the Widgets button from the taskbar and disables News and Interests / Widgets policy."
+    },
+    "ai-disable-chrome-ai": {
+      "Subcategory": "Browser AI",
+      "Title": "Disable Built-in AI Features in Google Chrome",
+      "Description": "Disables Compose (HelpMeWrite), TabOrganizer, and AI History Search in Google Chrome via policies."
+    },
+    "debloat-disable-chat-taskbar": {
+      "Subcategory": "System Cleanup",
+      "Title": "Hide Chat / Microsoft Teams Icon from Taskbar",
+      "Description": "Removes the built-in Teams Chat button from the Windows 11 taskbar."
+    },
+    "debloat-disable-edge-msn-feed": {
+      "Subcategory": "Edge Debloat",
+      "Title": "Disable MSN News Feed and Quick Links on Edge New Tab",
+      "Description": "Makes the Microsoft Edge New Tab page clean and fast without news or sponsored tiles."
+    },
+    "debloat-disable-onedrive-sync-policy": {
+      "Subcategory": "OneDrive & Explorer",
+      "Title": "Block OneDrive Execution and Auto-Startup via Policy",
+      "Description": "Blocks OneDrive background sync and launch via DisableFileSyncNGSC policy."
+    },
+    "debloat-hide-new-outlook-toggle": {
+      "Subcategory": "System Cleanup",
+      "Title": "Hide 'Try the New Outlook' Toggle",
+      "Description": "Prevents classic Windows Mail from pushing replacement by the web-based New Outlook app."
+    },
+    "ui-classic-context-menu": {
+      "Subcategory": "Context Menu",
+      "Title": "Classic Windows 10 Context Menu in Windows 11",
+      "Description": "Restores the full right-click context menu immediately without clicking 'Show more options'."
+    },
+    "ui-show-file-extensions": {
+      "Subcategory": "File Explorer",
+      "Title": "Show File Name Extensions",
+      "Description": "Displays actual file extensions (.exe, .txt, .jpg) in Explorer for productivity and safety against disguised malware."
+    },
+    "ui-show-hidden-files": {
+      "Subcategory": "File Explorer",
+      "Title": "Show Hidden Files and Folders",
+      "Description": "Makes hidden directories such as AppData visible in File Explorer."
+    },
+    "ui-explorer-open-this-pc": {
+      "Subcategory": "File Explorer",
+      "Title": "Open File Explorer to 'This PC' Instead of 'Home'",
+      "Description": "Opens drives and devices directly when launching Explorer, skipping the recent files feed."
+    },
+    "ui-explorer-compact-mode": {
+      "Subcategory": "File Explorer",
+      "Title": "File Explorer Compact Mode",
+      "Description": "Reduces vertical spacing between rows in Windows 11 Explorer so more items fit on screen."
+    },
+    "ui-hide-explorer-gallery": {
+      "Subcategory": "File Explorer",
+      "Title": "Hide 'Gallery' from Explorer Navigation Pane",
+      "Description": "Removes the Gallery item from the Windows 11 File Explorer navigation pane."
+    },
+    "ui-hide-explorer-home": {
+      "Subcategory": "File Explorer",
+      "Title": "Hide 'Home' from Explorer Navigation Pane",
+      "Description": "Removes the Home item from the Windows 11 File Explorer navigation tree."
+    },
+    "ui-hide-recent-quick-access": {
+      "Subcategory": "File Explorer",
+      "Title": "Hide Recent Files and Frequent Folders in Quick Access",
+      "Description": "Disables tracking and display of recently opened files and frequently used folders in Explorer."
+    },
+    "ui-taskbar-align-left": {
+      "Subcategory": "Taskbar",
+      "Title": "Align Taskbar to the Left (Win11)",
+      "Description": "Moves the Start button and taskbar icons to the left side like classic Windows."
+    },
+    "ui-taskbar-hide-search": {
+      "Subcategory": "Taskbar",
+      "Title": "Hide Search Box from Taskbar",
+      "Description": "Removes the search bar/icon from the taskbar (search still opens with the Win key)."
+    },
+    "ui-taskbar-hide-taskview": {
+      "Subcategory": "Taskbar",
+      "Title": "Hide Task View Button",
+      "Description": "Removes the virtual desktops button from the taskbar (Win+Tab continues to work)."
+    },
+    "ui-taskbar-end-task": {
+      "Subcategory": "Taskbar",
+      "Title": "Add 'End Task' to Taskbar Context Menu",
+      "Description": "Allows force-closing hung apps directly by right-clicking their taskbar icon."
+    },
+    "ui-taskbar-seconds-clock": {
+      "Subcategory": "Taskbar",
+      "Title": "Show Seconds in Taskbar Clock",
+      "Description": "Displays seconds in the system tray clock."
+    },
+    "ui-taskbar-last-active-click": {
+      "Subcategory": "Taskbar",
+      "Title": "Switch to Last Active Window on Taskbar Click",
+      "Description": "Clicking a grouped taskbar icon activates the last used window directly instead of showing thumbnails."
+    },
+    "ui-enable-dark-mode": {
+      "Subcategory": "Themes & Effects",
+      "Title": "Enable Windows & Apps Dark Mode",
+      "Description": "Activates the system dark theme for the Windows shell and supported applications."
+    },
+    "ui-disable-transparency": {
+      "Subcategory": "Themes & Effects",
+      "Title": "Disable Transparency Effects (Mica/Acrylic)",
+      "Description": "Disables window and taskbar translucency for sharper contrast and reduced GPU overhead."
+    },
+    "ui-wallpaper-quality-100": {
+      "Subcategory": "Themes & Effects",
+      "Title": "Disable Desktop Wallpaper JPEG Compression (100% Quality)",
+      "Description": "Prevents Windows from compressing desktop wallpapers to 85% quality, preserving full sharpness."
+    },
+    "ui-remove-shortcut-suffix": {
+      "Subcategory": "Usability",
+      "Title": "Remove '- Shortcut' Suffix for New Shortcuts",
+      "Description": "Creates new shortcuts with clean names without appending '- Shortcut'."
+    },
+    "ui-disable-sticky-keys": {
+      "Subcategory": "Usability",
+      "Title": "Disable Sticky Keys Popup (5x Shift)",
+      "Description": "Disables the annoying Sticky Keys prompt and 5x Shift hotkey."
+    },
+    "ui-disable-aero-shake": {
+      "Subcategory": "Usability",
+      "Title": "Disable Aero Shake (Minimize Windows on Shake)",
+      "Description": "Prevents accidentally minimizing all background windows while dragging a title bar."
+    },
+    "ui-enable-verbose-status": {
+      "Subcategory": "Usability",
+      "Title": "Enable Verbose Boot & Sign-Out Status Messages",
+      "Description": "Shows detailed progress messages during logon, reboot, and Windows updates."
+    },
+    "ui-disable-bing-copilot-hotkey-alt-tab-tabs": {
+      "Subcategory": "Usability",
+      "Title": "Hide Edge Browser Tabs from Alt+Tab",
+      "Description": "Shows only real application windows in Alt+Tab without duplicating open Edge tabs."
+    },
+    "ui-explorer-enthusiast-dialog": {
+      "Subcategory": "File Explorer",
+      "Title": "Always Show Detailed File Copy/Move Speed Graph",
+      "Description": "Opens the Explorer file transfer window expanded with a live throughput graph."
+    },
+    "ui-explorer-show-merge-conflicts": {
+      "Subcategory": "File Explorer",
+      "Title": "Always Show Folder Merge Conflict Warnings",
+      "Description": "Ensures confirmation prompts remain visible when merging folders with matching names."
+    },
+    "ui-explorer-hide-3d-objects": {
+      "Subcategory": "File Explorer",
+      "Title": "Hide '3D Objects' Folder from This PC",
+      "Description": "Removes the rarely used '3D Objects' system folder from Explorer navigation."
+    },
+    "ui-explorer-hide-duplicate-drives": {
+      "Subcategory": "File Explorer",
+      "Title": "Remove Duplicate Removable Drives in Explorer Sidebar",
+      "Description": "Shows USB flash drives only inside 'This PC' instead of duplicating them at the navigation root."
+    },
+    "ui-context-remove-give-access": {
+      "Subcategory": "Context Menu",
+      "Title": "Remove 'Give access to' from Context Menu",
+      "Description": "Cleans up the rarely used sharing menu item from file and folder context menus."
+    },
+    "ui-context-remove-include-library": {
+      "Subcategory": "Context Menu",
+      "Title": "Remove 'Include in library' from Context Menu",
+      "Description": "Removes the legacy Windows Library context menu entry from folders."
+    },
+    "ui-context-remove-share": {
+      "Subcategory": "Context Menu",
+      "Title": "Remove Modern 'Share' Item from Context Menu",
+      "Description": "Blocks the ModernSharing shell extension in the Explorer context menu."
+    },
+    "ui-taskbar-never-combine": {
+      "Subcategory": "Taskbar",
+      "Title": "Never Combine Taskbar Buttons",
+      "Description": "Displays every window separately with its label on the taskbar, classic Windows style."
+    },
+    "ui-disable-snap-assist": {
+      "Subcategory": "Usability",
+      "Title": "Disable Snap Assist Suggestions",
+      "Description": "Turns off automatic second-window suggestions when snapping a window to screen edges."
+    },
+    "ui-disable-desktop-spotlight": {
+      "Subcategory": "Themes & Effects",
+      "Title": "Hide Windows Spotlight Desktop Icon",
+      "Description": "Removes the 'Learn about this picture' Spotlight icon from the desktop."
+    },
+    "ui-start-more-pins": {
+      "Subcategory": "Start Menu",
+      "Title": "Show More Pinned Icons in Start Menu (Win11)",
+      "Description": "Expands the pinned apps area in the Start menu by shrinking the Recommended section."
+    },
+    "ui-desktop-show-this-pc": {
+      "Subcategory": "Desktop",
+      "Title": "Show 'This PC' Icon on Desktop",
+      "Description": "Adds the 'This PC' system icon to the desktop."
+    },
+    "ui-classic-alt-tab": {
+      "Subcategory": "Usability",
+      "Title": "Use Classic Lightweight Alt+Tab Switcher",
+      "Description": "Displays compact icons instead of large live window previews when pressing Alt+Tab."
+    },
+    "ui-disable-audio-ducking": {
+      "Subcategory": "Sound & Notifications",
+      "Title": "Do Not Lower App Volume During Communications",
+      "Description": "Prevents Windows from automatically muting or ducking music and games during calls or mic activity."
+    },
+    "ui-explorer-checkboxes": {
+      "Subcategory": "File Explorer",
+      "Title": "Show Item Check Boxes in File Explorer",
+      "Description": "Lets you select multiple files and folders with single clicks without holding Ctrl."
+    },
+    "ui-disable-window-snapping": {
+      "Subcategory": "Usability",
+      "Title": "Disable Window Edge Snapping (Aero Snap)",
+      "Description": "Helpful on ultrawide monitors if automatic edge-snapping interferes with positioning."
+    },
+    "ui-hide-onedrive-nav-pane": {
+      "Subcategory": "File Explorer",
+      "Title": "Hide OneDrive from Explorer Navigation Pane",
+      "Description": "Removes the OneDrive entry from the left navigation tree without uninstalling OneDrive."
+    },
+    "ui-disable-snap-layouts-flyout": {
+      "Subcategory": "Usability",
+      "Title": "Disable Snap Layouts Flyout on Maximize Hover",
+      "Description": "Hides the grid overlay that pops up when hovering over the window maximize button."
+    },
+    "ui-lockscreen-disable-blur": {
+      "Subcategory": "Themes & Effects",
+      "Title": "Disable Sign-In Background Blur (Acrylic Blur)",
+      "Description": "Displays the sign-in screen wallpaper crisply without frosted glass blur."
+    },
+    "ui-explorer-status-bar": {
+      "Subcategory": "File Explorer",
+      "Title": "Always Show Status Bar in File Explorer",
+      "Description": "Displays item count and selection size along the bottom bar of File Explorer."
+    },
+    "ui-desktop-show-user-folder": {
+      "Subcategory": "Desktop",
+      "Title": "Show User Profile Folder on Desktop",
+      "Description": "Adds quick access to your personal user folder on the desktop."
+    },
+    "ui-disable-lockscreen": {
+      "Subcategory": "Themes & Effects",
+      "Title": "Disable Lock Screen Curtain (Go Straight to Password/PIN)",
+      "Description": "Skips the lock screen overlay on boot and wake."
+    },
+    "ui-enable-numlock-startup": {
+      "Subcategory": "Usability",
+      "Title": "Enable NumLock Automatically on Startup",
+      "Description": "Turns on the numeric keypad automatically on the Windows sign-in screen."
+    },
+    "ui-disable-recently-added-start": {
+      "Subcategory": "Start Menu",
+      "Title": "Hide 'Recently Added' Apps in Start Menu",
+      "Description": "Removes the top block of newly installed apps from the Start menu."
+    },
+    "ui-disable-taskbar-badges": {
+      "Subcategory": "Taskbar",
+      "Title": "Hide Notification Badges on Taskbar Buttons",
+      "Description": "Removes red notification count circles from taskbar icons."
+    },
+    "ui-fast-mouse-hover": {
+      "Subcategory": "Usability",
+      "Title": "Speed Up Mouse Hover Delay (MouseHoverTime = 10 ms)",
+      "Description": "Reduces tooltip and submenu hover delay from 400 ms to 10 ms."
+    },
+    "ui-context-remove-cast-to-device": {
+      "Subcategory": "Context Menu",
+      "Title": "Remove 'Cast to Device' from Context Menu",
+      "Description": "Removes the Cast to Device entry from audio, video, and image context menus."
+    },
+    "ui-context-remove-edit-paint": {
+      "Subcategory": "Context Menu",
+      "Title": "Remove 'Edit with Paint' from Image Context Menu",
+      "Description": "Removes the Paint edit shortcut when right-clicking image files."
+    },
+    "ui-context-remove-edit-clipchamp": {
+      "Subcategory": "Context Menu",
+      "Title": "Remove 'Edit with Clipchamp' from Video Context Menu",
+      "Description": "Removes the promoted Clipchamp video editor item from video file context menus."
+    },
+    "ui-context-remove-print": {
+      "Subcategory": "Context Menu",
+      "Title": "Remove 'Print' from Image Context Menu",
+      "Description": "Cleans up the Print option from image context menus if you don't use a printer."
+    },
+    "ui-explorer-hide-music-folder": {
+      "Subcategory": "File Explorer",
+      "Title": "Hide 'Music' Folder from This PC",
+      "Description": "Removes the Music library folder from 'This PC' in File Explorer."
+    },
+    "ui-explorer-hide-pictures-folder": {
+      "Subcategory": "File Explorer",
+      "Title": "Hide 'Pictures' Folder from This PC",
+      "Description": "Removes the Pictures library folder from 'This PC' in File Explorer."
+    },
+    "ui-explorer-hide-videos-folder": {
+      "Subcategory": "File Explorer",
+      "Title": "Hide 'Videos' Folder from This PC",
+      "Description": "Removes the Videos library folder from 'This PC' in File Explorer."
+    },
+    "ui-taskbar-combine-when-full": {
+      "Subcategory": "Taskbar",
+      "Title": "Combine Taskbar Buttons Only When Taskbar Is Full",
+      "Description": "Groups taskbar buttons only when space runs out (TaskbarGlomLevel = 1)."
+    },
+    "net-disable-delivery-optimization-p2p": {
+      "Subcategory": "Traffic & Updates",
+      "Title": "Disable Delivery Optimization P2P Uploads",
+      "Description": "Prevents Windows from using your internet bandwidth to upload updates to other PCs."
+    },
+    "net-disable-network-throttling": {
+      "Subcategory": "Network Optimization",
+      "Title": "Disable Multimedia Network Throttling",
+      "Description": "Sets NetworkThrottlingIndex = 0xFFFFFFFF to reduce network latency during audio/video playback."
+    },
+    "net-disable-teredo": {
+      "Subcategory": "Tunnels & Protocols",
+      "Title": "Disable Teredo IPv6 Tunneling",
+      "Description": "Disables the legacy Teredo tunnel adapter (keep enabled if you use Xbox Live Party)."
+    },
+    "net-disable-lmhosts": {
+      "Subcategory": "Network Security",
+      "Title": "Disable LMHOSTS Lookup and NetBIOS Helper",
+      "Description": "Reduces unnecessary local network broadcast queries."
+    },
+    "sec-disable-bitlocker-auto": {
+      "Subcategory": "Disks & Encryption",
+      "Title": "Prevent Automatic BitLocker Device Encryption",
+      "Description": "Prevents forced automatic encryption when signing into a Microsoft account on clean installs/drives."
+    },
+    "sec-disable-autoplay": {
+      "Subcategory": "Media Protection",
+      "Title": "Disable AutoPlay for Removable Media",
+      "Description": "Protects against automatic execution when plugging in USB drives and discs."
+    },
+    "sec-disable-smbv1": {
+      "Subcategory": "Network Security",
+      "Title": "Disable Legacy Insecure SMBv1 Protocol",
+      "Description": "Closes the outdated vulnerable SMBv1 file-sharing protocol (WannaCry/EternalBlue)."
+    },
+    "sec-enable-controlled-folder-audit": {
+      "Subcategory": "Windows Defender",
+      "Title": "Enable Defender PUA Protection (Unwanted Apps)",
+      "Description": "Activates blocking of adware and potentially unwanted applications (PUAProtection) in Windows Defender."
+    },
+    "sec-disable-uac-dimming": {
+      "Subcategory": "UAC & Policies",
+      "Title": "Disable UAC Secure Desktop Dimming",
+      "Description": "Shows administrator prompts immediately on the active desktop without switching to secure desktop."
+    },
+    "sys-enable-long-paths": {
+      "Subcategory": "File System",
+      "Title": "Enable NTFS Long Paths (> 260 Characters)",
+      "Description": "Lifts the legacy 260-character MAX_PATH limit for modern apps and development tools."
+    },
+    "sys-prevent-auto-reboot-updates": {
+      "Subcategory": "Windows Update",
+      "Title": "Prevent Forced Auto-Reboot After Windows Updates",
+      "Description": "Prevents Windows from restarting automatically while a user is signed in."
+    },
+    "sys-disable-driver-updates-wu": {
+      "Subcategory": "Windows Update",
+      "Title": "Block Windows Update Driver Overwrites",
+      "Description": "Stops Windows Update from automatically replacing your GPU/audio drivers with older versions."
+    },
+    "sys-enable-developer-mode": {
+      "Subcategory": "Power Users",
+      "Title": "Enable Windows Developer Mode",
+      "Description": "Allows creating symbolic links without elevation and sideloading apps."
+    },
+    "sys-disable-bsod-autorestart": {
+      "Subcategory": "Diagnostics",
+      "Title": "Disable Automatic Reboot on BSOD",
+      "Description": "Keeps the Blue Screen stop code visible so you can inspect errors before rebooting."
+    },
+    "sys-disable-storage-sense": {
+      "Subcategory": "Storage",
+      "Title": "Disable Automatic Storage Sense Cleanup",
+      "Description": "Prevents Windows from deleting temporary files or emptying the Recycle Bin on a schedule."
+    },
+    "sys-enable-recycle-confirm": {
+      "Subcategory": "File System",
+      "Title": "Prompt Confirmation Before Deleting to Recycle Bin",
+      "Description": "Protects against accidental deletion when pressing the Delete key."
+    },
+    "net-disable-wpad": {
+      "Subcategory": "Network Security",
+      "Title": "Disable Auto-Proxy Discovery (WPAD)",
+      "Description": "Speeds up connection setup and closes a common local network proxy-spoofing attack vector."
+    },
+    "net-enable-tcp-ecn": {
+      "Subcategory": "Network Optimization",
+      "Title": "Enable TCP ECN (Reduce Packet Loss Under Load)",
+      "Description": "Enables Explicit Congestion Notification in Windows TCP stack for steadier ping."
+    },
+    "sec-disable-remote-assistance": {
+      "Subcategory": "Remote Access",
+      "Title": "Disable Windows Remote Assistance",
+      "Description": "Blocks incoming Remote Assistance invitations to your PC."
+    },
+    "sec-disable-autorun-policy": {
+      "Subcategory": "Media Protection",
+      "Title": "Block AutoRun Globally on All Drives",
+      "Description": "Disables autorun execution from all drive types via Group Policy."
+    },
+    "sys-disable-reserved-storage": {
+      "Subcategory": "Storage",
+      "Title": "Disable Windows Reserved Storage (~7 GB)",
+      "Description": "Reclaims disk space reserved for future Windows updates via DISM."
+    },
+    "sys-powershell-remotesigned": {
+      "Subcategory": "Power Users",
+      "Title": "Allow Local PowerShell Scripts (RemoteSigned)",
+      "Description": "Lets you run local .ps1 scripts cleanly while still requiring signatures for remote scripts."
+    },
+    "sys-prtscn-snipping-tool": {
+      "Subcategory": "Usability",
+      "Title": "Open Snipping Tool with PrintScreen Key",
+      "Description": "Binds the PrintScreen key to the modern Windows screenshot overlay."
+    },
+    "sys-sync-time-pool-ntp": {
+      "Subcategory": "System Services",
+      "Title": "Sync System Clock with pool.ntp.org",
+      "Description": "Switches time sync server from time.windows.com to the reliable pool.ntp.org pool."
+    },
+    "net-disable-llmnr": {
+      "Subcategory": "Network Security",
+      "Title": "Disable LLMNR (Prevent Local Network Spoofing)",
+      "Description": "Disables the legacy multicast name resolution protocol LLMNR (security best practice)."
+    },
+    "net-enable-auto-doh": {
+      "Subcategory": "Network Privacy",
+      "Title": "Enable Automatic DNS-over-HTTPS (DoH) in Windows",
+      "Description": "Encrypts DNS queries over HTTPS for supported resolvers (Cloudflare, Google, Quad9, AdGuard)."
+    },
+    "sec-enable-lsa-protection": {
+      "Subcategory": "System Hardening",
+      "Title": "Enable LSA Process Protection (RunAsPPL)",
+      "Description": "Protects lsass.exe against credential dumping and code injection."
+    },
+    "sec-disable-admin-shares": {
+      "Subcategory": "Network Security",
+      "Title": "Disable Hidden Administrative Shares (C$, ADMIN$)",
+      "Description": "Closes default administrative drive shares on home/workstation networks."
+    },
+    "sec-disable-script-host": {
+      "Subcategory": "System Hardening",
+      "Title": "Disable Windows Script Host (.vbs / .js)",
+      "Description": "Blocks legacy WSH script execution often abused in phishing payloads."
+    },
+    "sys-disable-menu-show-delay": {
+      "Subcategory": "Usability",
+      "Title": "Instant Submenu Opening (MenuShowDelay = 0 ms)",
+      "Description": "Removes the default 400 ms hover delay for cascading Windows menus."
+    },
+    "sys-enable-crash-dump-minidump": {
+      "Subcategory": "Diagnostics",
+      "Title": "Use Compact Small Memory Dump on Crash",
+      "Description": "Saves SSD space by writing a 256 KB minidump on BSOD instead of a full memory dump."
+    },
+    "sys-enable-utc-bios-time": {
+      "Subcategory": "System Services",
+      "Title": "Use UTC Hardware Clock in BIOS (Linux Dual-Boot)",
+      "Description": "Fixes Windows clock drift after rebooting from Linux/macOS (RealTimeIsUniversal = 1)."
+    },
+    "sys-disable-filter-toggle-keys": {
+      "Subcategory": "Usability",
+      "Title": "Disable Filter Keys and Toggle Keys Hotkeys",
+      "Description": "Prevents accidentally triggering Filter Keys (8s right Shift hold) and NumLock/CapsLock beep tones."
+    },
+    "sec-disable-smb-insecure-guest": {
+      "Subcategory": "Network Security",
+      "Title": "Disallow Insecure Guest Logons in SMB",
+      "Description": "Ensures Windows refuses unauthenticated anonymous SMB connections."
+    },
+    "sec-disable-rdp": {
+      "Subcategory": "Remote Access",
+      "Title": "Disable Incoming Remote Desktop (RDP)",
+      "Description": "Blocks incoming RDP connections on port 3389 if you don't remotely control this PC."
+    },
+    "sys-enable-ssd-trim": {
+      "Subcategory": "Storage",
+      "Title": "Ensure NTFS SSD TRIM Is Enabled",
+      "Description": "Verifies NTFS TRIM is active (DisableDeleteNotify = 0) for SSD endurance and speed."
+    },
+    "sec-enable-defender-network-protection": {
+      "Subcategory": "Windows Defender",
+      "Title": "Enable Microsoft Defender Network Protection",
+      "Description": "Blocks outbound connections to known phishing, C2, and malicious domains system-wide."
+    },
+    "sys-disable-store-auto-updates": {
+      "Subcategory": "Windows Update",
+      "Title": "Disable Automatic Microsoft Store App Updates",
+      "Description": "Saves bandwidth and disk writes by letting you update Store apps manually."
+    },
+    "sys-fast-chkdsk-timeout": {
+      "Subcategory": "Storage",
+      "Title": "Reduce Boot Chkdsk Countdown to 2 Seconds",
+      "Description": "Shortens the default 10-second AutoChkTimeOut delay before startup disk check."
+    },
+    "net-disable-ipv6-teredo-isatap": {
+      "Subcategory": "Tunnels & Protocols",
+      "Title": "Disable Legacy ISATAP Tunnel Adapter",
+      "Description": "Disables the transitional IPv6 ISATAP tunneling interface via netsh."
+    },
+    "net-disable-negative-dns-cache": {
+      "Subcategory": "Network Optimization",
+      "Title": "Disable Negative DNS Caching (NegativeCacheTime = 0)",
+      "Description": "Allows domains to resolve immediately once connectivity returns without waiting for negative cache expiry."
+    },
+    "sys-disable-windows-ink-workspace": {
+      "Subcategory": "Usability",
+      "Title": "Disable Windows Ink Workspace",
+      "Description": "Turns off the pen/handwriting workspace panel if you don't use a stylus."
+    },
+    "sys-disable-autoplay-nonvolume": {
+      "Subcategory": "Usability",
+      "Title": "Disable AutoPlay for Non-Volume Devices (MTP/Cameras)",
+      "Description": "Stops the AutoPlay popup when connecting smartphones or cameras via USB."
+    },
+    "sys-enable-bsod-dump-overwrite": {
+      "Subcategory": "Diagnostics",
+      "Title": "Allow Overwriting Old BSOD Dump Files",
+      "Description": "Prevents crash dump files from accumulating and consuming disk space on repeated crashes."
+    },
+    "perf-enable-game-mode": {
+      "Subcategory": "Gaming & Graphics",
+      "Title": "Enable Windows Game Mode",
+      "Description": "Prioritizes CPU/GPU resources for active games and suppresses background updates/notifications while gaming."
+    },
+    "perf-enable-hags": {
+      "Subcategory": "Gaming & Graphics",
+      "Title": "Enable Hardware-Accelerated GPU Scheduling (HAGS)",
+      "Description": "Offloads GPU memory scheduling from CPU to GPU (HwSchMode = 2); required for DLSS Frame Generation."
+    },
+    "perf-disable-game-dvr": {
+      "Subcategory": "Gaming & Graphics",
+      "Title": "Disable Background Game DVR & Game Bar Recording",
+      "Description": "Turns off background video capture to lower input latency and prevent FPS drops."
+    },
+    "perf-disable-mouse-acceleration": {
+      "Subcategory": "Input & Latency",
+      "Title": "Disable Enhance Pointer Precision (Mouse Acceleration)",
+      "Description": "Provides raw linear 1:1 mouse response — standard for FPS gaming and precision cursor work."
+    },
+    "perf-disable-startup-delay": {
+      "Subcategory": "System Responsiveness",
+      "Title": "Remove Artificial Startup App Delay",
+      "Description": "Eliminates the 10-second Windows delay before launching user startup programs at sign-in."
+    },
+    "perf-fast-shutdown": {
+      "Subcategory": "System Responsiveness",
+      "Title": "Speed Up Closing Hung Apps on Shutdown",
+      "Description": "Reduces wait timeouts for unresponsive apps and services during system shutdown."
+    },
+    "perf-disable-fast-startup": {
+      "Subcategory": "Power Management",
+      "Title": "Disable Windows Fast Startup",
+      "Description": "Ensures clean kernel and driver shutdown (fixes sleep bugs, dual-boot issues, and instability)."
+    },
+    "perf-disable-hibernation": {
+      "Subcategory": "Power Management",
+      "Title": "Disable Hibernation and Delete hiberfil.sys",
+      "Description": "Frees several gigabytes on your system SSD (keep enabled on laptops if you rely on hibernation)."
+    },
+    "perf-ultimate-power-plan": {
+      "Subcategory": "Power Management",
+      "Title": "Enable 'Ultimate Performance' Power Plan",
+      "Description": "Unlocks and activates the hidden Ultimate Performance power profile (best for desktops on AC power)."
+    },
+    "perf-multimedia-priority": {
+      "Subcategory": "Gaming & Graphics",
+      "Title": "Optimize System Responsiveness for Games & Multimedia",
+      "Description": "Sets SystemResponsiveness = 10% and raises GPU/CPU scheduling priority for gaming tasks."
+    },
+    "perf-disable-background-apps": {
+      "Subcategory": "System Responsiveness",
+      "Title": "Disable UWP Background Apps Globally",
+      "Description": "Prevents Microsoft Store apps from running silently in the background, saving RAM and CPU."
+    },
+    "perf-disable-mpo": {
+      "Subcategory": "Gaming & Graphics",
+      "Title": "Disable Multi-Plane Overlay (MPO) to Fix Flickering",
+      "Description": "Fixes common stuttering, black screens, and flicker glitches in games and browsers on NVIDIA/AMD GPUs."
+    },
+    "perf-disable-modern-standby-network": {
+      "Subcategory": "Power Management",
+      "Title": "Disable Network Activity During Modern Standby",
+      "Description": "Prevents laptops from draining battery or waking over network during Modern Standby sleep."
+    },
+    "perf-disable-vbs-memory-integrity": {
+      "Subcategory": "Gaming & Graphics",
+      "Title": "Disable Memory Integrity (HVCI / Core Isolation)",
+      "Description": "Boosts gaming FPS by 3–10% by disabling VBS/HVCI overhead; trades off hardware kernel driver isolation."
+    },
+    "perf-disable-animations": {
+      "Subcategory": "System Responsiveness",
+      "Title": "Disable Unnecessary Window & Menu Animations",
+      "Description": "Makes opening and minimizing windows instantaneous with zero visual lag."
+    },
+    "perf-svchost-split-threshold": {
+      "Subcategory": "System Responsiveness",
+      "Title": "Optimize svchost.exe Splitting Threshold (16+ GB RAM)",
+      "Description": "Raises SvcHostSplitThresholdInKB to 16 GB, significantly reducing redundant svchost background processes."
+    },
+    "perf-disable-prefetcher": {
+      "Subcategory": "Disk & Memory",
+      "Title": "Disable Prefetcher for Fast NVMe SSDs",
+      "Description": "Cuts unnecessary background writes on SSDs by disabling legacy Prefetch pre-loading."
+    },
+    "perf-keyboard-fast-repeat": {
+      "Subcategory": "Input & Latency",
+      "Title": "Maximize Keyboard Repeat Rate & Reduce Delay",
+      "Description": "Sets minimum key repeat delay (KeyboardDelay = 0)."
+    },
+    "perf-disable-fullscreen-optimizations": {
+      "Subcategory": "Gaming & Graphics",
+      "Title": "Disable Fullscreen Optimizations (FSO) Globally",
+      "Description": "Forces classic exclusive fullscreen behavior to improve frametime stability in certain games."
+    },
+    "perf-win32-priority-foreground": {
+      "Subcategory": "Gaming & Graphics",
+      "Title": "Optimize Foreground Window CPU Priority (Win32PrioritySeparation = 0x26)",
+      "Description": "Configures short variable CPU scheduler quanta favoring the active game or application."
+    },
+    "perf-disable-power-throttling": {
+      "Subcategory": "Power Management",
+      "Title": "Disable CPU Power Throttling",
+      "Description": "Stops Windows from artificially downclocking background or active tasks (ideal for desktop PCs)."
+    },
+    "perf-disable-paging-executive": {
+      "Subcategory": "Disk & Memory",
+      "Title": "Keep Windows Kernel & Drivers in RAM (DisablePagingExecutive)",
+      "Description": "Prevents paging kernel code and drivers to pagefile.sys (recommended with 16+ GB RAM)."
+    },
+    "perf-disable-usb-selective-suspend": {
+      "Subcategory": "Power Management",
+      "Title": "Disable USB Selective Suspend",
+      "Description": "Stops gaming mice, keyboards, headsets, and USB DACs from sleeping or micro-stuttering."
+    },
+    "perf-disable-pcie-aspm": {
+      "Subcategory": "Power Management",
+      "Title": "Disable PCI Express Link State Power Management (ASPM)",
+      "Description": "Keeps GPUs and NVMe SSDs running at full PCIe link bandwidth without wake-up latency."
+    },
+    "perf-disable-core-parking": {
+      "Subcategory": "Gaming & Graphics",
+      "Title": "Disable CPU Core Parking (100% Active Cores on AC)",
+      "Description": "Prevents Windows from parking unused CPU cores (CPMINCORES = 100%), reducing microstutters in games and DAWs."
+    },
+    "perf-global-timer-resolution": {
+      "Subcategory": "Gaming & Graphics",
+      "Title": "Enable Global Timer Resolution Requests in Windows 11",
+      "Description": "Sets GlobalTimerResolutionRequests = 1 for consistent high-precision multimedia and game timers."
+    },
+    "perf-disable-nvme-apst": {
+      "Subcategory": "Disk & Memory",
+      "Title": "Eliminate NVMe SSD Wake Latency (Idle Timeout = 0)",
+      "Description": "Prevents NVMe drives from entering deep idle sleep on AC power, avoiding asset streaming hitches."
+    },
+    "perf-increase-icon-cache": {
+      "Subcategory": "System Responsiveness",
+      "Title": "Increase Explorer Icon Cache to 4096 KB",
+      "Description": "Stops desktop and large-folder icons from flickering or redrawing."
+    },
+    "perf-disable-ntfs-last-access": {
+      "Subcategory": "Disk & Memory",
+      "Title": "Disable NTFS Last Access Timestamp Updates",
+      "Description": "Reduces extra SSD write operations when reading thousands of small files."
+    },
+    "perf-disable-ntfs-8dot3": {
+      "Subcategory": "Disk & Memory",
+      "Title": "Disable Legacy MS-DOS 8.3 Short Name Generation on NTFS",
+      "Description": "Speeds up file creation and lookups in large directories."
+    },
+    "perf-disable-network-autodisconnect": {
+      "Subcategory": "Disk & Memory",
+      "Title": "Keep Network Drives Connected When Idle (LanmanServer)",
+      "Description": "Maintains persistent SMB network share connections without reconnection pauses."
+    },
+    "perf-increase-gpu-tdr-delay": {
+      "Subcategory": "Gaming & Graphics",
+      "Title": "Increase GPU Driver Recovery Timeout (TdrDelay = 10s)",
+      "Description": "Helps avoid GPU driver timeout crashes in heavy games, Blender, and Unreal during load spikes."
+    },
+    "perf-disable-superfetch-registry": {
+      "Subcategory": "Disk & Memory",
+      "Title": "Disable Memory Management Superfetch Preloading",
+      "Description": "Sets EnableSuperfetch = 0 at the Memory Management layer for fast SSD systems."
+    },
+    "privacy-disable-telemetry": {
+      "Subcategory": "Telemetry & Diagnostics",
+      "Title": "Disable Windows Telemetry",
+      "Description": "Lowers Windows diagnostic data level to the minimum possible (Security/0) and blocks stats collection.",
+      "Details": "Sets AllowTelemetry = 0 in DataCollection. For complete blocking, also disable the DiagTrack service."
+    },
+    "privacy-disable-advertising-id": {
+      "Subcategory": "Ads & Tracking",
+      "Title": "Disable Advertising ID",
+      "Description": "Prevents apps from using a unique advertising identifier for targeted ads."
+    },
+    "privacy-disable-tailored-experiences": {
+      "Subcategory": "Telemetry & Diagnostics",
+      "Title": "Disable Tailored Experiences",
+      "Description": "Stops Microsoft from using diagnostic data to serve personalized tips and ads."
+    },
+    "privacy-disable-activity-history": {
+      "Subcategory": "History & Sync",
+      "Title": "Disable Activity History",
+      "Description": "Turns off collection and upload of launched apps, opened files, and web activity to Microsoft."
+    },
+    "privacy-disable-bing-search": {
+      "Subcategory": "Search & Bing",
+      "Title": "Disable Bing Web Search in Start Menu",
+      "Description": "Removes Bing web results from local Windows Search — faster Start menu and zero search queries sent online."
+    },
+    "privacy-disable-search-highlights": {
+      "Subcategory": "Search & Bing",
+      "Title": "Disable Search Highlights",
+      "Description": "Removes dynamic Bing doodles, news cards, and trends from the search pane."
+    },
+    "privacy-disable-feedback": {
+      "Subcategory": "Telemetry & Diagnostics",
+      "Title": "Disable Windows Feedback Prompts",
+      "Description": "Silences popup Windows Feedback notifications asking you to rate Windows."
+    },
+    "privacy-disable-windows-suggestions": {
+      "Subcategory": "Ads & Tracking",
+      "Title": "Disable Windows Tips & Suggestions (ContentDelivery)",
+      "Description": "Blocks promotional suggestions on the lock screen, Settings, Explorer, and Start menu."
+    },
+    "privacy-disable-silent-apps": {
+      "Subcategory": "Ads & Tracking",
+      "Title": "Block Silent Installation of Sponsored Apps",
+      "Description": "Stops Windows from silently downloading and installing promoted UWP apps (Candy Crush, TikTok, etc.)."
+    },
+    "privacy-disable-lockscreen-tips": {
+      "Subcategory": "Ads & Tracking",
+      "Title": "Disable Facts & Tips on Lock Screen",
+      "Description": "Removes text trivia links and promotional tips from the Windows lock screen."
+    },
+    "privacy-disable-welcome-experience": {
+      "Subcategory": "Ads & Tracking",
+      "Title": "Disable Post-Update Welcome Experience",
+      "Description": "Skips the full-screen 'Windows Welcome Experience' cloud-setup prompts after updates."
+    },
+    "privacy-disable-location": {
+      "Subcategory": "Data Access",
+      "Title": "Disable Windows Location Services",
+      "Description": "Prevents the OS and apps from detecting your device's physical location."
+    },
+    "privacy-disable-language-list": {
+      "Subcategory": "Data Access",
+      "Title": "Block Websites from Accessing Language List",
+      "Description": "Stops exposing your installed Windows keyboard languages to websites for fingerprinting."
+    },
+    "privacy-disable-app-launch-tracking": {
+      "Subcategory": "Data Access",
+      "Title": "Disable App Launch Tracking in Start Menu",
+      "Description": "Stops Windows from collecting app launch frequency statistics for Start personalization."
+    },
+    "privacy-disable-inking-typing": {
+      "Subcategory": "Data Access",
+      "Title": "Disable Inking & Typing Personalization",
+      "Description": "Prevents Windows from harvesting a local dictionary of your typed words and handwriting patterns."
+    },
+    "privacy-disable-error-reporting": {
+      "Subcategory": "Telemetry & Diagnostics",
+      "Title": "Disable Windows Error Reporting (WER)",
+      "Description": "Prevents automatic upload of crash memory dumps and failure reports to Microsoft."
+    },
+    "privacy-disable-save-zone-info": {
+      "Subcategory": "Data Access",
+      "Title": "Do Not Save Zone Information on Downloads (Zone.Identifier)",
+      "Description": "Removes persistent 'This file came from another computer' warnings when opening downloaded archives and scripts."
+    },
+    "privacy-disable-find-my-device": {
+      "Subcategory": "Data Access",
+      "Title": "Disable Find My Device Location Reporting",
+      "Description": "Disables periodic PC geolocation reporting to Microsoft servers."
+    },
+    "privacy-disable-clipboard-cloud": {
+      "Subcategory": "History & Sync",
+      "Title": "Disable Cloud Clipboard Sync",
+      "Description": "Prevents syncing copied text and images between devices via Microsoft's cloud."
+    },
+    "privacy-disable-edge-telemetry": {
+      "Subcategory": "Telemetry & Diagnostics",
+      "Title": "Disable Microsoft Edge Diagnostics & Ad Personalization",
+      "Description": "Blocks browser usage telemetry and personalized ad tracking in Microsoft Edge."
+    },
+    "privacy-disable-consumer-features": {
+      "Subcategory": "Ads & Tracking",
+      "Title": "Disable Windows Consumer Features (Cloud Ads)",
+      "Description": "Prevents Windows from downloading sponsored tiles, Store suggestions, and cloud promotions via CloudContent."
+    },
+    "privacy-disable-lockscreen-camera": {
+      "Subcategory": "Data Access",
+      "Title": "Block Camera Access on Lock Screen",
+      "Description": "Disables accidental or unauthorized camera launch before signing in."
+    },
+    "privacy-disable-nvidia-telemetry": {
+      "Subcategory": "Telemetry & Diagnostics",
+      "Title": "Disable NVIDIA Telemetry Service (NvTelemetryContainer)",
+      "Description": "Stops and disables NVIDIA driver background telemetry collection (if installed)."
+    },
+    "privacy-disable-cloud-search": {
+      "Subcategory": "Search & Bing",
+      "Title": "Disable Microsoft Account Cloud Search in Windows Search",
+      "Description": "Prevents OneDrive cloud files and mail items from mixing into local search results."
+    },
+    "privacy-disable-online-speech": {
+      "Subcategory": "Data Access",
+      "Title": "Disable Online Speech Recognition",
+      "Description": "Prevents sending voice dictation data to Microsoft servers for cloud recognition."
+    },
+    "privacy-disable-explorer-search-history": {
+      "Subcategory": "Search & Bing",
+      "Title": "Disable File Explorer Search Box History",
+      "Description": "Stops File Explorer from remembering previous search queries in the address/search bar."
+    },
+    "privacy-disable-inventory-collector": {
+      "Subcategory": "Telemetry & Diagnostics",
+      "Title": "Disable Application & Driver Inventory Collector",
+      "Description": "Stops telemetry from scanning installed programs and hardware drivers."
+    },
+    "privacy-disable-steps-recorder": {
+      "Subcategory": "Data Access",
+      "Title": "Disable Steps Recorder (psr.exe)",
+      "Description": "Disables the built-in user steps and screenshot recorder tool via DisableUAR policy."
+    },
+    "privacy-disable-handwriting-reports": {
+      "Subcategory": "Telemetry & Diagnostics",
+      "Title": "Disable Handwriting Error Reporting",
+      "Description": "Blocks uploading handwriting recognition samples and error logs to Microsoft."
+    },
+    "privacy-disable-wmp-codec-telemetry": {
+      "Subcategory": "Data Access",
+      "Title": "Disable Windows Media Player Metadata & Codec Downloads",
+      "Description": "Prevents legacy media players from contacting online metadata lookup servers."
+    },
+    "privacy-disable-cortana-policy": {
+      "Subcategory": "Search & Bing",
+      "Title": "Disable Cortana via System Policy",
+      "Description": "Blocks Cortana background activity through AllowCortana = 0 policy."
+    },
+    "privacy-disable-ab-experiments": {
+      "Subcategory": "Telemetry & Diagnostics",
+      "Title": "Disable Microsoft A/B Feature Experiments",
+      "Description": "Disables silent UI and telemetry A/B experiments pushed by Microsoft."
+    },
+    "privacy-disable-settings-sync": {
+      "Subcategory": "History & Sync",
+      "Title": "Disable Windows Settings & Theme Sync",
+      "Description": "Keeps your desktop, theme, and Windows preferences strictly local on this PC."
+    },
+    "svc-disable-diagtrack": {
+      "Subcategory": "Telemetry Services",
+      "Title": "Disable DiagTrack Telemetry Service",
+      "Description": "Stops and disables the 'Connected User Experiences and Telemetry' service."
+    },
+    "svc-disable-dmwappush": {
+      "Subcategory": "Telemetry Services",
+      "Title": "Disable WAP Push Routing Service (dmwappushservice)",
+      "Description": "Disables the companion telemetry/MDM push message routing service."
+    },
+    "svc-disable-sysmain": {
+      "Subcategory": "System Services",
+      "Title": "Disable SysMain (Superfetch) Service",
+      "Description": "Disables aggressive RAM app preloading; often reduces background disk activity on fast NVMe SSDs."
+    },
+    "svc-disable-mapsbroker": {
+      "Subcategory": "Non-Critical Services",
+      "Title": "Disable Downloaded Maps Manager (MapsBroker)",
+      "Description": "Disables the background Windows offline map update service."
+    },
+    "svc-disable-retaildemo": {
+      "Subcategory": "Non-Critical Services",
+      "Title": "Disable Retail Demo Service",
+      "Description": "Disables the store showcase RetailDemo service."
+    },
+    "svc-disable-fax": {
+      "Subcategory": "Non-Critical Services",
+      "Title": "Disable Windows Fax Service",
+      "Description": "Disables legacy fax support if you do not send or receive faxes."
+    },
+    "svc-disable-wersvc": {
+      "Subcategory": "Telemetry Services",
+      "Title": "Disable Windows Error Reporting Service (WerSvc)",
+      "Description": "Stops the background crash collection and upload service."
+    },
+    "svc-disable-remoteregistry": {
+      "Subcategory": "Service Security",
+      "Title": "Disable Remote Registry Service",
+      "Description": "Improves security by blocking remote registry edits over the network."
+    },
+    "svc-disable-wsearch": {
+      "Subcategory": "System Services",
+      "Title": "Disable Windows Search Indexing Service",
+      "Description": "Reduces background disk I/O (note: file searches in Explorer will be unindexed and slower)."
+    },
+    "svc-disable-xbox-services": {
+      "Subcategory": "Gaming Services",
+      "Title": "Disable Xbox Background Services (If Not Using Xbox/Game Pass)",
+      "Description": "Sets XblAuthManager, XblGameSave, and XboxNetApiSvc startup types to Disabled."
+    },
+    "task-disable-ceip-consolidator": {
+      "Subcategory": "Task Scheduler",
+      "Title": "Disable CEIP Telemetry Scheduled Tasks (Consolidator & UsbCeip)",
+      "Description": "Disables Customer Experience Improvement Program scheduled background collectors."
+    },
+    "task-disable-appraiser": {
+      "Subcategory": "Task Scheduler",
+      "Title": "Disable Microsoft Compatibility Appraiser Task",
+      "Description": "Disables the heavy scheduled disk/app telemetry compatibility scan."
+    },
+    "svc-disable-print-spooler": {
+      "Subcategory": "Non-Critical Services",
+      "Title": "Disable Print Spooler Service (If No Printer)",
+      "Description": "Stops the Spooler service, saving memory and closing potential Spooler attack surfaces."
+    },
+    "svc-disable-phone-svc": {
+      "Subcategory": "Non-Critical Services",
+      "Title": "Disable Phone Service (PhoneSvc)",
+      "Description": "Disables telephony management service on desktop PCs."
+    },
+    "svc-disable-wisvc": {
+      "Subcategory": "Telemetry Services",
+      "Title": "Disable Windows Insider Service (wisvc)",
+      "Description": "Disables the Windows Insider enrollment service when not running beta builds."
+    }
+  },
+  "Presets": {
+    "preset-clean-safe": {
+      "Name": "Essential Hygiene",
+      "Description": "Safe baseline: removes ads, Bing search, and Copilot; enables file extensions and classic context menu."
+    },
+    "preset-privacy-max": {
+      "Name": "Privacy & Anti-AI",
+      "Description": "Maximum shutdown of telemetry, AI assistants (Copilot/Recall/Edge/Paint/Notepad), CEIP tasks, and ads."
+    },
+    "preset-gaming-latency": {
+      "Name": "Gaming & Low Latency",
+      "Description": "1:1 mouse response, Game Mode, HAGS, disables GameDVR, background UWP apps, and network throttling."
+    },
+    "preset-minimalist-ui": {
+      "Name": "Minimalist UI & Explorer",
+      "Description": "Clean, fast interface: compact File Explorer, clutter-free taskbar, no Widgets or extra animations."
+    },
+    "preset-security-hardening": {
+      "Name": "Security Hardening",
+      "Description": "Blocks SMBv1, LLMNR, WPAD, AutoRun, WSH scripts; enables Defender PUA protection and automatic DoH."
+    }
+  },
+  "DnsProviders": {
+    "cloudflare": {
+      "Name": "Cloudflare (1.1.1.1)",
+      "Description": "Ultra-fast public DNS resolver focused on privacy."
+    },
+    "cloudflare-sec": {
+      "Name": "Cloudflare Malware Block",
+      "Description": "Cloudflare DNS with automatic malicious domain blocking."
+    },
+    "google": {
+      "Name": "Google Public DNS",
+      "Description": "Reliable global public DNS resolver by Google."
+    },
+    "quad9": {
+      "Name": "Quad9 Security",
+      "Description": "Security-focused DNS blocking phishing and malware hosts."
+    },
+    "adguard": {
+      "Name": "AdGuard DNS",
+      "Description": "Blocks ads, trackers, and phishing domains at the DNS level."
+    },
+    "cleanbrowsing": {
+      "Name": "CleanBrowsing Security",
+      "Description": "Fast DNS resolver filtering malware and malicious domains."
+    }
+  },
+  "OptionalFeatures": {
+    "Microsoft-Windows-Subsystem-Linux": {
+      "DisplayName": "Windows Subsystem for Linux (WSL)",
+      "Description": "Lets you run native Linux distributions and CLI tools inside Windows."
+    },
+    "VirtualMachinePlatform": {
+      "DisplayName": "Virtual Machine Platform",
+      "Description": "Required for WSL2 and modern Windows virtualization features."
+    },
+    "Microsoft-Hyper-V-All": {
+      "DisplayName": "Hyper-V (All Components)",
+      "Description": "Built-in Windows hypervisor for running virtual machines."
+    },
+    "Containers-DisposableClientVM": {
+      "DisplayName": "Windows Sandbox",
+      "Description": "Isolated lightweight disposable desktop environment for safely testing software."
+    },
+    "NetFx3": {
+      "DisplayName": ".NET Framework 3.5 (Includes 2.0 & 3.0)",
+      "Description": "Required by many legacy desktop programs and games."
+    },
+    "TelnetClient": {
+      "DisplayName": "Telnet Client",
+      "Description": "Command-line client for testing TCP ports and network services."
+    },
+    "Containers": {
+      "DisplayName": "Windows Containers",
+      "Description": "Platform support for running Windows Server/Desktop containers."
+    }
+  },
+  "WingetCategories": {
+    "Архиваторы": "Archivers",
+    "Утилиты": "Utilities",
+    "Медиа": "Media",
+    "Редакторы": "Editors",
+    "Браузеры": "Browsers",
+    "Разработка": "Development",
+    "Диагностика": "Diagnostics",
+    "Общение": "Communication",
+    "Сеть": "Network",
+    "Заметки": "Notes",
+    "Очистка": "Cleanup",
+    "Игры": "Gaming",
+    "Runtimes": "Runtimes",
+    "Графика": "Graphics",
+    "Безопасность": "Security"
+  },
+  "WingetDescriptions": {
+    "7zip.7zip": "Fast open-source file archiver supporting 7z, ZIP, and RAR.",
+    "voidtools.Everything": "Instant real-time filename search across all NTFS drives.",
+    "Microsoft.PowerToys": "Official suite of Windows power-user productivity utilities.",
+    "VideoLAN.VLC": "Universal open-source audio and video player.",
+    "Notepad++.Notepad++": "Fast, lightweight text and source-code editor.",
+    "ShareX.ShareX": "Powerful open-source screenshot capture and screen recorder.",
+    "Mozilla.Firefox": "Independent privacy-focused web browser.",
+    "Brave.Brave": "Fast Chromium-based browser with built-in ad/tracker blocking.",
+    "Git.Git": "Git version control system with Git Bash.",
+    "Microsoft.VisualStudioCode": "Popular extensible code editor and IDE.",
+    "AntibodySoftware.WizTree": "Ultra-fast NTFS disk space analyzer.",
+    "CPUID.CPU-Z": "Detailed CPU, RAM, and motherboard hardware diagnostics.",
+    "REALiX.HWiNFO": "Comprehensive hardware sensors, temperatures, and system monitoring.",
+    "CrystalDewWorld.CrystalDiskInfo": "S.M.A.R.T. health and temperature monitor for SSDs/HDDs.",
+    "Telegram.TelegramDesktop": "Fast, lightweight cross-platform desktop messenger.",
+    "Discord.Discord": "Voice channels and team/gaming chat client.",
+    "qBittorrent.qBittorrent": "Clean open-source BitTorrent client without ads.",
+    "Obsidian.Obsidian": "Local-first Markdown personal knowledge base.",
+    "BleachBit.BleachBit": "Open-source deep cache and temp file cleaner.",
+    "mRemoteNG.mRemoteNG": "Open-source multi-protocol remote connection manager (RDP, VNC, SSH).",
+    "Valve.Steam": "Valve Steam PC gaming client and storefront.",
+    "Google.Chrome": "Popular fast web browser by Google.",
+    "Zen-Team.Zen-Browser": "Minimalist privacy-focused Firefox-based browser.",
+    "Vivaldi.Vivaldi": "Highly customizable power-user web browser.",
+    "LibreWolf.LibreWolf": "Privacy-hardened Firefox build with telemetry stripped.",
+    "TorProject.TorBrowser": "Anonymous web browser routed over the Tor network.",
+    "Microsoft.VCRedist.2015+.x64": "Essential 64-bit Visual C++ redistributable runtime for apps and games.",
+    "Microsoft.VCRedist.2015+.x86": "32-bit Visual C++ runtime libraries for legacy app compatibility.",
+    "Microsoft.DotNet.DesktopRuntime.8": ".NET 8 Desktop Runtime for WPF and WinForms applications.",
+    "Microsoft.DotNet.DesktopRuntime.10": ".NET 10 Desktop Runtime for modern Windows desktop apps.",
+    "Microsoft.DirectX": "Legacy DirectX 9/10/11 end-user runtime components for older games.",
+    "EclipseAdoptium.Temurin.21.JDK": "Clean open-source Java 21 LTS distribution.",
+    "M2Team.NanaZip": "Modern 7-Zip fork with native Windows 11 context menu support.",
+    "RARLab.WinRAR": "Classic archive manager with full RAR and ZIP support.",
+    "voidtools.Everything.Cli": "Command-line instant file search client for Everything.",
+    "FilesCommunity.Files": "Modern tabbed third-party file manager for Windows.",
+    "Flow-Launcher.Flow-Launcher": "Fast keyboard-driven application and file launcher.",
+    "Rufus.Rufus": "Fast bootable USB drive creator for Windows and Linux ISOs.",
+    "Ventoy.Ventoy": "Multiboot USB creator — copy ISO files directly onto the drive.",
+    "CodeSector.TeraCopy": "Reliable accelerated bulk file copier with checksum verification.",
+    "QL-Win.QuickLook": "Instant Spacebar file preview in Explorer like macOS Quick Look.",
+    "WinDirStat.WinDirStat": "Visual treemap disk usage analyzer.",
+    "Tonec.InternetDownloadManager": "High-speed segmented file download manager.",
+    "Microsoft.WindowsTerminal": "Modern tabbed terminal for PowerShell, CMD, and WSL.",
+    "Microsoft.PowerShell": "Latest cross-platform PowerShell 7 release.",
+    "Python.Python.3.12": "Python 3.12 runtime and pip package manager.",
+    "OpenJS.NodeJS.LTS": "Long-Term Support Node.js JavaScript runtime and npm.",
+    "Docker.DockerDesktop": "Container platform with native WSL2 backend support.",
+    "GitHub.cli": "Official GitHub command-line workflow tool.",
+    "JetBrains.Toolbox": "Manager for installing and updating JetBrains IDEs.",
+    "SublimeHQ.SublimeText.4": "Ultra-fast, lightweight code and text editor.",
+    "Postman.Postman": "HTTP/REST API development and testing client.",
+    "DBeaver.DBeaver.Community": "Universal database client for PostgreSQL, MySQL, and SQLite.",
+    "TechPowerUp.GPU-Z": "Detailed GPU specifications and real-time sensor monitor.",
+    "OCBase.OCCT.Personal": "Comprehensive stability stress test for CPU, GPU, RAM, and PSU.",
+    "CrystalDewWorld.CrystalDiskMark": "Standard SSD/HDD sequential and random read/write benchmark.",
+    "Guru3D.Afterburner": "GPU overclocking, undervolting, and FPS overlay utility.",
+    "Wagnardsoft.DisplayDriverUninstaller": "Clean NVIDIA/AMD/Intel GPU driver removal tool.",
+    "Microsoft.Sysinternals.ProcessExplorer": "Advanced Windows task, handle, and DLL process inspector.",
+    "Microsoft.Sysinternals.Autoruns": "Deep audit tool for Windows startup entries, services, and tasks.",
+    "Piriform.Speccy": "Quick hardware inventory and system temperature overview.",
+    "Rem0o.FanControl": "Custom fan-curve control for case, CPU, and GPU cooling.",
+    "clsid2.mpc-hc": "Lightweight hardware-accelerated media player.",
+    "mpv.net": "Minimalist high-quality video player powered by mpv.",
+    "OBSProject.OBSStudio": "Standard open-source screen recording and livestreaming suite.",
+    "Spotify.Spotify": "Desktop music streaming client.",
+    "Audacity.Audacity": "Open-source multi-track audio editor.",
+    "HandBrake.HandBrake": "Fast open-source video transcoder and compressor.",
+    "FxSound.FxSound": "System-wide audio equalizer and sound enhancer.",
+    "dotPDN.PaintDotNet": "Fast and capable raster image editor for Windows.",
+    "GIMP.GIMP": "Powerful free open-source image manipulation editor.",
+    "BlenderFoundation.Blender": "Professional open-source 3D creation and rendering suite.",
+    "IrfanSkiljan.IrfanView": "Instant image viewer and batch converter.",
+    "DuongDieuPhap.ImageGlass": "Modern lightweight image viewer for Windows 11.",
+    "EpicGames.EpicGamesLauncher": "Epic Games storefront and game launcher.",
+    "GOG.Galaxy": "DRM-free PC game library client by GOG.",
+    "Playnite.Playnite": "Open-source unified PC game library launcher.",
+    "HeroicGamesLauncher.HeroicGamesLauncher": "Lightweight open-source launcher for Epic, GOG, and Amazon Games.",
+    "PrismLauncher.PrismLauncher": "Clean open-source mod-friendly game launcher.",
+    "MoonlightGameStreamingProject.Moonlight": "Low-latency 4K game streaming client.",
+    "LizardByte.Sunshine": "Open-source self-hosted game and desktop streaming server.",
+    "WireGuard.WireGuard": "Fast modern VPN tunnel with minimal overhead.",
+    "Tailscale.Tailscale": "Zero-config private mesh VPN built on WireGuard.",
+    "WiresharkFoundation.Wireshark": "Network protocol and packet capture analyzer.",
+    "PuTTY.PuTTY": "Classic lightweight SSH and Telnet client.",
+    "WinSCP.WinSCP": "Dual-pane SFTP, FTP, and SCP file transfer client.",
+    "KeePassXCTeam.KeePassXC": "Offline open-source password manager.",
+    "Bitwarden.Bitwarden": "Open-source end-to-end encrypted password manager.",
+    "Proton.ProtonVPN": "Open-source privacy-focused VPN client.",
+    "GnuPG.Gpg4win": "OpenPGP file encryption and signature verification suite.",
+    "Mozilla.Thunderbird": "Reliable local desktop email client.",
+    "Betterbird.Betterbird": "Enhanced, responsive fork of Thunderbird.",
+    "TheDocumentFoundation.LibreOffice": "Full-featured open-source office suite.",
+    "ONLYOFFICE.DesktopEditors": "Desktop office suite with high DOCX/XLSX fidelity.",
+    "SumatraPDF.SumatraPDF": "Lightning-fast lightweight reader for PDF, DjVu, and EPUB.",
+    "Notion.Notion": "Workspace for notes, wikis, and project tracking.",
+    "AnyAssociation.Anytype": "Local-first encrypted knowledge base.",
+    "LocalSend.LocalSend": "Cross-platform local Wi-Fi file sharing utility.",
+    "ZeroTier.ZeroTierOne": "Virtual LAN networking for gaming and remote access.",
+    "GeekUninstaller.GeekUninstaller": "Lightweight portable uninstaller with leftover cleanup.",
+    "Klocman.BulkCrapUninstaller": "Open-source bulk program uninstaller and leftover cleaner.",
+    "Microsoft.Sysinternals.Suite": "Complete Microsoft Sysinternals diagnostic toolkit.",
+    "File-New-Project.EarTrumpet": "Per-app Windows system tray volume mixer.",
+    "xanderfrangos.twinkletray": "Adjust brightness of external monitors from the tray via DDC/CI."
+  }
+}

@@ -1,0 +1,36 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\ApriTweaker.ico</ApplicationIcon>
+    <AssemblyName>ApriTweaker</AssemblyName>
+    <Version>2.0.0</Version>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+    <Product>ApriTweaker</Product>
+    <Description>Material Design 3 Windows System Tweaker</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\ApriTweaker.ico" />
+    <EmbeddedResource Include="Resources\Scripts\AchillesScript.cmd" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ApriTweaker.Core\ApriTweaker.Core.csproj" />
+    <ProjectReference Include="..\ApriTweaker.Engine\ApriTweaker.Engine.csproj" />
+    <ProjectReference Include="..\ApriTweaker.Catalog\ApriTweaker.Catalog.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Windows.CsWin32" Version="0.3.269">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,156 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Default Dark M3 Seed Tokens (overridden dynamically at runtime by M3ThemeService) -->
+    <SolidColorBrush x:Key="M3PrimaryBrush" Color="#D0BCFF" />
+    <SolidColorBrush x:Key="M3OnPrimaryBrush" Color="#381E72" />
+    <SolidColorBrush x:Key="M3PrimaryContainerBrush" Color="#4F378B" />
+    <SolidColorBrush x:Key="M3OnPrimaryContainerBrush" Color="#EADDFF" />
+
+    <SolidColorBrush x:Key="M3SecondaryBrush" Color="#CCC2DC" />
+    <SolidColorBrush x:Key="M3OnSecondaryBrush" Color="#332D41" />
+    <SolidColorBrush x:Key="M3SecondaryContainerBrush" Color="#4A4458" />
+    <SolidColorBrush x:Key="M3OnSecondaryContainerBrush" Color="#E8DEF8" />
+
+    <SolidColorBrush x:Key="M3TertiaryBrush" Color="#EFB8C8" />
+    <SolidColorBrush x:Key="M3OnTertiaryBrush" Color="#492532" />
+    <SolidColorBrush x:Key="M3TertiaryContainerBrush" Color="#633B48" />
+    <SolidColorBrush x:Key="M3OnTertiaryContainerBrush" Color="#FFD8E4" />
+
+    <SolidColorBrush x:Key="M3SurfaceBrush" Color="#141218" />
+    <SolidColorBrush x:Key="M3SurfaceDimBrush" Color="#141218" />
+    <SolidColorBrush x:Key="M3SurfaceBrightBrush" Color="#3B383E" />
+    <SolidColorBrush x:Key="M3SurfaceContainerLowestBrush" Color="#0F0D13" />
+    <SolidColorBrush x:Key="M3SurfaceContainerLowBrush" Color="#1D1B20" />
+    <SolidColorBrush x:Key="M3SurfaceContainerBrush" Color="#211F26" />
+    <SolidColorBrush x:Key="M3SurfaceContainerHighBrush" Color="#2B2930" />
+    <SolidColorBrush x:Key="M3SurfaceContainerHighestBrush" Color="#36343B" />
+
+    <SolidColorBrush x:Key="M3OnSurfaceBrush" Color="#E6E0E9" />
+    <SolidColorBrush x:Key="M3OnSurfaceVariantBrush" Color="#CAC4D0" />
+    <SolidColorBrush x:Key="M3OutlineBrush" Color="#938F99" />
+    <SolidColorBrush x:Key="M3OutlineVariantBrush" Color="#49454F" />
+
+    <SolidColorBrush x:Key="M3ErrorBrush" Color="#F2B8B5" />
+    <SolidColorBrush x:Key="M3OnErrorBrush" Color="#601410" />
+    <SolidColorBrush x:Key="M3ErrorContainerBrush" Color="#8C1D18" />
+    <SolidColorBrush x:Key="M3OnErrorContainerBrush" Color="#F9DEDC" />
+
+    <SolidColorBrush x:Key="M3SuccessBrush" Color="#6DD58C" />
+    <SolidColorBrush x:Key="M3WarningBrush" Color="#FFC168" />
+    <SolidColorBrush x:Key="M3HoverOverlayBrush" Color="#16E6E0E9" />
+    <SolidColorBrush x:Key="M3PressedOverlayBrush" Color="#22E6E0E9" />
+    <SolidColorBrush x:Key="M3OnPrimaryHoverBrush" Color="#1A000000" />
+    <SolidColorBrush x:Key="M3OnPrimaryPressedBrush" Color="#2C000000" />
+    <SolidColorBrush x:Key="M3ModalBackdropBrush" Color="#99000000" />
+
+    <!-- Fonts -->
+    <FontFamily x:Key="M3FontFamily">Segoe UI Variable Text, Segoe UI, Arial</FontFamily>
+    <FontFamily x:Key="M3DisplayFontFamily">Segoe UI Variable Display, Segoe UI, Arial</FontFamily>
+    <FontFamily x:Key="M3IconFontFamily">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <!-- M3 Typography Scale -->
+    <Style x:Key="M3DisplaySmall" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3DisplayFontFamily}" />
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource M3OnSurfaceBrush}" />
+    </Style>
+
+    <Style x:Key="M3HeadlineMedium" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3DisplayFontFamily}" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource M3OnSurfaceBrush}" />
+    </Style>
+
+    <Style x:Key="M3HeadlineSmall" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3DisplayFontFamily}" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource M3OnSurfaceBrush}" />
+    </Style>
+
+    <Style x:Key="M3TitleLarge" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3FontFamily}" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource M3OnSurfaceBrush}" />
+    </Style>
+
+    <Style x:Key="M3TitleMedium" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3FontFamily}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource M3OnSurfaceBrush}" />
+    </Style>
+
+    <Style x:Key="M3TitleSmall" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3FontFamily}" />
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource M3OnSurfaceBrush}" />
+    </Style>
+
+    <Style x:Key="M3BodyLarge" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3FontFamily}" />
+        <Setter Property="FontSize" Value="14.5" />
+        <Setter Property="Foreground" Value="{DynamicResource M3OnSurfaceBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="M3BodyMedium" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3FontFamily}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineHeight" Value="19" />
+        <Setter Property="Foreground" Value="{DynamicResource M3OnSurfaceVariantBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="M3BodySmall" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3FontFamily}" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Foreground" Value="{DynamicResource M3OnSurfaceVariantBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="M3LabelLarge" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3FontFamily}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource M3OnSurfaceBrush}" />
+    </Style>
+
+    <Style x:Key="M3LabelMedium" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3FontFamily}" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource M3OnSurfaceVariantBrush}" />
+    </Style>
+
+    <Style x:Key="M3LabelSmall" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3FontFamily}" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource M3OnSurfaceVariantBrush}" />
+    </Style>
+
+    <!-- Dynamic Risk Level Label (updates automatically when M3 theme changes) -->
+    <Style x:Key="M3RiskLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource M3LabelSmall}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding RiskLevel}" Value="Safe">
+                <Setter Property="Foreground" Value="{DynamicResource M3SuccessBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding RiskLevel}" Value="Moderate">
+                <Setter Property="Foreground" Value="{DynamicResource M3PrimaryBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding RiskLevel}" Value="Advanced">
+                <Setter Property="Foreground" Value="{DynamicResource M3WarningBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding RiskLevel}" Value="Expert">
+                <Setter Property="Foreground" Value="{DynamicResource M3ErrorBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>
