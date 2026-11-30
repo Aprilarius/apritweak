@@ -1,4 +1,4 @@
-# ApriTweaker v2.0.0
+# ApriTweaker v2.0.1
 
 **ApriTweaker** — комплексный системный твикер для Windows 10 и Windows 11 с интерфейсом **Material Design 3 (Material You)**, ориентированный на безопасность, прозрачность и полную обратимость каждого изменения.
 

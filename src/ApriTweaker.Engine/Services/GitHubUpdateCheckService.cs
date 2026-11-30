@@ -24,7 +24,9 @@ public sealed class GitHubUpdateCheckService : IUpdateCheckService, IDisposable
             : new HttpClient(handler, disposeHandler: false);
         _httpClient.Timeout = TimeSpan.FromSeconds(12);
         _httpClient.MaxResponseContentBufferSize = 2 * 1024 * 1024;
-        var assemblyVersion = typeof(GitHubUpdateCheckService).Assembly.GetName().Version?.ToString(3) ?? "2.0.0";
+        var assemblyVersion = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3)
+            ?? typeof(GitHubUpdateCheckService).Assembly.GetName().Version?.ToString(3)
+            ?? "2.0.1";
         _httpClient.DefaultRequestHeaders.UserAgent.Clear();
         _httpClient.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("ApriTweaker", assemblyVersion));
         _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));

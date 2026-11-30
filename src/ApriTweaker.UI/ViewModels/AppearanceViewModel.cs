@@ -26,7 +26,7 @@ public sealed partial class SeedPresetViewModel : ObservableObject
 
 public sealed partial class AppearanceViewModel : ObservableObject
 {
-    public const string CurrentAppVersion = "2.0.0";
+    public const string CurrentAppVersion = "2.0.1";
 
     private readonly M3ThemeService _themeService;
     private readonly Action<string> _notify;
