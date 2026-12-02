@@ -163,11 +163,46 @@ public sealed class TweakEngine : ITweakEngine, IDisposable
             }
 
             backupCreated = await EnsureBaselineBackupAsync(tweak, ct).ConfigureAwait(false);
+            var preApplySnapshot = await CaptureBackupAsync(tweak, ct).ConfigureAwait(false);
+            var executedCount = 0;
 
-            foreach (var op in tweak.Operations)
+            try
             {
-                ct.ThrowIfCancellationRequested();
-                await ApplyOperationAsync(op, ct).ConfigureAwait(false);
+                foreach (var op in tweak.Operations)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    await ApplyOperationAsync(op, ct).ConfigureAwait(false);
+                    executedCount++;
+                }
+            }
+            catch
+            {
+                if (executedCount > 0)
+                {
+                    try
+                    {
+                        await RestoreFromBackupAsync(preApplySnapshot, CancellationToken.None).ConfigureAwait(false);
+                    }
+                    catch
+                    {
+                        // Best-effort rollback on partial failure.
+                    }
+                }
+
+                if (backupCreated)
+                {
+                    try
+                    {
+                        await _backups.RemoveBackupAsync(tweak.Id, CancellationToken.None).ConfigureAwait(false);
+                        backupCreated = false;
+                    }
+                    catch
+                    {
+                        // Ignore cleanup error.
+                    }
+                }
+
+                throw;
             }
 
             var verified = await DetectStateCoreAsync(tweak, ct).ConfigureAwait(false);
@@ -424,13 +459,48 @@ public sealed class TweakEngine : ITweakEngine, IDisposable
             }
 
             backupCreated = await EnsureBaselineBackupAsync(tweak, ct).ConfigureAwait(false);
+            var preApplySnapshot = await CaptureBackupAsync(tweak, ct).ConfigureAwait(false);
+            var executedCount = 0;
 
             var targetReg = ((RegistryOperation)tweak.Operations[firstRegIndex]) with { AppliedValue = customPrimaryValue };
-            for (var i = 0; i < tweak.Operations.Count; i++)
+            try
             {
-                ct.ThrowIfCancellationRequested();
-                var opToRun = i == firstRegIndex ? targetReg : tweak.Operations[i];
-                await ApplyOperationAsync(opToRun, ct).ConfigureAwait(false);
+                for (var i = 0; i < tweak.Operations.Count; i++)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    var opToRun = i == firstRegIndex ? targetReg : tweak.Operations[i];
+                    await ApplyOperationAsync(opToRun, ct).ConfigureAwait(false);
+                    executedCount++;
+                }
+            }
+            catch
+            {
+                if (executedCount > 0)
+                {
+                    try
+                    {
+                        await RestoreFromBackupAsync(preApplySnapshot, CancellationToken.None).ConfigureAwait(false);
+                    }
+                    catch
+                    {
+                        // Best-effort rollback on partial failure.
+                    }
+                }
+
+                if (backupCreated)
+                {
+                    try
+                    {
+                        await _backups.RemoveBackupAsync(tweak.Id, CancellationToken.None).ConfigureAwait(false);
+                        backupCreated = false;
+                    }
+                    catch
+                    {
+                        // Ignore cleanup error.
+                    }
+                }
+
+                throw;
             }
 
             var read = _registry.ReadValue(targetReg.Hive, targetReg.View, targetReg.SubKey, targetReg.ValueName);

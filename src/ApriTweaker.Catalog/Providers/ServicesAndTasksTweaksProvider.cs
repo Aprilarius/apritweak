@@ -139,7 +139,7 @@ internal static class ServicesAndTasksTweaksProvider
         {
             Id = "svc-disable-wsearch",
             Title = "Отключить службу индексирования поиска (Windows Search)",
-            Description = "Снижает фоновую активность диска, но поиск файлов в Проводнике станет медленнее без индекса.",
+            Description = "Снижает фоновую активность диска, но поиск файлов в Проводнике, Пуске и классическом Outlook станет медленнее или перестанет работать.",
             Category = TweakCategory.Services,
             Subcategory = "Системные службы",
             RiskLevel = TweakRiskLevel.Advanced,
@@ -156,6 +156,7 @@ internal static class ServicesAndTasksTweaksProvider
             Id = "svc-disable-xbox-services",
             Title = "Отключить службы Xbox (если не играете в Xbox/Game Pass)",
             Description = "Переводит службы XblAuthManager, XblGameSave и XboxNetApiSvc в состояние Disabled.",
+            Details = "По умолчанию эти службы имеют запуск Manual (в простое не расходуют RAM/CPU), но их отключение ломает вход в Xbox, Game Pass и мультиплеер игр Microsoft Store.",
             Category = TweakCategory.Services,
             Subcategory = "Игровые службы",
             RiskLevel = TweakRiskLevel.Advanced,
@@ -211,7 +212,7 @@ internal static class ServicesAndTasksTweaksProvider
         {
             Id = "svc-disable-print-spooler",
             Title = "Отключить диспетчер печати (Spooler) если нет принтера",
-            Description = "Останавливает службу печати, освобождая память и закрывая потенциальные уязвимости Spooler.",
+            Description = "Останавливает службу печати, освобождая память и закрывая уязвимости Spooler (также отключает Microsoft Print to PDF и XPS).",
             Category = TweakCategory.Services,
             Subcategory = "Некритичные службы",
             RiskLevel = TweakRiskLevel.Advanced,

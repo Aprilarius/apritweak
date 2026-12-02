@@ -288,7 +288,14 @@ public sealed class CliRunner
             return 1;
         }
 
+        var osBuild = (_engine as ApriTweaker.Engine.Services.TweakEngine)?.CurrentOsBuild ?? Environment.OSVersion.Version.Build;
         var defs = orderedIds.Select(id => catalogById[id]).ToList();
+        if (!string.IsNullOrWhiteSpace(options.PresetId))
+        {
+            defs = defs
+                .Where(d => osBuild >= d.MinWindowsBuild && (!d.MaxWindowsBuild.HasValue || osBuild <= d.MaxWindowsBuild.Value))
+                .ToList();
+        }
         var applyResults = new List<TweakExecutionResult>(defs.Count);
         foreach (var def in defs)
         {

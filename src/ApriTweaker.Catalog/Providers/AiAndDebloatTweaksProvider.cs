@@ -31,10 +31,11 @@ internal static class AiAndDebloatTweaksProvider
             Id = "ai-disable-recall",
             Title = "Отключить Windows Recall (AI-снимки экрана)",
             Description = "Блокирует функцию Windows Recall (AICapture/Snapshots) на уровне системных политик.",
+            Details = "Политика HKLM\\...\\WindowsAI действует в редакциях Pro/Enterprise/Education; в Home рекомендуется также удаление компонента через DISM/Features.",
             Category = TweakCategory.AiAndDebloat,
             Subcategory = "Windows AI",
             RiskLevel = TweakRiskLevel.Safe,
-            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresRestart,
             MinWindowsBuild = 22631,
             Tags = ["recall", "ai", "snapshots", "скриншоты"],
             Operations =
@@ -57,7 +58,7 @@ internal static class AiAndDebloatTweaksProvider
             Tags = ["click to do", "ai", "24h2"],
             Operations =
             [
-                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "DisableClickToDo", RegistryDataType.DWord, 1, null),
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\Shell\ClickToDo", "DisableClickToDo", RegistryDataType.DWord, 1, null),
                 new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "DisableClickToDo", RegistryDataType.DWord, 1, null)
             ]
         };
@@ -84,7 +85,7 @@ internal static class AiAndDebloatTweaksProvider
         {
             Id = "ai-disable-edge-bloat",
             Title = "Убрать рекламу, шопинг и рекомендации в Microsoft Edge",
-            Description = "Отключает Edge Shopping Assistant, промо-баннеры, импорт при первом запуске и фоновый режим Edge.",
+            Description = "Отключает Edge Shopping Assistant, промо-баннеры, Startup Boost и фоновый режим Edge.",
             Category = TweakCategory.AiAndDebloat,
             Subcategory = "Деблоат Edge",
             RiskLevel = TweakRiskLevel.Safe,
@@ -182,15 +183,15 @@ internal static class AiAndDebloatTweaksProvider
             Tags = ["phone link", "телефон", "пуск"],
             Operations =
             [
-                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Start", "ShowMobileDevices", RegistryDataType.DWord, 0, 1)
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Start\Companions\Microsoft.YourPhone_8wekyb3d8bbwe", "IsEnabled", RegistryDataType.DWord, 0, 1)
             ]
         };
 
         yield return new TweakDefinition
         {
             Id = "debloat-disable-settings-365-ads",
-            Title = "Отключить баннеры Microsoft 365 и «Главная» в Параметрах",
-            Description = "Скрывает рекламные карточки подписки Microsoft 365/OneDrive в приложении «Параметры».",
+            Title = "Скрыть страницу «Главная» (и баннеры Microsoft 365) в Параметрах",
+            Description = "Задаёт SettingsPageVisibility = \"hide:home\", скрывая всю стартовую страницу «Главная» в приложении «Параметры» вместе с карточками Microsoft 365/OneDrive.",
             Category = TweakCategory.AiAndDebloat,
             Subcategory = "Меню Пуск и Параметры",
             RiskLevel = TweakRiskLevel.Safe,
@@ -323,8 +324,8 @@ internal static class AiAndDebloatTweaksProvider
         yield return new TweakDefinition
         {
             Id = "debloat-hide-new-outlook-toggle",
-            Title = "Скрыть навязчивый переключатель «Попробовать новый Outlook»",
-            Description = "Запрещает замену классической Почты на рекламное веб-приложение New Outlook.",
+            Title = "Скрыть переключатель «Попробовать новый Outlook» (Office Outlook)",
+            Description = "Скрывает переключатель New Outlook в классическом приложении Microsoft Office Outlook.",
             Category = TweakCategory.AiAndDebloat,
             Subcategory = "Очистка системы",
             RiskLevel = TweakRiskLevel.Safe,

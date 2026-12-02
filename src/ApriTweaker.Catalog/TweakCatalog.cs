@@ -51,7 +51,7 @@ public static class TweakCatalog
             [
                 "privacy-disable-advertising-id",
                 "privacy-disable-tailored-experiences",
-                "privacy-disable-bing-search",
+                "privacy-disable-explorer-search-history",
                 "privacy-disable-search-highlights",
                 "privacy-disable-windows-suggestions",
                 "privacy-disable-silent-apps",
@@ -107,7 +107,7 @@ public static class TweakCatalog
         new TweakPreset(
             Id: "preset-gaming-latency",
             Name: "Игровой режим и отклик",
-            Description: "Оптимизация отклика мыши 1:1, Game Mode, HAGS, отключение GameDVR, фоновых UWP и сетевого троттлинга.",
+            Description: "Оптимизация отклика мыши 1:1, Game Mode, HAGS, отключение GameDVR, фоновых UWP и сетевого троттлинга (без блокировки драйверов и SysMain).",
             AccentHint: "Coral",
             MaxRisk: TweakRiskLevel.Moderate,
             TweakIds:
@@ -120,11 +120,8 @@ public static class TweakCatalog
                 "perf-fast-shutdown",
                 "perf-multimedia-priority",
                 "perf-win32-priority-foreground",
-                "perf-disable-usb-selective-suspend",
                 "perf-disable-background-apps",
-                "net-disable-network-throttling",
-                "svc-disable-sysmain",
-                "sys-disable-driver-updates-wu"
+                "net-disable-network-throttling"
             ]),
         new TweakPreset(
             Id: "preset-minimalist-ui",

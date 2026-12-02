@@ -461,11 +461,19 @@ public sealed partial class WindowsUpdateViewModel : ObservableObject
     [RelayCommand]
     private Task DisableUpdatesCompletelyAsync() => RunBusyAsync(async () =>
     {
+        var protectedWarnings = new List<string>();
         foreach (var svc in UpdateServices)
         {
             if (await Task.Run(() => _services.Exists(svc)))
             {
-                await _services.SetStartModeAsync(svc, ServiceStartModeValue.Disabled);
+                try
+                {
+                    await _services.SetStartModeAsync(svc, ServiceStartModeValue.Disabled);
+                }
+                catch (Exception ex) when (string.Equals(svc, "WaaSMedicSvc", StringComparison.OrdinalIgnoreCase))
+                {
+                    protectedWarnings.Add($"{svc}: {ex.Message}");
+                }
             }
         }
         var snap = await Task.Run(() =>
@@ -474,10 +482,12 @@ public sealed partial class WindowsUpdateViewModel : ObservableObject
             return ReadStatusSnapshot();
         });
         ApplyStatusSnapshot(snap);
-        _showSnackbar(
-            AppLocalization.Pick("Службы Windows Update отключены (wuauserv, UsoSvc, BITS, WaaSMedicSvc).", "Windows Update services disabled (wuauserv, UsoSvc, BITS, WaaSMedicSvc)."),
-            null,
-            null);
+        var msg = protectedWarnings.Count == 0
+            ? AppLocalization.Pick("Службы Windows Update отключены (wuauserv, UsoSvc, BITS, WaaSMedicSvc).", "Windows Update services disabled (wuauserv, UsoSvc, BITS, WaaSMedicSvc).")
+            : AppLocalization.Pick(
+                "Основные службы и политика Windows Update отключены (WaaSMedicSvc защищена системой).",
+                "Core Windows Update services & policy disabled (WaaSMedicSvc is protected by Windows).");
+        _showSnackbar(msg, null, null);
     }, AppLocalization.Pick("Не удалось отключить службы (нужны права администратора)", "Failed to disable update services (Admin required)"));
 
     [RelayCommand]

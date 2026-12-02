@@ -859,10 +859,42 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         PresetPreviewItems.Clear();
         foreach (var item in items) PresetPreviewItems.Add(item);
 
+        var effectiveDescription = description;
+        var hasConflicts = false;
+        if (!isRevertMode && items.Count > 0)
+        {
+            if (!IsElevated && items.Any(i => i.RequiresAdmin))
+            {
+                effectiveDescription += L(
+                    "\n⚠ Часть твиков требует прав администратора — без повышения прав они завершатся ошибкой.",
+                    "\n⚠ Some tweaks require Administrator privileges and will fail without elevation.");
+            }
+
+            var appliedOrPending = AllTweakItems
+                .Where(t => t.IsApplied)
+                .Select(t => t.Definition)
+                .Concat(items.Select(i => i.Definition))
+                .GroupBy(d => d.Id, StringComparer.OrdinalIgnoreCase)
+                .Select(g => g.First())
+                .ToList();
+            var pendingIds = items.Select(i => i.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var conflicts = TweakConflictDetector.FindConflicts(appliedOrPending)
+                .Where(c => pendingIds.Contains(c.FirstTweakId) || pendingIds.Contains(c.SecondTweakId))
+                .ToList();
+            if (conflicts.Count > 0)
+            {
+                hasConflicts = true;
+                var firstReason = AppLocalization.CurrentLanguage == "en" ? conflicts[0].ReasonEn : conflicts[0].ReasonRu;
+                effectiveDescription += L(
+                    $"\n⚠ Обнаружено конфликтов/пересечений: {conflicts.Count} ({firstReason})",
+                    $"\n⚠ Detected {conflicts.Count} conflict(s)/overlap(s): ({firstReason})");
+            }
+        }
+
         HasHighRiskPreviewItems = !isRevertMode
-            && items.Any(i => i.RiskLevel is TweakRiskLevel.Advanced or TweakRiskLevel.Expert);
+            && (hasConflicts || items.Any(i => i.RiskLevel is TweakRiskLevel.Advanced or TweakRiskLevel.Expert));
         PresetPreviewTitle = title;
-        PresetPreviewDescription = description;
+        PresetPreviewDescription = effectiveDescription;
         PresetPreviewConfirmLabel = confirmLabel;
         CanConfirmPresetPreview = items.Count > 0 || isRevertAllBackupsMode;
         IsPresetPreviewOpen = true;

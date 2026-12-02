@@ -18,7 +18,7 @@ internal static class PerformanceAndGamingTweaksProvider
             Tags = ["game mode", "игры", "fps"],
             Operations =
             [
-                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\GameBar", "AutoGameModeEnabled", RegistryDataType.DWord, 1, 0)
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\GameBar", "AutoGameModeEnabled", RegistryDataType.DWord, 1, null)
             ]
         };
 
@@ -43,10 +43,11 @@ internal static class PerformanceAndGamingTweaksProvider
             Id = "perf-disable-game-dvr",
             Title = "Отключить фоновую запись Game DVR и Game Bar",
             Description = "Отключает фоновый захват видео GameDVR, снижая задержки ввода и просадки FPS.",
+            Details = "На процессорах AMD Ryzen X3D с двумя CCD Game Bar используется для определения игр; также при нажатии Win+G возможно окно ms-gamebar.",
             Category = TweakCategory.Performance,
             Subcategory = "Игры и графика",
-            RiskLevel = TweakRiskLevel.Safe,
-            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            RiskLevel = TweakRiskLevel.Moderate,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresSignOut,
             Tags = ["gamedvr", "game bar", "fps", "latency"],
             Operations =
             [
@@ -82,6 +83,7 @@ internal static class PerformanceAndGamingTweaksProvider
             Category = TweakCategory.Performance,
             Subcategory = "Отклик системы",
             RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresSignOut,
             Tags = ["startup", "автозапуск", "ускорение"],
             Operations =
             [
@@ -234,7 +236,8 @@ internal static class PerformanceAndGamingTweaksProvider
         {
             Id = "perf-disable-vbs-memory-integrity",
             Title = "Отключить целостность памяти (HVCI / Memory Integrity)",
-            Description = "Повышает FPS в играх на 3–10% за счёт отключения изоляции ядра. Снижает аппаратную защиту от драйверных эксплойтов.",
+            Description = "Снижает накладные расходы виртуализации (HVCI) в играх, но ослабляет аппаратную защиту ядра от вредоносных драйверов.",
+            Details = "ВНИМАНИЕ: некоторые античиты (например, Riot Vanguard на Windows 11) требуют включённый HVCI/VBS/TPM/Secure Boot.",
             Category = TweakCategory.Performance,
             Subcategory = "Игры и графика",
             RiskLevel = TweakRiskLevel.Expert,
@@ -242,7 +245,7 @@ internal static class PerformanceAndGamingTweaksProvider
             Tags = ["hvci", "vbs", "fps", "изоляция ядра"],
             Operations =
             [
-                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "Enabled", RegistryDataType.DWord, 0, 1)
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "Enabled", RegistryDataType.DWord, 0, null)
             ]
         };
 
@@ -348,6 +351,7 @@ internal static class PerformanceAndGamingTweaksProvider
             Id = "perf-disable-power-throttling",
             Title = "Отключить троттлинг питания фоновых/активных процессов (PowerThrottling)",
             Description = "Запрещает Windows искусственно снижать частоту ядер для приложений (подходит для настольных ПК).",
+            Details = "На гибридных CPU Intel (12-е поколение и новее с P+E ядрами) отключает EcoQoS; на ноутбуках ускоряет разряд батареи.",
             Category = TweakCategory.Performance,
             Subcategory = "Питание",
             RiskLevel = TweakRiskLevel.Moderate,
@@ -380,9 +384,10 @@ internal static class PerformanceAndGamingTweaksProvider
             Id = "perf-disable-usb-selective-suspend",
             Title = "Отключить энергосбережение USB (Selective Suspend)",
             Description = "Предотвращает засыпание и микро-фризы игровых мышей, клавиатур, гарнитур и USB-ЦАП.",
+            Details = "Внимание для ноутбуков: отключает энергосбережение USB также от батареи (DC), что увеличивает расход заряда в простое и Modern Standby.",
             Category = TweakCategory.Performance,
             Subcategory = "Питание",
-            RiskLevel = TweakRiskLevel.Safe,
+            RiskLevel = TweakRiskLevel.Moderate,
             ImpactFlags = TweakImpactFlags.RequiresAdmin,
             Tags = ["usb", "мышь", "питание", "задержка"],
             Operations =
@@ -401,6 +406,7 @@ internal static class PerformanceAndGamingTweaksProvider
             Id = "perf-disable-pcie-aspm",
             Title = "Отключить энергосбережение шины PCI Express (Link State Power Management)",
             Description = "Удерживает видеокарту и NVMe SSD на максимальной пропускной способности PCIe без пауз пробуждения.",
+            Details = "На ноутбуках с Modern Standby (S0ix) отключение ASPM от батареи существенно увеличивает энергопотребление и нагрев.",
             Category = TweakCategory.Performance,
             Subcategory = "Питание",
             RiskLevel = TweakRiskLevel.Moderate,
@@ -410,7 +416,7 @@ internal static class PerformanceAndGamingTweaksProvider
             [
                 new CommandOperation(
                     "powercfg /SETACVALUEINDEX SCHEME_CURRENT 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 0; powercfg /SETDCVALUEINDEX SCHEME_CURRENT 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 0; powercfg /SETACTIVE SCHEME_CURRENT",
-                    "powercfg /SETACVALUEINDEX SCHEME_CURRENT 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 1; powercfg /SETDCVALUEINDEX SCHEME_CURRENT 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 1; powercfg /SETACTIVE SCHEME_CURRENT",
+                    "powercfg /SETACVALUEINDEX SCHEME_CURRENT 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 1; powercfg /SETDCVALUEINDEX SCHEME_CURRENT 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 2; powercfg /SETACTIVE SCHEME_CURRENT",
                     "$m = @(powercfg /qh SCHEME_CURRENT 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 | Select-String '0x[0-9a-fA-F]{8}'); [bool]($m.Count -ge 2 -and $m[-2].Line -match '0x00000000')",
                     "True",
                     UsePowerShell: true)
@@ -422,6 +428,7 @@ internal static class PerformanceAndGamingTweaksProvider
             Id = "perf-disable-core-parking",
             Title = "Отключить парковку ядер процессора (100% активных ядер от сети)",
             Description = "Запрещает Windows отключать неиспользуемые ядра CPU (CPMINCORES = 100%), убирая микростаттеры в играх и DAW.",
+            Details = "НЕ рекомендуется для AMD Ryzen 7900X3D/7950X3D/9950X3D (двухчиплетных X3D): их планировщик 3D V-Cache использует парковку не-X3D ядер для максимального FPS.",
             Category = TweakCategory.Performance,
             Subcategory = "Игры и графика",
             RiskLevel = TweakRiskLevel.Moderate,
@@ -569,8 +576,9 @@ internal static class PerformanceAndGamingTweaksProvider
         yield return new TweakDefinition
         {
             Id = "perf-disable-superfetch-registry",
-            Title = "Отключить предзагрузку Superfetch в параметрах памяти",
-            Description = "Отключает EnableSuperfetch = 0 на уровне Memory Management для систем с быстрым SSD.",
+            Title = "Отключить предзагрузку Superfetch в параметрах памяти (Legacy)",
+            Description = "Устанавливает устаревший параметр EnableSuperfetch = 0 (в Windows 10/11 фактически управляется службой SysMain).",
+            Details = "Устаревший параметр реестра для старых версий Windows; для реального отключения используйте твик службы SysMain.",
             Category = TweakCategory.Performance,
             Subcategory = "Диск и память",
             RiskLevel = TweakRiskLevel.Moderate,
