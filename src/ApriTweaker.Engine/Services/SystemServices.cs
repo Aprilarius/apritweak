@@ -912,6 +912,12 @@ public sealed partial class ToolboxServices
                     await Task.Delay(150, ct).ConfigureAwait(false);
                 }
 
+                svc.Refresh();
+                if (svc.Status != targetStatus.Value)
+                {
+                    return (false, $"Служба '{safeName}' не перешла в состояние {targetStatus.Value} (текущее: {svc.Status}).");
+                }
+
                 return start
                     ? (true, $"Служба '{safeName}' запущена.")
                     : (true, $"Служба '{safeName}' остановлена.");

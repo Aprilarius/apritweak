@@ -370,10 +370,10 @@
       "Title": "Hide 'Videos' Folder from This PC",
       "Description": "Removes the Videos library folder from 'This PC' in File Explorer."
     },
-    "ui-taskbar-combine-when-full": {
-      "Subcategory": "Taskbar",
-      "Title": "Combine Taskbar Buttons Only When Taskbar Is Full",
-      "Description": "Groups taskbar buttons only when space runs out (TaskbarGlomLevel = 1)."
+    "ui-explorer-show-full-path-title": {
+      "Subcategory": "File Explorer",
+      "Title": "Display Full Path in File Explorer Title Bar",
+      "Description": "Shows the complete folder path in the File Explorer window title bar (FullPath = 1)."
     },
     "net-disable-delivery-optimization-p2p": {
       "Subcategory": "Traffic & Updates",
@@ -532,8 +532,9 @@
     },
     "sys-enable-utc-bios-time": {
       "Subcategory": "System Services",
-      "Title": "Use UTC Hardware Clock in BIOS (Linux Dual-Boot)",
-      "Description": "Fixes Windows clock drift after rebooting from Linux/macOS (RealTimeIsUniversal = 1)."
+      "Title": "Use UTC Hardware Clock in BIOS (Dual-Boot with Linux Only)",
+      "Description": "Interprets the BIOS/UEFI hardware clock as UTC (RealTimeIsUniversal = 1) for dual-booting with Linux/macOS.",
+      "Details": "WARNING: Dual-Boot only! On single-boot Windows PCs this can shift system time by your UTC offset (e.g. ±4 hours) on reboot, sleep/wake, or DST changes, breaking TLS/2FA/VPN."
     },
     "sys-disable-filter-toggle-keys": {
       "Subcategory": "Usability",
@@ -718,7 +719,8 @@
     "perf-disable-core-parking": {
       "Subcategory": "Gaming & Graphics",
       "Title": "Disable CPU Core Parking (100% Active Cores on AC)",
-      "Description": "Prevents Windows from parking unused CPU cores (CPMINCORES = 100%), reducing microstutters in games and DAWs."
+      "Description": "Prevents Windows from parking unused CPU cores (CPMINCORES = 100%), reducing microstutters in games and DAWs.",
+      "Details": "NOT recommended for dual-CCD AMD Ryzen X3D CPUs (7900X3D/7950X3D/9950X3D): 3D V-Cache scheduling relies on parking the non-V-Cache CCD."
     },
     "perf-global-timer-resolution": {
       "Subcategory": "Gaming & Graphics",
@@ -844,7 +846,8 @@
     "privacy-disable-save-zone-info": {
       "Subcategory": "Data Access",
       "Title": "Do Not Save Zone Information on Downloads (Zone.Identifier)",
-      "Description": "Removes persistent 'This file came from another computer' warnings when opening downloaded archives and scripts."
+      "Description": "Disables Mark of the Web (Zone.Identifier) tagging on downloaded files, suppressing untrusted-file prompts.",
+      "Details": "WARNING: Disabling Zone.Identifier weakens SmartScreen download checks, Office Protected View, and PowerShell RemoteSigned execution policy."
     },
     "privacy-disable-find-my-device": {
       "Subcategory": "Data Access",
@@ -1013,7 +1016,7 @@
     },
     "preset-gaming-latency": {
       "Name": "Gaming & Low Latency",
-      "Description": "1:1 mouse response, Game Mode, HAGS, disables GameDVR, background UWP apps, and network throttling."
+      "Description": "1:1 mouse response, Game Mode, HAGS, disables GameDVR, background UWP apps, and network throttling (without blocking driver updates or SysMain)."
     },
     "preset-minimalist-ui": {
       "Name": "Minimalist UI & Explorer",

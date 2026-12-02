@@ -130,6 +130,7 @@ internal static class NetworkSecuritySystemTweaksProvider
             Id = "sec-enable-controlled-folder-audit",
             Title = "Включить защиту от потенциально нежелательных программ (PUA) в Defender",
             Description = "Активирует блокировку рекламного и потенциально нежелательного ПО (PUAProtection) в Windows Defender.",
+            Details = "Управляет политикой Defender PUAProtection = 1 (не Controlled Folder Access).",
             Category = TweakCategory.Security,
             Subcategory = "Windows Defender",
             RiskLevel = TweakRiskLevel.Safe,
@@ -396,10 +397,11 @@ internal static class NetworkSecuritySystemTweaksProvider
             Id = "sys-sync-time-pool-ntp",
             Title = "Синхронизировать системные часы с pool.ntp.org",
             Description = "Переключает сервер точного времени с time.windows.com на стабильный пул pool.ntp.org.",
+            Details = "Не применяется на ПК в домене Active Directory (NT5DS). Для немедленного применения требуется перезапуск службы W32Time или ПК.",
             Category = TweakCategory.System,
             Subcategory = "Сервисы системы",
             RiskLevel = TweakRiskLevel.Safe,
-            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresRestart,
             Tags = ["ntp", "время", "часы"],
             Operations =
             [
@@ -530,11 +532,12 @@ internal static class NetworkSecuritySystemTweaksProvider
         yield return new TweakDefinition
         {
             Id = "sys-enable-utc-bios-time",
-            Title = "Использовать UTC-время в BIOS (для Dual-Boot с Linux)",
-            Description = "Устраняет сдвиг часов Windows после перезагрузки из Linux/macOS (RealTimeIsUniversal = 1).",
+            Title = "Использовать UTC-время в BIOS (только для Dual-Boot с Linux)",
+            Description = "Переключает интерпретацию часов BIOS/UEFI на UTC (RealTimeIsUniversal = 1) для совместной загрузки с Linux/macOS.",
+            Details = "ВНИМАНИЕ: только для Dual-Boot! На обычном ПК с одной Windows может вызывать сдвиг часов на смещение часового пояса (например, ±4 часа) после перезагрузки, сна или перевода часов, а также сбои TLS/2FA/VPN.",
             Category = TweakCategory.System,
             Subcategory = "Сервисы системы",
-            RiskLevel = TweakRiskLevel.Safe,
+            RiskLevel = TweakRiskLevel.Moderate,
             ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresRestart,
             Tags = ["utc", "bios", "linux", "dual-boot", "время"],
             Operations =
@@ -581,14 +584,15 @@ internal static class NetworkSecuritySystemTweaksProvider
             Id = "sec-disable-rdp",
             Title = "Отключить входящий удалённый рабочий стол (RDP)",
             Description = "Блокирует входящие RDP-подключения на порт 3389, если вы не используете удалённый доступ к этому ПК.",
+            Details = "В Windows по умолчанию RDP отключён (fDenyTSConnections = 1). Откат без бэкапа оставляет RDP отключённым.",
             Category = TweakCategory.Security,
             Subcategory = "Удалённый доступ",
-            RiskLevel = TweakRiskLevel.Safe,
+            RiskLevel = TweakRiskLevel.Moderate,
             ImpactFlags = TweakImpactFlags.RequiresAdmin,
             Tags = ["rdp", "3389", "удаленный доступ", "безопасность"],
             Operations =
             [
-                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Terminal Server", "fDenyTSConnections", RegistryDataType.DWord, 1, 0)
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Terminal Server", "fDenyTSConnections", RegistryDataType.DWord, 1, null)
             ]
         };
 
@@ -597,6 +601,7 @@ internal static class NetworkSecuritySystemTweaksProvider
             Id = "sys-enable-ssd-trim",
             Title = "Гарантировать включение команды TRIM для SSD",
             Description = "Убеждается, что NTFS TRIM включён (DisableDeleteNotify = 0) для долговечности и скорости SSD.",
+            Details = "В современных Windows TRIM включён по умолчанию (0). Откат не должен отключать TRIM на SSD.",
             Category = TweakCategory.System,
             Subcategory = "Хранилище",
             RiskLevel = TweakRiskLevel.Safe,
@@ -604,7 +609,7 @@ internal static class NetworkSecuritySystemTweaksProvider
             Tags = ["trim", "ssd", "диск"],
             Operations =
             [
-                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\FileSystem", "DisableDeleteNotify", RegistryDataType.DWord, 0, 1)
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\FileSystem", "DisableDeleteNotify", RegistryDataType.DWord, 0, null)
             ]
         };
 

@@ -12,16 +12,16 @@ internal static class PrivacyTweaksProvider
             Id = "privacy-disable-telemetry",
             Title = "Отключить телеметрию Windows",
             Description = "Снижает уровень диагностических данных Windows до минимально возможного (Security/0) и блокирует сбор статистики.",
-            Details = "Устанавливает AllowTelemetry = 0 в DataCollection. Для полной блокировки также отключите службу DiagTrack.",
+            Details = "Устанавливает AllowTelemetry = 0 в DataCollection (в Home/Pro Windows ограничивает уровень значением 1 Required; значение 0 действует в Enterprise/Education). Для полной блокировки также отключите службу DiagTrack.",
             Category = TweakCategory.Privacy,
             Subcategory = "Телеметрия и диагностика",
             RiskLevel = TweakRiskLevel.Moderate,
-            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresRestart,
             Tags = ["telemetry", "диагностика", "слежка", "privacy"],
             Operations =
             [
-                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry", RegistryDataType.DWord, 0, 1),
-                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection", "AllowTelemetry", RegistryDataType.DWord, 0, 1)
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry", RegistryDataType.DWord, 0, null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection", "AllowTelemetry", RegistryDataType.DWord, 0, null)
             ]
         };
 
@@ -76,8 +76,8 @@ internal static class PrivacyTweaksProvider
         yield return new TweakDefinition
         {
             Id = "privacy-disable-bing-search",
-            Title = "Отключить поиск Bing в меню «Пуск»",
-            Description = "Убирает веб-результаты Bing из локального поиска Windows — меню «Пуск» работает быстрее и не отправляет запросы в сеть.",
+            Title = "Отключить поиск Bing в меню «Пуск» (Legacy)",
+            Description = "Устанавливает BingSearchEnabled = 0 (действует на старых сборках Windows 10; для Windows 10 2004+ и Windows 11 используйте DisableSearchBoxSuggestions).",
             Category = TweakCategory.Privacy,
             Subcategory = "Поиск и Bing",
             RiskLevel = TweakRiskLevel.Safe,
@@ -270,10 +270,12 @@ internal static class PrivacyTweaksProvider
         {
             Id = "privacy-disable-save-zone-info",
             Title = "Не сохранять метку зоны для скачанных файлов (Zone.Identifier)",
-            Description = "Убирает постоянные предупреждения «Этот файл получен с другого компьютера» при запуске загруженных архивов и скриптов.",
+            Description = "Отключает запись метки зоны (Mark of the Web) для загруженных файлов, убирая предупреждения при их запуске.",
+            Details = "ВНИМАНИЕ: отключение Zone.Identifier ослабляет защитные механизмы SmartScreen, защищённого просмотра Office и политики PowerShell RemoteSigned.",
             Category = TweakCategory.Privacy,
             Subcategory = "Доступ к данным",
-            RiskLevel = TweakRiskLevel.Moderate,
+            RiskLevel = TweakRiskLevel.Advanced,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
             Tags = ["zone", "smartscreen", "блокировка файлов"],
             Operations =
             [
@@ -413,8 +415,8 @@ internal static class PrivacyTweaksProvider
         yield return new TweakDefinition
         {
             Id = "privacy-disable-explorer-search-history",
-            Title = "Не сохранять историю поисковых запросов в Проводнике",
-            Description = "Отключает запоминание последних поисковых строк в адресной строке поиска Проводника.",
+            Title = "Отключить веб-подсказки Bing и историю в поиске Проводника и Пуска",
+            Description = "Задаёт политику DisableSearchBoxSuggestions = 1, отключая онлайн-подсказки Bing и сохранение истории поиска в Проводнике и меню «Пуск».",
             Category = TweakCategory.Privacy,
             Subcategory = "Поиск и Bing",
             RiskLevel = TweakRiskLevel.Safe,
@@ -492,8 +494,8 @@ internal static class PrivacyTweaksProvider
         yield return new TweakDefinition
         {
             Id = "privacy-disable-cortana-policy",
-            Title = "Отключить Cortana на уровне системной политики",
-            Description = "Блокирует фоновую активность Cortana через политику AllowCortana = 0.",
+            Title = "Отключить Cortana на уровне системной политики (Legacy)",
+            Description = "Блокирует устаревшую службу Cortana политикой AllowCortana = 0 (актуально для Windows 10; в Windows 11 23H2+ удалена).",
             Category = TweakCategory.Privacy,
             Subcategory = "Поиск и Bing",
             RiskLevel = TweakRiskLevel.Safe,
@@ -508,8 +510,8 @@ internal static class PrivacyTweaksProvider
         yield return new TweakDefinition
         {
             Id = "privacy-disable-ab-experiments",
-            Title = "Отключить A/B эксперименты функций Microsoft",
-            Description = "Запрещает включать скрытые экспериментальные тесты интерфейса и телеметрии.",
+            Title = "Отключить A/B эксперименты функций Microsoft (MDM Policy)",
+            Description = "Задаёт политику AllowExperimentation = 0 в PolicyManager (на неуправляемых ПК без MDM может игнорироваться).",
             Category = TweakCategory.Privacy,
             Subcategory = "Телеметрия и диагностика",
             RiskLevel = TweakRiskLevel.Safe,
@@ -517,7 +519,7 @@ internal static class PrivacyTweaksProvider
             Tags = ["эксперименты", "телеметрия", "тесты"],
             Operations =
             [
-                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\PolicyManager\current\device\System", "AllowExperimentation", RegistryDataType.DWord, 0, 1)
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\PolicyManager\current\device\System", "AllowExperimentation", RegistryDataType.DWord, 0, null)
             ]
         };
 

@@ -283,9 +283,11 @@ internal static class InterfaceTweaksProvider
             Id = "ui-wallpaper-quality-100",
             Title = "Отключить сжатие обоев рабочего стола (JPEG 100%)",
             Description = "Запрещает Windows сжимать обои рабочего стола до 85% качества, сохраняя исходную чёткость.",
+            Details = "Для уже установленных обоев требуется повторно выбрать изображение или перезайти в сессию.",
             Category = TweakCategory.Interface,
             Subcategory = "Темы и эффекты",
             RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresSignOut,
             Tags = ["wallpaper", "обои", "качество", "jpeg"],
             Choices =
             [
@@ -414,12 +416,13 @@ internal static class InterfaceTweaksProvider
         yield return new TweakDefinition
         {
             Id = "ui-explorer-hide-3d-objects",
-            Title = "Скрыть папку «3D-объекты» из «Этот компьютер»",
-            Description = "Убирает редко используемую системную папку «3D-объекты» из навигации.",
+            Title = "Скрыть папку «3D-объекты» из «Этот компьютер» (Win 10)",
+            Description = "Убирает редко используемую системную папку «3D-объекты» из навигации (только Windows 10; в Windows 11 папка удалена).",
             Category = TweakCategory.Interface,
             Subcategory = "Проводник",
             RiskLevel = TweakRiskLevel.Safe,
             ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresExplorerRestart,
+            MaxWindowsBuild = 19045,
             Tags = ["3d", "проводник", "папки"],
             Operations =
             [
@@ -708,7 +711,7 @@ internal static class InterfaceTweaksProvider
             Tags = ["строка состояния", "проводник"],
             Operations =
             [
-                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowStatusBar", RegistryDataType.DWord, 1, 0)
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowStatusBar", RegistryDataType.DWord, 1, null)
             ]
         };
 
@@ -733,6 +736,7 @@ internal static class InterfaceTweaksProvider
             Id = "ui-disable-lockscreen",
             Title = "Отключить экран блокировки (сразу ввод пароля/PIN)",
             Description = "Пропускает шторку экрана блокировки при пробуждении и загрузке ПК.",
+            Details = "Политика NoLockScreen поддерживается только в редакциях Pro, Enterprise и Education (в Home игнорируется).",
             Category = TweakCategory.Interface,
             Subcategory = "Темы и эффекты",
             RiskLevel = TweakRiskLevel.Moderate,
@@ -923,17 +927,17 @@ internal static class InterfaceTweaksProvider
 
         yield return new TweakDefinition
         {
-            Id = "ui-taskbar-combine-when-full",
-            Title = "Группировать кнопки панели задач только при нехватке места",
-            Description = "Окна объединяются только если панель задач переполнена (TaskbarGlomLevel = 1).",
+            Id = "ui-explorer-show-full-path-title",
+            Title = "Показывать полный путь в заголовке окна Проводника",
+            Description = "Отображает полный путь к текущей папке в заголовке окна Проводника (FullPath = 1).",
             Category = TweakCategory.Interface,
-            Subcategory = "Панель задач",
+            Subcategory = "Проводник",
             RiskLevel = TweakRiskLevel.Safe,
             ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
-            Tags = ["группировка", "панель задач", "окна"],
+            Tags = ["путь", "проводник", "заголовок"],
             Operations =
             [
-                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarGlomLevel", RegistryDataType.DWord, 1, 0)
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\CabinetState", "FullPath", RegistryDataType.DWord, 1, 0)
             ]
         };
     }
