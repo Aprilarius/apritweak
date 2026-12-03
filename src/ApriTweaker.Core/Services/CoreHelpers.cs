@@ -96,7 +96,10 @@ public static class SecurityGuard
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false;
         return string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
                && string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase)
-               && uri.AbsolutePath.StartsWith("/Bahadur1337/apritweak", StringComparison.OrdinalIgnoreCase);
+               && uri.IsDefaultPort
+               && string.IsNullOrEmpty(uri.UserInfo)
+               && (uri.AbsolutePath.Equals("/Aprilarius/apritweak", StringComparison.OrdinalIgnoreCase)
+                   || uri.AbsolutePath.StartsWith("/Aprilarius/apritweak/", StringComparison.OrdinalIgnoreCase));
     }
 }
 

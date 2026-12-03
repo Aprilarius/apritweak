@@ -75,6 +75,22 @@ internal static class AtomicJsonHelper
         }
     }
 
+    public static async Task<string> ReadAllTextWithRetryAsync(string filePath, CancellationToken ct)
+    {
+        const int maxAttempts = 3;
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await File.ReadAllTextAsync(filePath, Encoding.UTF8, ct).ConfigureAwait(false);
+            }
+            catch (IOException) when (attempt < maxAttempts)
+            {
+                await Task.Delay(attempt * 40, ct).ConfigureAwait(false);
+            }
+        }
+    }
+
     public static void QuarantineCorruptFile(string filePath)
     {
         try
@@ -276,7 +292,7 @@ public sealed class JsonAuditLogger : IAuditLogger, IDisposable
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            var entries = await ReadInternalAsync(ct).ConfigureAwait(false);
+            var entries = await ReadInternalAsync(throwOnIoError: true, ct).ConfigureAwait(false);
             entries.Insert(0, entry);
             if (entries.Count > 2000)
             {
@@ -297,7 +313,7 @@ public sealed class JsonAuditLogger : IAuditLogger, IDisposable
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            var entries = await ReadInternalAsync(ct).ConfigureAwait(false);
+            var entries = await ReadInternalAsync(throwOnIoError: false, ct).ConfigureAwait(false);
             return entries.Take(maxCount).ToList();
         }
         finally
@@ -322,12 +338,12 @@ public sealed class JsonAuditLogger : IAuditLogger, IDisposable
         }
     }
 
-    private async Task<List<AuditLogEntry>> ReadInternalAsync(CancellationToken ct)
+    private async Task<List<AuditLogEntry>> ReadInternalAsync(bool throwOnIoError, CancellationToken ct)
     {
         if (!File.Exists(_logFile)) return [];
         try
         {
-            var json = await File.ReadAllTextAsync(_logFile, Encoding.UTF8, ct).ConfigureAwait(false);
+            var json = await AtomicJsonHelper.ReadAllTextWithRetryAsync(_logFile, ct).ConfigureAwait(false);
             return JsonSerializer.Deserialize<List<AuditLogEntry>>(json, JsonOptions) ?? [];
         }
         catch (OperationCanceledException)
@@ -338,6 +354,10 @@ public sealed class JsonAuditLogger : IAuditLogger, IDisposable
         {
             AtomicJsonHelper.QuarantineCorruptFile(_logFile);
             return [];
+        }
+        catch (IOException) when (throwOnIoError)
+        {
+            throw;
         }
         catch
         {
@@ -436,7 +456,7 @@ public sealed class JsonDesiredStateStore : IDesiredStateStore, IDisposable
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            return await ReadInternalAsync(ct).ConfigureAwait(false);
+            return await ReadInternalAsync(throwOnIoError: false, ct).ConfigureAwait(false);
         }
         finally
         {
@@ -449,7 +469,7 @@ public sealed class JsonDesiredStateStore : IDesiredStateStore, IDisposable
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            var set = await ReadInternalAsync(ct).ConfigureAwait(false);
+            var set = await ReadInternalAsync(throwOnIoError: true, ct).ConfigureAwait(false);
             if (set.Add(tweakId))
             {
                 await WriteInternalAsync(set, ct).ConfigureAwait(false);
@@ -466,7 +486,7 @@ public sealed class JsonDesiredStateStore : IDesiredStateStore, IDisposable
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            var set = await ReadInternalAsync(ct).ConfigureAwait(false);
+            var set = await ReadInternalAsync(throwOnIoError: true, ct).ConfigureAwait(false);
             if (set.Remove(tweakId))
             {
                 await WriteInternalAsync(set, ct).ConfigureAwait(false);
@@ -494,7 +514,7 @@ public sealed class JsonDesiredStateStore : IDesiredStateStore, IDisposable
         }
     }
 
-    private async Task<HashSet<string>> ReadInternalAsync(CancellationToken ct)
+    private async Task<HashSet<string>> ReadInternalAsync(bool throwOnIoError, CancellationToken ct)
     {
         if (!File.Exists(_filePath))
         {
@@ -503,7 +523,7 @@ public sealed class JsonDesiredStateStore : IDesiredStateStore, IDisposable
 
         try
         {
-            var json = await File.ReadAllTextAsync(_filePath, Encoding.UTF8, ct).ConfigureAwait(false);
+            var json = await AtomicJsonHelper.ReadAllTextWithRetryAsync(_filePath, ct).ConfigureAwait(false);
             var list = JsonSerializer.Deserialize<List<string>>(json, JsonDefaults.Indented) ?? [];
             return new HashSet<string>(list, StringComparer.OrdinalIgnoreCase);
         }
@@ -515,6 +535,10 @@ public sealed class JsonDesiredStateStore : IDesiredStateStore, IDisposable
         {
             AtomicJsonHelper.QuarantineCorruptFile(_filePath);
             return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        }
+        catch (IOException) when (throwOnIoError)
+        {
+            throw;
         }
         catch
         {

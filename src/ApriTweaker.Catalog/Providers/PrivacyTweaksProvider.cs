@@ -539,5 +539,88 @@ internal static class PrivacyTweaksProvider
                 new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\SettingSync", "DisableSettingSyncUserOverride", RegistryDataType.DWord, 1, null)
             ]
         };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-scoobe-setup",
+            Title = "Отключить экран «Завершите настройку устройства» (SCOOBE)",
+            Description = "Блокирует полноэкранные предложения настроить OneDrive, Microsoft 365 и Windows Hello после обновлений.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Реклама и отслеживание",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["scoobe", "oobe", "реклама", "обновление"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement", "ScoobeSystemSettingEnabled", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-firefox-telemetry",
+            Title = "Отключить телеметрию, исследования и Pocket в Mozilla Firefox",
+            Description = "Применяет официальные политики Firefox (DisableTelemetry, DisableFirefoxStudies, DisablePocket).",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Телеметрия и диагностика",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["firefox", "браузер", "телеметрия", "pocket"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Mozilla\Firefox", "DisableTelemetry", RegistryDataType.DWord, 1, null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Mozilla\Firefox", "DisableFirefoxStudies", RegistryDataType.DWord, 1, null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Mozilla\Firefox", "DisablePocket", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-office-telemetry",
+            Title = "Отключить телеметрию и отправку отзывов в Microsoft Office",
+            Description = "Отключает сбор клиентской телеметрии, опросов и скриншотов в приложениях Microsoft Office (2016/2019/2021/365).",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Телеметрия и диагностика",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["office", "word", "excel", "телеметрия"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Policies\Microsoft\Office\16.0\Common\ClientTelemetry", "DisableTelemetry", RegistryDataType.DWord, 1, null),
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Policies\Microsoft\Office\16.0\Common\Feedback", "Enabled", RegistryDataType.DWord, 0, null),
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Policies\Microsoft\Office\16.0\Common\Feedback", "IncludeScreenshot", RegistryDataType.DWord, 0, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-nearby-sharing",
+            Title = "Отключить функцию «Поделиться рядом» (Nearby Sharing)",
+            Description = "Выключает фоновый обмен файлами и ссылками с ближайшими устройствами по Bluetooth и Wi-Fi.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["nearby", "обмен", "bluetooth", "wifi"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\CDP", "CdpSessionUserAuthzPolicy", RegistryDataType.DWord, 0, 1),
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\CDP", "NearShareChannelUserAuthzPolicy", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-dev-cli-telemetry",
+            Title = "Отключить телеметрию .NET CLI и PowerShell 7",
+            Description = "Задаёт системные переменные среды DOTNET_CLI_TELEMETRY_OPTOUT=1 и POWERSHELL_TELEMETRY_OPTOUT=1 для разработчиков и админов.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Телеметрия и диагностика",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresSignOut,
+            Tags = ["dotnet", "powershell", "разработка", "телеметрия", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Environment", "DOTNET_CLI_TELEMETRY_OPTOUT", RegistryDataType.String, "1", null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Environment", "POWERSHELL_TELEMETRY_OPTOUT", RegistryDataType.String, "1", null)
+            ]
+        };
     }
 }

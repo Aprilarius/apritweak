@@ -235,7 +235,7 @@ public sealed partial class DefenderSettingsViewModel : ObservableObject
         IsLaunching = true;
         try
         {
-            var tempDir = Path.Combine(Path.GetTempPath(), "ApriTweaker_Achilles");
+            var tempDir = Path.Combine(AppDataPaths.GetRootDirectory(), "Temp", $"Achilles_{Guid.NewGuid():N}");
             Directory.CreateDirectory(tempDir);
             var scriptPath = Path.Combine(tempDir, "AchillesScript.cmd");
             var enableViewBlock = action?.RequiresViewBlock ?? true;
@@ -313,10 +313,16 @@ public sealed partial class DefenderSettingsViewModel : ObservableObject
             var psScript =
                 "$ErrorActionPreference = 'Stop'\n" +
                 "Write-Host 'Downloading ionuttbara/windows-defender-remover...' -ForegroundColor Cyan\n" +
-                "$tmp = Join-Path $env:TEMP 'ApriTweaker_DefRemover.bat'\n" +
-                "Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/ionuttbara/windows-defender-remover/main/Script_Run.bat' -OutFile $tmp -UseBasicParsing -ErrorAction Stop\n" +
-                $"Write-Host 'Selected mode: [{key}]' -ForegroundColor Yellow\n" +
-                "& $tmp";
+                "$workDir = Join-Path $env:LOCALAPPDATA ('ApriTweaker\\Temp\\DefRemover_' + [Guid]::NewGuid().ToString('N'))\n" +
+                "New-Item -Path $workDir -ItemType Directory -Force | Out-Null\n" +
+                "$tmp = Join-Path $workDir 'Script_Run.bat'\n" +
+                "try {\n" +
+                "    Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/ionuttbara/windows-defender-remover/main/Script_Run.bat' -OutFile $tmp -UseBasicParsing -ErrorAction Stop\n" +
+                $"    Write-Host 'Selected mode: [{key}]' -ForegroundColor Yellow\n" +
+                "    & $tmp\n" +
+                "} finally {\n" +
+                "    Remove-Item -LiteralPath $workDir -Recurse -Force -ErrorAction SilentlyContinue\n" +
+                "}";
             var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(psScript));
             var psi = new ProcessStartInfo
             {

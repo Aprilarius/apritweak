@@ -31,7 +31,7 @@ public sealed class FullSafetyAuditTests : IDisposable
     public void Catalog_AllTweaks_HaveValidUniqueIds_Operations_And_DataTypes()
     {
         var tweaks = TweakCatalog.GetBuiltIn();
-        Assert.Equal(200, tweaks.Count);
+        Assert.Equal(236, tweaks.Count);
 
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var t in tweaks)
@@ -253,6 +253,138 @@ public sealed class FullSafetyAuditTests : IDisposable
         using var sw = new StringWriter();
         var exitCode = await cli.RunAsync(new CliOptions { PresetId = "preset-clean-safe" }, sw);
         Assert.Equal(0, exitCode);
+    }
+
+    [Fact]
+    public async Task AuditRegressions_NewTweaks_And_CommandStdoutFallback()
+    {
+        var byId = TweakCatalog.GetBuiltIn().ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
+
+        var photoViewer = byId["ui-enable-classic-photo-viewer"];
+        Assert.DoesNotContain(photoViewer.Operations.OfType<RegistryOperation>(),
+            op => op.ValueName.Equals(".webp", StringComparison.OrdinalIgnoreCase));
+
+        var f8Boot = byId["sys-enable-legacy-f8-boot-menu"];
+        var f8Cmd = Assert.IsType<CommandOperation>(Assert.Single(f8Boot.Operations));
+        Assert.Contains("$LASTEXITCODE -ne 0", f8Cmd.DetectCommand);
+
+        var devTelemetry = byId["privacy-disable-dev-cli-telemetry"];
+        Assert.True(devTelemetry.ImpactFlags.HasFlag(TweakImpactFlags.RequiresAdmin));
+        Assert.True(devTelemetry.ImpactFlags.HasFlag(TweakImpactFlags.RequiresSignOut));
+
+        var smbSigning = byId["sec-enable-smb-client-signing"];
+        Assert.False(string.IsNullOrWhiteSpace(smbSigning.Details));
+
+        var hideLastUser = byId["sec-hide-last-username-logon"];
+        Assert.True(hideLastUser.ImpactFlags.HasFlag(TweakImpactFlags.RequiresSignOut));
+
+        var failingRunner = new StdoutOnlyErrorCommandRunner();
+        using var engine = new TweakEngine(
+            new FaultyRegistryAccessor(),
+            new MemoryServiceAccessor(),
+            new MemoryTaskAccessor(),
+            failingRunner,
+            new JsonBackupStore(_tempRoot),
+            new JsonAuditLogger(_tempRoot),
+            osBuildOverride: 26100);
+
+        var applyResult = await engine.ApplyAsync(f8Boot);
+        Assert.False(applyResult.Success);
+        Assert.Contains("Access is denied", applyResult.Message);
+    }
+
+    [Fact]
+    public void FullAppAuditRegressions_ReleaseUrl_StatusNotify_And_AccentColorSafety()
+    {
+        Assert.True(ApriTweaker.Core.Services.SecurityGuard.IsAllowedReleaseUrl("https://github.com/Aprilarius/apritweak/releases/tag/v2.1.0"));
+        Assert.True(ApriTweaker.Core.Services.SecurityGuard.IsAllowedReleaseUrl("https://github.com/Aprilarius/apritweak"));
+        Assert.False(ApriTweaker.Core.Services.SecurityGuard.IsAllowedReleaseUrl("https://github.com/Aprilarius/apritweak-evil/releases/tag/v9.9.9"));
+        Assert.False(ApriTweaker.Core.Services.SecurityGuard.IsAllowedReleaseUrl("https://github.com/Bahadur1337/apritweak/releases/tag/v2.1.0"));
+        Assert.False(ApriTweaker.Core.Services.SecurityGuard.IsAllowedReleaseUrl("https://user@github.com/Aprilarius/apritweak/releases/tag/v2.1.0"));
+
+        var svcItem = new ApriTweaker.UI.ViewModels.ServiceInspectorItemViewModel(
+            new WindowsServiceItemInfo("TestSvc", "Test Service", "Stopped", false, ServiceStartModeValue.Manual));
+        var notified = new List<string?>();
+        svcItem.PropertyChanged += (_, e) => notified.Add(e.PropertyName);
+        svcItem.StatusLabel = "Running";
+        Assert.Contains(nameof(ApriTweaker.UI.ViewModels.ServiceInspectorItemViewModel.LocalizedStatusLabel), notified);
+
+        var corruptReg = new FaultyRegistryAccessor();
+        corruptReg.WriteValue(RegistryHiveKind.CurrentUser, RegistryBitness.Registry64, @"Software\Microsoft\Windows\DWM", "AccentColor", RegistryDataType.String, "not-a-number");
+        var themeSvc = new ApriTweaker.UI.Theme.M3ThemeService(corruptReg);
+        var fallbackColor = themeSvc.ReadWindowsAccentColor();
+        Assert.Equal(ApriTweaker.UI.Theme.MaterialDesign3ColorGenerator.Presets[0].SeedColor, fallbackColor);
+    }
+
+    [Fact]
+    public async Task HardeningRegressions_AuditLogNoWipe_And_WindowsUpdateAsyncLoadAndWaasGuard()
+    {
+        // 1. Locked audit-log.json must NOT be silently wiped on LogAsync
+        using var audit = new JsonAuditLogger(_tempRoot);
+        await audit.LogAsync(new AuditLogEntry
+        {
+            TweakId = "t1",
+            TweakTitle = "First",
+            Action = AuditAction.Apply,
+            Success = true
+        });
+        var logFile = Path.Combine(_tempRoot, "AuditLog", "audit-log.json");
+        using (new FileStream(logFile, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            await Assert.ThrowsAsync<IOException>(() => audit.LogAsync(new AuditLogEntry
+            {
+                TweakId = "t2",
+                TweakTitle = "Second",
+                Action = AuditAction.Apply,
+                Success = true
+            }));
+        }
+        var entriesAfterLock = await audit.GetEntriesAsync();
+        Assert.Single(entriesAfterLock);
+        Assert.Equal("t1", entriesAfterLock[0].TweakId);
+
+        // 2. WindowsUpdateViewModel defers status load off constructor and survives protected WaaSMedicSvc on EnableUpdatesDefault
+        var reg = new FaultyRegistryAccessor();
+        reg.WriteValue(RegistryHiveKind.LocalMachine, RegistryBitness.Registry64, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoUpdate", RegistryDataType.DWord, 1);
+        var svc = new ProtectedWaasServiceAccessor();
+        svc.SetStartMode("wuauserv", ServiceStartModeValue.Disabled);
+        svc.SetStartMode("UsoSvc", ServiceStartModeValue.Disabled);
+        svc.SetStartMode("WaaSMedicSvc", ServiceStartModeValue.Disabled);
+
+        var wu = new ApriTweaker.UI.ViewModels.WindowsUpdateViewModel(reg, svc, new DummyCommandRunner(), (_, _, _) => { });
+        Assert.Equal("—", wu.ServiceStatusSummary);
+
+        await wu.EnsureLoadedAsync();
+        Assert.Contains("wuauserv:", wu.ServiceStatusSummary);
+
+        await wu.EnableUpdatesDefaultCommand.ExecuteAsync(null);
+        Assert.Equal(ServiceStartModeValue.Manual, svc.GetStartMode("wuauserv"));
+        Assert.False(reg.ReadValue(RegistryHiveKind.LocalMachine, RegistryBitness.Registry64, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoUpdate").Exists);
+    }
+
+    private sealed class ProtectedWaasServiceAccessor : IServiceAccessor
+    {
+        private readonly Dictionary<string, ServiceStartModeValue> _modes = new(StringComparer.OrdinalIgnoreCase);
+        public bool Exists(string serviceName) => _modes.ContainsKey(serviceName);
+        public ServiceStartModeValue? GetStartMode(string serviceName) => _modes.TryGetValue(serviceName, out var m) ? m : null;
+        public void SetStartMode(string serviceName, ServiceStartModeValue startMode) => _modes[serviceName] = startMode;
+        public Task SetStartModeAsync(string serviceName, ServiceStartModeValue startMode, CancellationToken ct = default)
+        {
+            if (serviceName.Equals("WaaSMedicSvc", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("Access is denied (protected service).");
+            }
+            _modes[serviceName] = startMode;
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class StdoutOnlyErrorCommandRunner : ICommandRunner
+    {
+        public Task<(int ExitCode, string StdOut, string StdErr)> RunAsync(string command, bool usePowerShell = false, Action<CommandOutputLine>? onOutput = null, CancellationToken ct = default) =>
+            Task.FromResult((1, "The boot configuration data store could not be opened. Access is denied.", string.Empty));
+        public Task<(int ExitCode, string StdOut, string StdErr)> RunExecutableAsync(string executablePath, IReadOnlyList<string> arguments, Action<CommandOutputLine>? onOutput = null, CancellationToken ct = default) =>
+            Task.FromResult((1, "Access is denied.", string.Empty));
     }
 
     private sealed class FaultyRegistryAccessor(int failOnWriteIndex = -1) : IRegistryAccessor

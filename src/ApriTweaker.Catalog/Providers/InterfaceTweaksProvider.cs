@@ -940,5 +940,169 @@ internal static class InterfaceTweaksProvider
                 new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\CabinetState", "FullPath", RegistryDataType.DWord, 1, 0)
             ]
         };
+
+        yield return new TweakDefinition
+        {
+            Id = "ui-explorer-disable-folder-discovery",
+            Title = "Отключить автоопределение типа папок в Проводнике",
+            Description = "Ускоряет открытие больших папок и запрещает Проводнику самовольно менять вид столбцов на «Изображения» или «Музыка».",
+            Category = TweakCategory.Interface,
+            Subcategory = "Проводник",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["проводник", "папки", "скорость", "foldertype"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell", "FolderType", RegistryDataType.String, "NotSpecified", null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "ui-always-show-scrollbars",
+            Title = "Всегда показывать полосы прокрутки (отключить автоскрытие)",
+            Description = "Запрещает Windows автоматически сужать и скрывать скроллбары в «Параметрах» и современных приложениях.",
+            Category = TweakCategory.Interface,
+            Subcategory = "Удобство работы",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["скроллбар", "прокрутка", "удобство"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Control Panel\Accessibility", "DynamicScrollbars", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "ui-explorer-expand-current-folder",
+            Title = "Автоматически раскрывать текущую папку в боковой панели Проводника",
+            Description = "Дерево каталогов слева всегда автоматически синхронизируется и раскрывается до открытой папки.",
+            Category = TweakCategory.Interface,
+            Subcategory = "Проводник",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["проводник", "дерево", "папки", "навигация"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "NavPaneExpandToCurrentFolder", RegistryDataType.DWord, 1, 0)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "ui-explorer-drive-letters-first",
+            Title = "Показывать буквы дисков перед их названиями в Проводнике",
+            Description = "Отображает диски в формате «(C:) Локальный диск» вместо «Локальный диск (C:)» для быстрой навигации.",
+            Category = TweakCategory.Interface,
+            Subcategory = "Проводник",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["диски", "буквы", "проводник"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer", "ShowDriveLettersFirst", RegistryDataType.DWord, 4, 0)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "ui-explorer-separate-process",
+            Title = "Запускать окна Проводника в отдельном процессе (SeparateProcess)",
+            Description = "Изолирует окна Проводника от оболочки рабочего стола: зависание папки не перезапустит панель задач.",
+            Category = TweakCategory.Interface,
+            Subcategory = "Проводник",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["проводник", "стабильность", "процесс"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "SeparateProcess", RegistryDataType.DWord, 1, 0)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "ui-explorer-show-super-hidden",
+            Title = "Показывать защищённые системные файлы ОС в Проводнике",
+            Description = "Делает видимыми защищённые системные файлы (desktop.ini, bootmgr и др.) — полезно для администрирования и отладки.",
+            Category = TweakCategory.Interface,
+            Subcategory = "Проводник",
+            RiskLevel = TweakRiskLevel.Moderate,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["системные файлы", "скрытые", "админ", "проводник"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSuperHidden", RegistryDataType.DWord, 1, 0)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "ui-explorer-disable-network-thumbsdb",
+            Title = "Не создавать скрытые файлы Thumbs.db в сетевых папках",
+            Description = "Запрещает Проводнику кэшировать миниатюры в Thumbs.db на сетевых дисках и NAS, устраняя ошибки блокировки папок.",
+            Category = TweakCategory.Interface,
+            Subcategory = "Проводник",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["thumbs.db", "сеть", "nas", "smb", "проводник"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Policies\Microsoft\Windows\Explorer", "DisableThumbsDBOnNetworkFolders", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "ui-disable-new-app-alert",
+            Title = "Убрать уведомление «Есть новые приложения для этого типа файла»",
+            Description = "Отключает всплывающие подсказки Windows при установке новых программ, умеющих открывать те же расширения файлов.",
+            Category = TweakCategory.Interface,
+            Subcategory = "Удобство работы",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["уведомления", "ассоциации", "приложения"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\Explorer", "NoNewAppAlert", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "ui-desktop-show-control-panel",
+            Title = "Показывать значок «Панель управления» на рабочем столе",
+            Description = "Добавляет классический значок «Панель управления» на рабочий стол для быстрого доступа к системным настройкам.",
+            Category = TweakCategory.Interface,
+            Subcategory = "Рабочий стол",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["рабочий стол", "панель управления", "значок", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel", "{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "ui-enable-classic-photo-viewer",
+            Title = "Включить классический «Просмотр фотографий Windows»",
+            Description = "Регистрирует быстрый классический Windows Photo Viewer в списке приложений «Открыть с помощью» для JPG, PNG, BMP, GIF и JFIF.",
+            Category = TweakCategory.Interface,
+            Subcategory = "Удобство работы",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["фото", "photo viewer", "изображения", "классика"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows Photo Viewer\Capabilities\FileAssociations", ".jpg", RegistryDataType.String, "PhotoViewer.FileAssoc.Tiff", null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows Photo Viewer\Capabilities\FileAssociations", ".jpeg", RegistryDataType.String, "PhotoViewer.FileAssoc.Tiff", null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows Photo Viewer\Capabilities\FileAssociations", ".png", RegistryDataType.String, "PhotoViewer.FileAssoc.Tiff", null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows Photo Viewer\Capabilities\FileAssociations", ".bmp", RegistryDataType.String, "PhotoViewer.FileAssoc.Tiff", null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows Photo Viewer\Capabilities\FileAssociations", ".gif", RegistryDataType.String, "PhotoViewer.FileAssoc.Tiff", null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows Photo Viewer\Capabilities\FileAssociations", ".jfif", RegistryDataType.String, "PhotoViewer.FileAssoc.Tiff", null)
+            ]
+        };
     }
 }

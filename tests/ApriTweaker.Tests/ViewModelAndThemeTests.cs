@@ -1187,7 +1187,7 @@ public sealed class ViewModelAndThemeTests : IDisposable
             var json = """
                 {
                   "tag_name": "v2.1.0",
-                  "html_url": "https://github.com/Bahadur1337/apritweak/releases/tag/v2.1.0",
+                  "html_url": "https://github.com/Aprilarius/apritweak/releases/tag/v2.1.0",
                   "body": "- Added new diagnostics",
                   "published_at": "2026-12-01T12:00:00Z"
                 }
@@ -1198,7 +1198,7 @@ public sealed class ViewModelAndThemeTests : IDisposable
             };
         });
 
-        using var updateSvc = new GitHubUpdateCheckService(handler, "https://api.github.com/repos/Bahadur1337/apritweak/releases/latest");
+        using var updateSvc = new GitHubUpdateCheckService(handler, "https://api.github.com/repos/Aprilarius/apritweak/releases/latest");
         var newer = await updateSvc.CheckLatestReleaseAsync("2.0.0");
         Assert.True(newer.IsUpdateAvailable);
         Assert.Equal("2.1.0", newer.LatestVersion);
@@ -1246,7 +1246,7 @@ public sealed class ViewModelAndThemeTests : IDisposable
             new SystemCleanerService(),
             new HostsFileService(Path.Combine(_tempRoot, "hosts"), Path.Combine(_tempRoot, "backups")),
             new JsonFavoritesStore(_tempRoot),
-            updateChecker: new StubUpdateCheckService(new AppReleaseInfo("2.2.0", true, "https://github.com/Bahadur1337/apritweak/releases/tag/v2.2.0", "Changelog line", DateTimeOffset.UtcNow))));
+            updateChecker: new StubUpdateCheckService(new AppReleaseInfo("2.2.0", true, "https://github.com/Aprilarius/apritweak/releases/tag/v2.2.0", "Changelog line", DateTimeOffset.UtcNow))));
 
         await vm.InitializeAsync();
         await vm.Appearance.CheckUpdatesCommand.ExecuteAsync(null);
@@ -1481,7 +1481,7 @@ public sealed class ViewModelAndThemeTests : IDisposable
         {
             Content = new System.Net.Http.StringContent("""{"tag_name":"v9.9.9","html_url":"https://evil.example/payload","body":"notes"}""")
         });
-        using var updater = new GitHubUpdateCheckService(maliciousHandler, "https://api.github.com/repos/Bahadur1337/apritweak/releases/latest");
+        using var updater = new GitHubUpdateCheckService(maliciousHandler, "https://api.github.com/repos/Aprilarius/apritweak/releases/latest");
         var rel = await updater.CheckLatestReleaseAsync("2.0.0");
         Assert.True(rel.IsUpdateAvailable);
         Assert.Equal(string.Empty, rel.ReleaseUrl);

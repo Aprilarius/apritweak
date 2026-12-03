@@ -101,9 +101,11 @@ public sealed class ServiceAccessor : IServiceAccessor
 
         var output = new StringBuilder();
         var error = new StringBuilder();
+        var outEof = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var errEof = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var scProcess = new Process { StartInfo = psi };
-        scProcess.OutputDataReceived += (_, e) => { if (e.Data is not null) lock (output) output.AppendLine(e.Data); };
-        scProcess.ErrorDataReceived += (_, e) => { if (e.Data is not null) lock (error) error.AppendLine(e.Data); };
+        scProcess.OutputDataReceived += (_, e) => { if (e.Data is null) { outEof.TrySetResult(); return; } lock (output) output.AppendLine(e.Data); };
+        scProcess.ErrorDataReceived += (_, e) => { if (e.Data is null) { errEof.TrySetResult(); return; } lock (error) error.AppendLine(e.Data); };
         if (!scProcess.Start())
         {
             throw new InvalidOperationException($"Failed to launch sc.exe for service '{safeName}'.");
@@ -117,6 +119,14 @@ public sealed class ServiceAccessor : IServiceAccessor
         try
         {
             await scProcess.WaitForExitAsync(timeoutCts.Token).ConfigureAwait(false);
+            try
+            {
+                await Task.WhenAll(outEof.Task, errEof.Task).WaitAsync(TimeSpan.FromSeconds(2), timeoutCts.Token).ConfigureAwait(false);
+            }
+            catch (System.TimeoutException)
+            {
+                // Best-effort drain.
+            }
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
@@ -128,8 +138,6 @@ public sealed class ServiceAccessor : IServiceAccessor
             try { scProcess.Kill(entireProcessTree: true); scProcess.WaitForExit(1000); } catch { }
             throw;
         }
-
-        scProcess.WaitForExit(1000);
 
         if (scProcess.ExitCode != 0)
         {
@@ -288,17 +296,19 @@ public sealed class ProcessCommandRunner : ICommandRunner
         using var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
         var stdOut = new StringBuilder();
         var stdErr = new StringBuilder();
+        var stdOutEof = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var stdErrEof = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
         process.OutputDataReceived += (_, e) =>
         {
-            if (e.Data is null) return;
+            if (e.Data is null) { stdOutEof.TrySetResult(); return; }
             lock (stdOut) stdOut.AppendLine(e.Data);
             try { onOutput?.Invoke(new CommandOutputLine(e.Data, IsError: false)); } catch { }
         };
 
         process.ErrorDataReceived += (_, e) =>
         {
-            if (e.Data is null) return;
+            if (e.Data is null) { stdErrEof.TrySetResult(); return; }
             lock (stdErr) stdErr.AppendLine(e.Data);
             try { onOutput?.Invoke(new CommandOutputLine(e.Data, IsError: true)); } catch { }
         };
@@ -311,7 +321,14 @@ public sealed class ProcessCommandRunner : ICommandRunner
         try
         {
             await process.WaitForExitAsync(ct).ConfigureAwait(false);
-            process.WaitForExit(2000);
+            try
+            {
+                await Task.WhenAll(stdOutEof.Task, stdErrEof.Task).WaitAsync(TimeSpan.FromSeconds(2), ct).ConfigureAwait(false);
+            }
+            catch (System.TimeoutException)
+            {
+                // Best-effort drain if a child process inherited stdout/stderr handles.
+            }
         }
         catch (OperationCanceledException)
         {

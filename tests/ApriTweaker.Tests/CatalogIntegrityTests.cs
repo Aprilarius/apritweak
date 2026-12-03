@@ -12,7 +12,7 @@ public sealed class CatalogIntegrityTests
     public void Catalog_AllTweaksHaveUniqueIdsAndOperations()
     {
         var tweaks = TweakCatalog.GetAll();
-        Assert.True(tweaks.Count >= 200, $"Expected 200+ tweaks in catalog, got {tweaks.Count}");
+        Assert.True(tweaks.Count >= 236, $"Expected 236+ tweaks in catalog, got {tweaks.Count}");
 
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var registryTargets = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

@@ -117,6 +117,8 @@ public sealed partial class WindowsUpdateViewModel : ObservableObject
 
     public ObservableCollection<WindowsUpdatePolicyItemViewModel> Policies { get; } = [];
 
+    private bool _hasLoaded;
+
     public WindowsUpdateViewModel(
         IRegistryAccessor registry,
         IServiceAccessor services,
@@ -129,7 +131,13 @@ public sealed partial class WindowsUpdateViewModel : ObservableObject
         _showSnackbar = showSnackbar;
 
         InitPolicies();
-        RefreshStatusSilent();
+    }
+
+    public Task EnsureLoadedAsync()
+    {
+        if (_hasLoaded) return Task.CompletedTask;
+        _hasLoaded = true;
+        return RefreshStatusAsync();
     }
 
     private void InitPolicies()
@@ -493,11 +501,19 @@ public sealed partial class WindowsUpdateViewModel : ObservableObject
     [RelayCommand]
     private Task EnableUpdatesDefaultAsync() => RunBusyAsync(async () =>
     {
+        var protectedWarnings = new List<string>();
         foreach (var svc in UpdateServices)
         {
             if (await Task.Run(() => _services.Exists(svc)))
             {
-                await _services.SetStartModeAsync(svc, ServiceStartModeValue.Manual);
+                try
+                {
+                    await _services.SetStartModeAsync(svc, ServiceStartModeValue.Manual);
+                }
+                catch (Exception ex) when (string.Equals(svc, "WaaSMedicSvc", StringComparison.OrdinalIgnoreCase))
+                {
+                    protectedWarnings.Add($"{svc}: {ex.Message}");
+                }
             }
         }
         var snap = await Task.Run(() =>
@@ -507,10 +523,12 @@ public sealed partial class WindowsUpdateViewModel : ObservableObject
             return ReadStatusSnapshot();
         });
         ApplyStatusSnapshot(snap);
-        _showSnackbar(
-            AppLocalization.Pick("Службы Windows Update возвращены в стандартный режим.", "Windows Update services restored to default."),
-            null,
-            null);
+        var msg = protectedWarnings.Count == 0
+            ? AppLocalization.Pick("Службы Windows Update возвращены в стандартный режим.", "Windows Update services restored to default.")
+            : AppLocalization.Pick(
+                "Основные службы и политики Windows Update восстановлены (WaaSMedicSvc защищена системой).",
+                "Core Windows Update services & policies restored (WaaSMedicSvc is protected by Windows).");
+        _showSnackbar(msg, null, null);
     });
 
     [RelayCommand]

@@ -335,5 +335,38 @@ internal static class AiAndDebloatTweaksProvider
                 new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Office\16.0\Outlook\Options\General", "HideNewOutlookToggle", RegistryDataType.DWord, 1, 0)
             ]
         };
+
+        yield return new TweakDefinition
+        {
+            Id = "debloat-disable-start-account-notifications",
+            Title = "Скрыть уведомления и бейджи аккаунта Microsoft в меню «Пуск»",
+            Description = "Убирает навязчивые точки и баннеры с предложением резервного копирования и входа в учётную запись Microsoft в меню «Пуск».",
+            Category = TweakCategory.AiAndDebloat,
+            Subcategory = "Меню Пуск и Параметры",
+            RiskLevel = TweakRiskLevel.Safe,
+            MinWindowsBuild = 22000,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["пуск", "аккаунт", "уведомления", "реклама", "win11"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_AccountNotifications", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "debloat-disable-store-open-with",
+            Title = "Убрать «Поиск приложения в Microsoft Store» для неизвестных файлов",
+            Description = "Отключает предложение искать программу в Microsoft Store при открытии файла с неизвестным расширением.",
+            Category = TweakCategory.AiAndDebloat,
+            Subcategory = "Очистка системы",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["store", "ассоциации", "открыть с помощью", "файлы"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\Explorer", "NoUseStoreOpenWith", RegistryDataType.DWord, 1, null)
+            ]
+        };
     }
 }

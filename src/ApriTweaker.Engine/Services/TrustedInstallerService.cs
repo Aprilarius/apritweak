@@ -271,29 +271,21 @@ public sealed class WindowsTrustedInstallerRunner : ITrustedInstallerRunner
             ? AppDataPaths.GetRootDirectory()
             : Path.Combine(winDir, "Temp");
         var workDir = Path.Combine(baseTemp, $"ApriTI_{Guid.NewGuid():N}");
-        var dirInfo = Directory.CreateDirectory(workDir);
 
-        try
-        {
-            var security = new DirectorySecurity();
-            security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
-            var inherit = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
-            security.AddAccessRule(new FileSystemAccessRule(
-                new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null),
-                FileSystemRights.FullControl, inherit, PropagationFlags.None, AccessControlType.Allow));
-            security.AddAccessRule(new FileSystemAccessRule(
-                new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null),
-                FileSystemRights.FullControl, inherit, PropagationFlags.None, AccessControlType.Allow));
-            security.AddAccessRule(new FileSystemAccessRule(
-                new NTAccount(@"NT SERVICE\TrustedInstaller"),
-                FileSystemRights.FullControl, inherit, PropagationFlags.None, AccessControlType.Allow));
-            dirInfo.SetAccessControl(security);
-        }
-        catch
-        {
-            // Fallback to inheriting %SystemRoot%\Temp protected ACLs on unusual SKUs
-        }
+        var security = new DirectorySecurity();
+        security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        var inherit = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
+        security.AddAccessRule(new FileSystemAccessRule(
+            new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null),
+            FileSystemRights.FullControl, inherit, PropagationFlags.None, AccessControlType.Allow));
+        security.AddAccessRule(new FileSystemAccessRule(
+            new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null),
+            FileSystemRights.FullControl, inherit, PropagationFlags.None, AccessControlType.Allow));
+        security.AddAccessRule(new FileSystemAccessRule(
+            new SecurityIdentifier("S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464"),
+            FileSystemRights.FullControl, inherit, PropagationFlags.None, AccessControlType.Allow));
 
+        FileSystemAclExtensions.CreateDirectory(security, workDir);
         return workDir;
     }
 
@@ -328,8 +320,23 @@ public sealed class WindowsTrustedInstallerRunner : ITrustedInstallerRunner
             using var sc = new ServiceController("TrustedInstaller");
             if (sc.Status != ServiceControllerStatus.Running)
             {
-                sc.Start();
                 var deadline = Environment.TickCount64 + 10000;
+                if (sc.Status == ServiceControllerStatus.StopPending)
+                {
+                    while (Environment.TickCount64 < deadline)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        sc.Refresh();
+                        if (sc.Status == ServiceControllerStatus.Stopped) break;
+                        ct.WaitHandle.WaitOne(150);
+                    }
+                }
+
+                if (sc.Status == ServiceControllerStatus.Stopped)
+                {
+                    sc.Start();
+                }
+
                 while (Environment.TickCount64 < deadline)
                 {
                     ct.ThrowIfCancellationRequested();

@@ -1003,6 +1003,187 @@
       "Subcategory": "Telemetry Services",
       "Title": "Disable Windows Insider Service (wisvc)",
       "Description": "Disables the Windows Insider enrollment service when not running beta builds."
+    },
+    "debloat-disable-start-account-notifications": {
+      "Subcategory": "Start Menu & Settings",
+      "Title": "Hide Microsoft Account Notifications and Badges in Start Menu",
+      "Description": "Removes intrusive backup and Microsoft account sign-in badges and banners from the Windows 11 Start menu."
+    },
+    "debloat-disable-store-open-with": {
+      "Subcategory": "System Cleanup",
+      "Title": "Remove 'Look for an App in the Microsoft Store' for Unknown Files",
+      "Description": "Disables Microsoft Store suggestions when opening files with unrecognized extensions."
+    },
+    "ui-explorer-disable-folder-discovery": {
+      "Subcategory": "File Explorer",
+      "Title": "Disable Automatic Folder Type Discovery in File Explorer",
+      "Description": "Speeds up opening large directories and stops Explorer from switching column layouts to Pictures or Music."
+    },
+    "ui-always-show-scrollbars": {
+      "Subcategory": "Usability",
+      "Title": "Always Show Scrollbars (Disable Auto-Hiding)",
+      "Description": "Prevents Windows from automatically narrowing and hiding scrollbars in Settings and modern apps."
+    },
+    "ui-explorer-expand-current-folder": {
+      "Subcategory": "File Explorer",
+      "Title": "Automatically Expand to Current Folder in Explorer Sidebar",
+      "Description": "Keeps the left navigation tree synchronized and expanded to whichever folder is currently open."
+    },
+    "ui-explorer-drive-letters-first": {
+      "Subcategory": "File Explorer",
+      "Title": "Display Drive Letters Before Drive Names in Explorer",
+      "Description": "Shows drives as '(C:) Local Disk' instead of 'Local Disk (C:)' for faster scanning."
+    },
+    "ui-explorer-separate-process": {
+      "Subcategory": "File Explorer",
+      "Title": "Launch Folder Windows in a Separate Process",
+      "Description": "Isolates File Explorer windows from the desktop shell so a frozen folder does not crash the taskbar."
+    },
+    "ui-explorer-show-super-hidden": {
+      "Subcategory": "File Explorer",
+      "Title": "Show Protected Operating System Files in Explorer",
+      "Description": "Makes protected OS files (desktop.ini, bootmgr, etc.) visible — useful for administration and troubleshooting."
+    },
+    "ui-explorer-disable-network-thumbsdb": {
+      "Subcategory": "File Explorer",
+      "Title": "Disable Hidden Thumbs.db Creation in Network Folders",
+      "Description": "Prevents File Explorer from caching thumbnails in Thumbs.db on NAS and SMB shares, avoiding folder lock errors."
+    },
+    "ui-disable-new-app-alert": {
+      "Subcategory": "Usability",
+      "Title": "Disable 'You Have New Apps That Can Open This File Type' Alerts",
+      "Description": "Silences popup notifications when newly installed programs register overlapping file associations."
+    },
+    "ui-desktop-show-control-panel": {
+      "Subcategory": "Desktop",
+      "Title": "Show 'Control Panel' Icon on Desktop",
+      "Description": "Adds the classic Control Panel icon to the desktop for quick access to system administration tools."
+    },
+    "ui-enable-classic-photo-viewer": {
+      "Subcategory": "Usability",
+      "Title": "Enable Classic Windows Photo Viewer",
+      "Description": "Registers the fast classic Windows Photo Viewer in the 'Open with' list for JPG, PNG, BMP, GIF, and JFIF."
+    },
+    "privacy-disable-scoobe-setup": {
+      "Subcategory": "Ads & Tracking",
+      "Title": "Disable 'Let's Finish Setting Up Your Device' Screen (SCOOBE)",
+      "Description": "Blocks full-screen post-update prompts advertising OneDrive, Microsoft 365, and Windows Hello."
+    },
+    "privacy-disable-firefox-telemetry": {
+      "Subcategory": "Telemetry & Diagnostics",
+      "Title": "Disable Telemetry, Studies, and Pocket in Mozilla Firefox",
+      "Description": "Applies official Firefox policies (DisableTelemetry, DisableFirefoxStudies, DisablePocket)."
+    },
+    "privacy-disable-office-telemetry": {
+      "Subcategory": "Telemetry & Diagnostics",
+      "Title": "Disable Telemetry and Feedback Collection in Microsoft Office",
+      "Description": "Disables client telemetry, feedback surveys, and diagnostic screenshots in Microsoft Office (2016/2019/2021/365)."
+    },
+    "privacy-disable-nearby-sharing": {
+      "Subcategory": "Data Access",
+      "Title": "Disable Nearby Sharing",
+      "Description": "Turns off background Bluetooth and Wi-Fi file/link sharing with nearby devices."
+    },
+    "privacy-disable-dev-cli-telemetry": {
+      "Subcategory": "Telemetry & Diagnostics",
+      "Title": "Disable .NET CLI and PowerShell 7 Telemetry",
+      "Description": "Sets system environment variables DOTNET_CLI_TELEMETRY_OPTOUT=1 and POWERSHELL_TELEMETRY_OPTOUT=1 for developers and admins."
+    },
+    "sys-enable-windows-sudo": {
+      "Subcategory": "Power Users",
+      "Title": "Enable Native Sudo for Windows (Inline Mode)",
+      "Description": "Activates the built-in Windows 11 24H2+ sudo command to run elevated commands directly in the current console."
+    },
+    "sys-enable-registry-backup": {
+      "Subcategory": "Diagnostics",
+      "Title": "Enable Automatic Periodic Registry Backup (RegBack)",
+      "Description": "Re-enables Windows automatic system registry hive backups into Windows\\System32\\config\\RegBack."
+    },
+    "sec-enable-process-cmdline-audit": {
+      "Subcategory": "Auditing & Forensics",
+      "Title": "Log Process Creation Command Lines (Event ID 4688)",
+      "Description": "Includes full command-line arguments in Windows Security process creation logs (CIS/STIG standard)."
+    },
+    "sec-enable-ps-scriptblock-logging": {
+      "Subcategory": "Auditing & Forensics",
+      "Title": "Enable PowerShell Script Block Logging (Event ID 4104)",
+      "Description": "Records de-obfuscated PowerShell script blocks in the operational event log to detect fileless threats."
+    },
+    "sec-disable-wdigest-plaintext": {
+      "Subcategory": "System Hardening",
+      "Title": "Disable WDigest Plaintext Password Caching (LSASS)",
+      "Description": "Explicitly enforces UseLogonCredential = 0 to prevent plaintext password extraction from lsass.exe memory."
+    },
+    "net-disable-mdns": {
+      "Subcategory": "Network Security",
+      "Title": "Disable Multicast DNS (mDNS)",
+      "Description": "Disables mDNS (UDP 5353) to reduce local name-spoofing exposure alongside LLMNR and NetBIOS hardening."
+    },
+    "sec-enable-smb-client-signing": {
+      "Subcategory": "Network Security",
+      "Title": "Require SMB Client Packet Signing",
+      "Description": "Enforces digital signing on outgoing SMB client connections to protect against MITM and NTLM relay attacks.",
+      "Details": "WARNING: Legacy home NAS devices or routers that do not support SMB signing may refuse connections while this tweak is active."
+    },
+    "sec-restrict-printer-drivers-admin": {
+      "Subcategory": "System Hardening",
+      "Title": "Restrict Printer Driver Installation to Administrators",
+      "Description": "Limits Point and Print driver installs to administrators only (PrintNightmare mitigation)."
+    },
+    "sec-restrict-anonymous-enumeration": {
+      "Subcategory": "Network Security",
+      "Title": "Restrict Anonymous SAM and Share Enumeration",
+      "Description": "Blocks unauthenticated enumeration of local user accounts and network shares (RestrictAnonymous = 1)."
+    },
+    "sec-disable-lm-hash": {
+      "Subcategory": "System Hardening",
+      "Title": "Disable Legacy LM Password Hash Storage (NoLMHash)",
+      "Description": "Prevents Windows from storing weak LAN Manager password hashes on subsequent password changes."
+    },
+    "sec-enable-rdp-nla": {
+      "Subcategory": "Remote Access",
+      "Title": "Require Network Level Authentication (NLA) for RDP",
+      "Description": "Requires user authentication before establishing a full Remote Desktop graphical session."
+    },
+    "sec-disable-rdp-password-saving": {
+      "Subcategory": "Remote Access",
+      "Title": "Disable Password Saving in Remote Desktop Client (RDP)",
+      "Description": "Prevents mstsc from saving user credentials for Remote Desktop connections."
+    },
+    "sec-hide-last-username-logon": {
+      "Subcategory": "System Hardening",
+      "Title": "Hide Last Signed-In Username on Logon Screen",
+      "Description": "Requires entering the username manually at sign-in instead of displaying the last user."
+    },
+    "sec-disable-arso-autologon": {
+      "Subcategory": "System Hardening",
+      "Title": "Disable Auto-Restart Sign-On After Updates (ARSO)",
+      "Description": "Prevents Windows from automatically signing back in and reopening apps after update-triggered reboots."
+    },
+    "sys-enable-bsod-detailed-params": {
+      "Subcategory": "Diagnostics",
+      "Title": "Display Detailed Stop Parameters on BSOD",
+      "Description": "Shows extended hexadecimal bugcheck parameters on Blue Screen errors for faster driver/kernel diagnosis."
+    },
+    "sys-enable-legacy-f8-boot-menu": {
+      "Subcategory": "Diagnostics",
+      "Title": "Enable Classic F8 Legacy Boot Menu",
+      "Description": "Restores pressing F8 during startup to access Safe Mode and advanced boot options."
+    },
+    "sys-enable-clipboard-history": {
+      "Subcategory": "Usability",
+      "Title": "Enable Windows Clipboard History (Win + V)",
+      "Description": "Enables local multi-item text and image clipboard history without cloud sync."
+    },
+    "sys-disable-restart-apps-logon": {
+      "Subcategory": "Usability",
+      "Title": "Disable Automatic Reopening of Apps After Reboot",
+      "Description": "Stops Windows from automatically relaunching previous session apps after signing out or restarting."
+    },
+    "sys-disable-startup-sound": {
+      "Subcategory": "Usability",
+      "Title": "Disable Windows Startup Sound",
+      "Description": "Mutes the Windows boot chime on system startup (DisableStartupSound = 1)."
     }
   },
   "Presets": {

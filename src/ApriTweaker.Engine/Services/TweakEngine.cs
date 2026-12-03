@@ -164,7 +164,7 @@ public sealed class TweakEngine : ITweakEngine, IDisposable
 
             backupCreated = await EnsureBaselineBackupAsync(tweak, ct).ConfigureAwait(false);
             var preApplySnapshot = await CaptureBackupAsync(tweak, ct).ConfigureAwait(false);
-            var executedCount = 0;
+            var executedOps = new List<TweakOperation>(tweak.Operations.Count);
 
             try
             {
@@ -172,24 +172,18 @@ public sealed class TweakEngine : ITweakEngine, IDisposable
                 {
                     ct.ThrowIfCancellationRequested();
                     await ApplyOperationAsync(op, ct).ConfigureAwait(false);
-                    executedCount++;
+                    executedOps.Add(op);
                 }
             }
             catch
             {
-                if (executedCount > 0)
+                var rollbackSucceeded = true;
+                if (executedOps.Count > 0)
                 {
-                    try
-                    {
-                        await RestoreFromBackupAsync(preApplySnapshot, CancellationToken.None).ConfigureAwait(false);
-                    }
-                    catch
-                    {
-                        // Best-effort rollback on partial failure.
-                    }
+                    rollbackSucceeded = await RollbackExecutedOperationsAsync(executedOps, preApplySnapshot).ConfigureAwait(false);
                 }
 
-                if (backupCreated)
+                if (backupCreated && rollbackSucceeded)
                 {
                     try
                     {
@@ -460,7 +454,7 @@ public sealed class TweakEngine : ITweakEngine, IDisposable
 
             backupCreated = await EnsureBaselineBackupAsync(tweak, ct).ConfigureAwait(false);
             var preApplySnapshot = await CaptureBackupAsync(tweak, ct).ConfigureAwait(false);
-            var executedCount = 0;
+            var executedOps = new List<TweakOperation>(tweak.Operations.Count);
 
             var targetReg = ((RegistryOperation)tweak.Operations[firstRegIndex]) with { AppliedValue = customPrimaryValue };
             try
@@ -470,24 +464,18 @@ public sealed class TweakEngine : ITweakEngine, IDisposable
                     ct.ThrowIfCancellationRequested();
                     var opToRun = i == firstRegIndex ? targetReg : tweak.Operations[i];
                     await ApplyOperationAsync(opToRun, ct).ConfigureAwait(false);
-                    executedCount++;
+                    executedOps.Add(opToRun);
                 }
             }
             catch
             {
-                if (executedCount > 0)
+                var rollbackSucceeded = true;
+                if (executedOps.Count > 0)
                 {
-                    try
-                    {
-                        await RestoreFromBackupAsync(preApplySnapshot, CancellationToken.None).ConfigureAwait(false);
-                    }
-                    catch
-                    {
-                        // Best-effort rollback on partial failure.
-                    }
+                    rollbackSucceeded = await RollbackExecutedOperationsAsync(executedOps, preApplySnapshot).ConfigureAwait(false);
                 }
 
-                if (backupCreated)
+                if (backupCreated && rollbackSucceeded)
                 {
                     try
                     {
@@ -782,10 +770,11 @@ public sealed class TweakEngine : ITweakEngine, IDisposable
                 }
                 break;
             case CommandOperation cmd:
-                var (exitCode, _, stderr) = await _commands.RunAsync(cmd.ApplyCommand, cmd.UsePowerShell, ct: ct).ConfigureAwait(false);
+                var (exitCode, stdout, stderr) = await _commands.RunAsync(cmd.ApplyCommand, cmd.UsePowerShell, ct: ct).ConfigureAwait(false);
                 if (exitCode != 0)
                 {
-                    throw new InvalidOperationException($"Command failed (exit {exitCode}): {stderr}");
+                    var detail = !string.IsNullOrWhiteSpace(stderr) ? stderr : stdout;
+                    throw new InvalidOperationException($"Command failed (exit {exitCode}): {detail}");
                 }
                 break;
         }
@@ -818,13 +807,56 @@ public sealed class TweakEngine : ITweakEngine, IDisposable
                 }
                 break;
             case CommandOperation cmd when !string.IsNullOrWhiteSpace(cmd.RevertCommand):
-                var (exitCode, _, stderr) = await _commands.RunAsync(cmd.RevertCommand, cmd.UsePowerShell, ct: ct).ConfigureAwait(false);
+                var (exitCode, stdout, stderr) = await _commands.RunAsync(cmd.RevertCommand, cmd.UsePowerShell, ct: ct).ConfigureAwait(false);
                 if (exitCode != 0)
                 {
-                    throw new InvalidOperationException($"Revert command failed (exit {exitCode}): {stderr}");
+                    var detail = !string.IsNullOrWhiteSpace(stderr) ? stderr : stdout;
+                    throw new InvalidOperationException($"Revert command failed (exit {exitCode}): {detail}");
                 }
                 break;
         }
+    }
+
+    private async Task<bool> RollbackExecutedOperationsAsync(
+        IReadOnlyList<TweakOperation> executedOps,
+        TweakBackupRecord preApplySnapshot)
+    {
+        var allSucceeded = true;
+        var backupCursor = 0;
+        var entryByOpIndex = new Dictionary<int, BackupEntry>();
+
+        for (var i = 0; i < executedOps.Count; i++)
+        {
+            if (executedOps[i] is RegistryOperation or ServiceOperation or ScheduledTaskOperation
+                && backupCursor < preApplySnapshot.Entries.Count)
+            {
+                entryByOpIndex[i] = preApplySnapshot.Entries[backupCursor++];
+            }
+        }
+
+        for (var i = executedOps.Count - 1; i >= 0; i--)
+        {
+            try
+            {
+                if (executedOps[i] is CommandOperation cmd)
+                {
+                    if (!string.IsNullOrWhiteSpace(cmd.RevertCommand))
+                    {
+                        await RevertOperationToDefaultAsync(cmd, CancellationToken.None).ConfigureAwait(false);
+                    }
+                }
+                else if (entryByOpIndex.TryGetValue(i, out var entry))
+                {
+                    await RestoreSingleBackupEntryAsync(entry, CancellationToken.None).ConfigureAwait(false);
+                }
+            }
+            catch
+            {
+                allSucceeded = false;
+            }
+        }
+
+        return allSucceeded;
     }
 
     private async Task RestoreFromBackupAsync(TweakBackupRecord backup, CancellationToken ct)
@@ -832,41 +864,45 @@ public sealed class TweakEngine : ITweakEngine, IDisposable
         for (var i = backup.Entries.Count - 1; i >= 0; i--)
         {
             ct.ThrowIfCancellationRequested();
-            var entry = backup.Entries[i];
-            switch (entry.Kind)
+            await RestoreSingleBackupEntryAsync(backup.Entries[i], ct).ConfigureAwait(false);
+        }
+    }
+
+    private async Task RestoreSingleBackupEntryAsync(BackupEntry entry, CancellationToken ct)
+    {
+        switch (entry.Kind)
+        {
+            case BackupEntryKind.Registry when entry.Hive.HasValue && entry.SubKey is not null && entry.ValueName is not null:
             {
-                case BackupEntryKind.Registry when entry.Hive.HasValue && entry.SubKey is not null && entry.ValueName is not null:
+                var view = entry.View ?? RegistryBitness.Registry64;
+                if (!entry.Existed)
                 {
-                    var view = entry.View ?? RegistryBitness.Registry64;
-                    if (!entry.Existed)
-                    {
-                        _registry.DeleteValue(entry.Hive.Value, view, entry.SubKey, entry.ValueName);
-                    }
-                    else if (entry.ValueType is not null && Enum.TryParse<RegistryDataType>(entry.ValueType, out var dataType))
-                    {
-                        var val = DeserializeValue(dataType, entry.SerializedValue);
-                        _registry.WriteValue(entry.Hive.Value, view, entry.SubKey, entry.ValueName, dataType, val);
-                    }
-                    break;
+                    _registry.DeleteValue(entry.Hive.Value, view, entry.SubKey, entry.ValueName);
                 }
-                case BackupEntryKind.Service when entry.Existed && Enum.TryParse<ServiceStartModeValue>(entry.SerializedValue, out var mode):
+                else if (entry.ValueType is not null && Enum.TryParse<RegistryDataType>(entry.ValueType, out var dataType))
                 {
-                    if (_services.Exists(entry.TargetKey))
-                    {
-                        await _services.SetStartModeAsync(entry.TargetKey, mode, ct).ConfigureAwait(false);
-                    }
-                    break;
+                    var val = DeserializeValue(dataType, entry.SerializedValue);
+                    _registry.WriteValue(entry.Hive.Value, view, entry.SubKey, entry.ValueName, dataType, val);
                 }
-                case BackupEntryKind.ScheduledTask when entry.Existed && bool.TryParse(entry.SerializedValue, out var wasEnabled):
+                break;
+            }
+            case BackupEntryKind.Service when entry.Existed && Enum.TryParse<ServiceStartModeValue>(entry.SerializedValue, out var mode):
+            {
+                if (_services.Exists(entry.TargetKey))
                 {
-                    var parts = entry.TargetKey.Split('|', 2);
-                    if (parts.Length == 2
-                        && await _tasks.IsTaskEnabledAsync(parts[0], parts[1], ct).ConfigureAwait(false) is not null)
-                    {
-                        await _tasks.SetTaskEnabledAsync(parts[0], parts[1], wasEnabled, ct).ConfigureAwait(false);
-                    }
-                    break;
+                    await _services.SetStartModeAsync(entry.TargetKey, mode, ct).ConfigureAwait(false);
                 }
+                break;
+            }
+            case BackupEntryKind.ScheduledTask when entry.Existed && bool.TryParse(entry.SerializedValue, out var wasEnabled):
+            {
+                var parts = entry.TargetKey.Split('|', 2);
+                if (parts.Length == 2
+                    && await _tasks.IsTaskEnabledAsync(parts[0], parts[1], ct).ConfigureAwait(false) is not null)
+                {
+                    await _tasks.SetTaskEnabledAsync(parts[0], parts[1], wasEnabled, ct).ConfigureAwait(false);
+                }
+                break;
             }
         }
     }

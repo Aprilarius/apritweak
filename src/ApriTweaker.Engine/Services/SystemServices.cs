@@ -95,7 +95,11 @@ public static class ExplorerHelper
         var isRunning = false;
         try
         {
-            isRunning = active.Any(p => sessionId < 0 || p.SessionId == sessionId);
+            isRunning = active.Any(p =>
+            {
+                try { return sessionId < 0 || p.SessionId == sessionId; }
+                catch { return false; }
+            });
         }
         finally
         {
@@ -133,9 +137,9 @@ public static class ExplorerHelper
             {
                 foreach (var proc in processes)
                 {
-                    if (proc.SessionId != currentSessionId) continue;
                     try
                     {
+                        if (proc.SessionId != currentSessionId) continue;
                         proc.Kill(entireProcessTree: false);
                         await proc.WaitForExitAsync(ct).ConfigureAwait(false);
                         stoppedCount++;
@@ -1237,7 +1241,7 @@ public sealed partial class ToolboxServices
 
         var (code, stdout, _) = await _runner.RunExecutableAsync(
             "winget",
-            ["search", safeQuery, "--count", "25", "--accept-source-agreements"],
+            ["search", "--query", safeQuery, "--count", "25", "--accept-source-agreements"],
             ct: ct).ConfigureAwait(false);
         if (code != 0 || string.IsNullOrWhiteSpace(stdout)) return [];
 
@@ -1367,7 +1371,11 @@ public sealed partial class ToolboxServices
                 }
             }
             foreach ($setup in ($candidates | Select-Object -Unique)) {
-                if (Test-Path $setup) {
+                if (Test-Path -LiteralPath $setup) {
+                    $sig = Get-AuthenticodeSignature -LiteralPath $setup
+                    if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
+                        continue
+                    }
                     $odProc = Start-Process $setup -ArgumentList '/uninstall' -Wait -NoNewWindow -PassThru
                     if ($null -ne $odProc -and $odProc.ExitCode -ne 0) {
                         throw "OneDriveSetup.exe failed with exit code $($odProc.ExitCode)"

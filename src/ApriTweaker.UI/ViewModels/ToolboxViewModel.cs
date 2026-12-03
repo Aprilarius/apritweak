@@ -76,6 +76,7 @@ public sealed partial class ServiceInspectorItemViewModel : ObservableObject
     public string DisplayName => Info.DisplayName;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LocalizedStatusLabel))]
     private string _statusLabel;
 
     [ObservableProperty]
@@ -673,7 +674,7 @@ public sealed partial class ToolboxViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            await RefreshHostsCoreAsync();
+            try { await RefreshHostsCoreAsync(); } catch { }
             _showSnackbar(L($"Ошибка записи hosts (нужны права Admin): {ex.Message}", $"Failed to write hosts (Admin rights required): {ex.Message}"), null, null);
         }
         finally
@@ -1815,7 +1816,15 @@ public sealed partial class ToolboxViewModel : ObservableObject
             return;
         }
 
-        System.IO.Directory.CreateDirectory(root);
+        try
+        {
+            System.IO.Directory.CreateDirectory(root);
+        }
+        catch (Exception ex)
+        {
+            _showSnackbar(L($"Не удалось создать папку отчёта: {ex.Message}", $"Failed to create report directory: {ex.Message}"), null, null);
+            return;
+        }
         var powercfg = SystemExecutablePaths.System32("powercfg.exe");
         await RunConsoleToolAsync(
             L("Отчёт о состоянии батареи", "Battery Health Report"),
@@ -1948,7 +1957,7 @@ public sealed partial class ToolboxViewModel : ObservableObject
     private void AppendConsole(string text)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
-        string snapshot;
+        string? syncSnapshot = null;
         lock (_consoleBuffer)
         {
             _consoleBuffer.AppendLine(text);
@@ -1956,16 +1965,27 @@ public sealed partial class ToolboxViewModel : ObservableObject
             {
                 _consoleBuffer.Remove(0, _consoleBuffer.Length - 20000);
             }
-            snapshot = _consoleBuffer.ToString();
+            if (System.Windows.Application.Current?.Dispatcher is null)
+            {
+                syncSnapshot = _consoleBuffer.ToString();
+            }
         }
         var dispatcher = System.Windows.Application.Current?.Dispatcher;
         if (dispatcher is not null)
         {
-            dispatcher.InvokeAsync(() => ConsoleOutput = snapshot);
+            dispatcher.InvokeAsync(() =>
+            {
+                string latest;
+                lock (_consoleBuffer)
+                {
+                    latest = _consoleBuffer.ToString();
+                }
+                ConsoleOutput = latest;
+            });
         }
-        else
+        else if (syncSnapshot is not null)
         {
-            ConsoleOutput = snapshot;
+            ConsoleOutput = syncSnapshot;
         }
     }
 }

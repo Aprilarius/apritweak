@@ -40,7 +40,10 @@ public sealed class M3ThemeService
     {
         CurrentPalette = BuildPalette(CurrentPreferences);
         ApplyPaletteTokens(resources, CurrentPalette);
-        AppLocalization.ApplyLanguage(CurrentPreferences.Language, resources);
+        if (!string.Equals(AppLocalization.CurrentLanguage, CurrentPreferences.Language, StringComparison.OrdinalIgnoreCase))
+        {
+            AppLocalization.ApplyLanguage(CurrentPreferences.Language, resources);
+        }
         PaletteChanged?.Invoke(CurrentPalette);
     }
 
@@ -83,11 +86,18 @@ public sealed class M3ThemeService
 
         if (read.Exists && read.Value is not null)
         {
-            var abgr = unchecked((uint)Convert.ToInt32(read.Value));
-            var r = (byte)(abgr & 0xFF);
-            var g = (byte)((abgr >> 8) & 0xFF);
-            var b = (byte)((abgr >> 16) & 0xFF);
-            return Color.FromRgb(r, g, b);
+            try
+            {
+                var abgr = unchecked((uint)Convert.ToInt32(read.Value, System.Globalization.CultureInfo.InvariantCulture));
+                var r = (byte)(abgr & 0xFF);
+                var g = (byte)((abgr >> 8) & 0xFF);
+                var b = (byte)((abgr >> 16) & 0xFF);
+                return Color.FromRgb(r, g, b);
+            }
+            catch
+            {
+                // Fall back to default preset seed color if AccentColor has an unexpected format.
+            }
         }
 
         return MaterialDesign3ColorGenerator.Presets[0].SeedColor;

@@ -745,5 +745,315 @@ internal static class NetworkSecuritySystemTweaksProvider
                 new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\CrashControl", "Overwrite", RegistryDataType.DWord, 1, 0)
             ]
         };
+
+        yield return new TweakDefinition
+        {
+            Id = "sys-enable-windows-sudo",
+            Title = "Включить встроенный sudo для Windows (inline-режим)",
+            Description = "Активирует нативную команду sudo в Windows 11 24H2+ для запуска команд с правами администратора прямо в текущем окне терминала.",
+            Category = TweakCategory.System,
+            Subcategory = "Для опытных пользователей",
+            RiskLevel = TweakRiskLevel.Moderate,
+            MinWindowsBuild = 26100,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["sudo", "терминал", "админ", "консоль", "win11"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo", "Enabled", RegistryDataType.DWord, 3, 0)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sys-enable-registry-backup",
+            Title = "Включить автоматический периодический бэкап реестра (RegBack)",
+            Description = "Возвращает автоматическое резервное копирование системных кустов реестра в папку Windows\\System32\\config\\RegBack.",
+            Category = TweakCategory.System,
+            Subcategory = "Диагностика",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["реестр", "бэкап", "regback", "восстановление", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Configuration Manager", "EnablePeriodicBackup", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sec-enable-process-cmdline-audit",
+            Title = "Логировать командную строку при запуске процессов (Event ID 4688)",
+            Description = "Добавляет полные аргументы командной строки в журнал аудита создания процессов Windows Security (стандарт CIS/STIG).",
+            Category = TweakCategory.Security,
+            Subcategory = "Аудит и расследование",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["аудит", "4688", "логи", "безопасность", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit", "ProcessCreationIncludeCmdLine_Enabled", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sec-enable-ps-scriptblock-logging",
+            Title = "Включить PowerShell Script Block Logging (Event ID 4104)",
+            Description = "Записывает в журнал событий расшифрованный код выполняемых скриптов PowerShell для выявления fileless-атак.",
+            Category = TweakCategory.Security,
+            Subcategory = "Аудит и расследование",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["powershell", "4104", "аудит", "логи", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging", "EnableScriptBlockLogging", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sec-disable-wdigest-plaintext",
+            Title = "Запретить кэширование паролей WDigest в открытом виде (LSASS)",
+            Description = "Явно задаёт UseLogonCredential = 0, защищая память процесса lsass.exe от извлечения открытых паролей.",
+            Category = TweakCategory.Security,
+            Subcategory = "Защита системы",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresRestart,
+            Tags = ["wdigest", "lsass", "пароли", "безопасность", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest", "UseLogonCredential", RegistryDataType.DWord, 0, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "net-disable-mdns",
+            Title = "Отключить многоадресное разрешение имён mDNS",
+            Description = "Закрывает протокол mDNS (UDP 5353), снижая риск локального спуфинга имён в дополнение к отключению LLMNR и NetBIOS.",
+            Category = TweakCategory.Network,
+            Subcategory = "Безопасность сети",
+            RiskLevel = TweakRiskLevel.Moderate,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresRestart,
+            Tags = ["mdns", "dns", "спуфинг", "сеть", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Services\Dnscache\Parameters", "EnableMDNS", RegistryDataType.DWord, 0, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sec-enable-smb-client-signing",
+            Title = "Включить обязательную цифровую подпись SMB-клиента",
+            Description = "Требует подпись SMB-пакетов при подключении к сетевым ресурсам, защищая от MITM и NTLM-relay атак.",
+            Details = "ВНИМАНИЕ: старые домашние NAS и роутеры без поддержки SMB Signing могут отклонять подключение, пока твик активен.",
+            Category = TweakCategory.Security,
+            Subcategory = "Безопасность сети",
+            RiskLevel = TweakRiskLevel.Moderate,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresRestart,
+            Tags = ["smb", "подпись", "сеть", "mitm", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters", "RequireSecuritySignature", RegistryDataType.DWord, 1, 0)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sec-restrict-printer-drivers-admin",
+            Title = "Запретить установку драйверов принтеров неадминистраторами",
+            Description = "Ограничивает установку драйверов Point and Print только правами администратора (защита от PrintNightmare).",
+            Category = TweakCategory.Security,
+            Subcategory = "Защита системы",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["принтер", "printnightmare", "драйверы", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows NT\Printers\PointAndPrint", "RestrictDriverInstallationToAdministrators", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sec-restrict-anonymous-enumeration",
+            Title = "Запретить анонимное перечисление SAM и сетевых шар",
+            Description = "Блокирует анонимный доступ к списку локальных учётных записей и общих сетевых папок (RestrictAnonymous = 1).",
+            Category = TweakCategory.Security,
+            Subcategory = "Безопасность сети",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresRestart,
+            Tags = ["lsa", "sam", "анонимный", "сеть", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Lsa", "RestrictAnonymous", RegistryDataType.DWord, 1, null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Lsa", "RestrictAnonymousSAM", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sec-disable-lm-hash",
+            Title = "Отключить хранение устаревших LM-хэшей паролей (NoLMHash)",
+            Description = "Запрещает Windows сохранять слабые хэши LAN Manager при следующей смене пароля.",
+            Category = TweakCategory.Security,
+            Subcategory = "Защита системы",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["lsa", "пароли", "хэш", "безопасность", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Lsa", "NoLMHash", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sec-enable-rdp-nla",
+            Title = "Включить проверку подлинности на уровне сети (NLA) для RDP",
+            Description = "Требует аутентификацию пользователя до создания графической сессии удалённого рабочего стола.",
+            Category = TweakCategory.Security,
+            Subcategory = "Удалённый доступ",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["rdp", "nla", "удалённый доступ", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp", "UserAuthentication", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sec-disable-rdp-password-saving",
+            Title = "Запретить сохранение паролей в клиенте RDP",
+            Description = "Не позволяет клиенту подключения к удалённому рабочему столу (mstsc) сохранять пароли пользователей.",
+            Category = TweakCategory.Security,
+            Subcategory = "Удалённый доступ",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["rdp", "пароли", "mstsc", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services", "DisablePasswordSaving", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sec-hide-last-username-logon",
+            Title = "Скрыть имя последнего пользователя на экране входа",
+            Description = "Не отображает логин предыдущего пользователя на экране блокировки — требуется вводить имя учётной записи вручную.",
+            Category = TweakCategory.Security,
+            Subcategory = "Защита системы",
+            RiskLevel = TweakRiskLevel.Moderate,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresSignOut,
+            Tags = ["вход", "логин", "экран блокировки", "безопасность", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "DontDisplayLastUserName", RegistryDataType.DWord, 1, 0)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sec-disable-arso-autologon",
+            Title = "Отключить автологин и перезапуск сессии после обновлений (ARSO)",
+            Description = "Запрещает Windows автоматически входить в учётную запись и восстанавливать открытые программы после перезагрузки от обновлений.",
+            Category = TweakCategory.Security,
+            Subcategory = "Защита системы",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["arso", "автологин", "обновления", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "DisableAutoRestartSignOn", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sys-enable-bsod-detailed-params",
+            Title = "Отображать подробные параметры сбоя на синем экране (BSOD)",
+            Description = "Выводит на экране BSOD расширенные шестнадцатеричные параметры ошибки для быстрой диагностики сбоев драйверов и ядра.",
+            Category = TweakCategory.System,
+            Subcategory = "Диагностика",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["bsod", "диагностика", "ошибки", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\CrashControl", "DisplayParameters", RegistryDataType.DWord, 1, 0)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sys-enable-legacy-f8-boot-menu",
+            Title = "Включить классическое меню загрузки F8 (Legacy Boot Menu)",
+            Description = "Возвращает возможность входа в Безопасный режим и параметры загрузки по клавише F8 при старте ПК.",
+            Category = TweakCategory.System,
+            Subcategory = "Диагностика",
+            RiskLevel = TweakRiskLevel.Moderate,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["f8", "загрузка", "безопасный режим", "bcdedit", "админ"],
+            Operations =
+            [
+                new CommandOperation(
+                    ApplyCommand: "bcdedit /set \"{default}\" bootmenupolicy legacy",
+                    RevertCommand: "bcdedit /set \"{default}\" bootmenupolicy standard",
+                    DetectCommand: "$out = bcdedit /enum \"{default}\" 2>$null; if ($LASTEXITCODE -ne 0) { exit 1 }; if (($out | Select-String -Pattern 'bootmenupolicy' | Out-String) -match 'Legacy') { 'Legacy' } else { 'Standard' }",
+                    ExpectedAppliedOutput: "Legacy",
+                    UsePowerShell: true)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sys-enable-clipboard-history",
+            Title = "Включить историю буфера обмена Windows (Win + V)",
+            Description = "Активирует локальную историю скопированных фрагментов текста и изображений без облачной синхронизации.",
+            Category = TweakCategory.System,
+            Subcategory = "Удобство работы",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["буфер обмена", "clipboard", "win+v", "удобство"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Clipboard", "EnableClipboardHistory", RegistryDataType.DWord, 1, 0)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sys-disable-restart-apps-logon",
+            Title = "Отключить автоперезапуск приложений после перезагрузки ПК",
+            Description = "Запрещает Windows автоматически заново открывать программы из предыдущей сессии после перезагрузки или выхода из системы.",
+            Category = TweakCategory.System,
+            Subcategory = "Удобство работы",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["перезагрузка", "приложения", "сессия", "автозапуск"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows NT\CurrentVersion\Winlogon", "RestartApps", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "sys-disable-startup-sound",
+            Title = "Отключить системный звук запуска Windows",
+            Description = "Выключает мелодию приветствия Windows при загрузке компьютера (DisableStartupSound = 1).",
+            Category = TweakCategory.System,
+            Subcategory = "Удобство работы",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["звук", "загрузка", "старт", "тишина"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Authentication\LogonUI\BootAnimation", "DisableStartupSound", RegistryDataType.DWord, 1, 0)
+            ]
+        };
     }
 }

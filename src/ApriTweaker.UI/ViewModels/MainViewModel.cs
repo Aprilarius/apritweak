@@ -297,17 +297,21 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         ApplyFilter();
     }
 
+    private static void CancelSafe(CancellationTokenSource? cts)
+    {
+        if (cts is null) return;
+        try { cts.Cancel(); }
+        catch (ObjectDisposedException) { }
+    }
+
     public void Cleanup()
     {
         if (_isDisposed) return;
         _isDisposed = true;
         AppLocalization.LanguageChanged -= OnAppLanguageChanged;
 
-        var snackbarCts = Interlocked.Exchange(ref _snackbarCts, null);
-        snackbarCts?.Cancel();
-
-        var scanCts = Interlocked.Exchange(ref _scanCts, null);
-        scanCts?.Cancel();
+        CancelSafe(Interlocked.Exchange(ref _snackbarCts, null));
+        CancelSafe(Interlocked.Exchange(ref _scanCts, null));
     }
 
     public void Dispose() => Cleanup();
@@ -397,8 +401,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         using var cts = new CancellationTokenSource();
-        var prevCts = Interlocked.Exchange(ref _scanCts, cts);
-        prevCts?.Cancel();
+        CancelSafe(Interlocked.Exchange(ref _scanCts, cts));
         var ct = cts.Token;
 
         IsScanning = true;
@@ -577,6 +580,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         else if (section == NavSection.NetworkDns)
         {
             RunSafeFireAndForget(Toolbox.LoadDnsAsync(), "DNS");
+        }
+        else if (section == NavSection.WindowsUpdate)
+        {
+            RunSafeFireAndForget(WindowsUpdate.EnsureLoadedAsync(), "Windows Update");
         }
     }
 
@@ -1072,7 +1079,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             var choiceMap = profile.ChoiceValues is not null && profile.ChoiceValues.Count > 0
                 ? new Dictionary<string, string>(profile.ChoiceValues, StringComparer.OrdinalIgnoreCase)
                 : null;
-            var idSet = profile.TweakIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var idSet = (profile.TweakIds ?? [])
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (choiceMap is not null)
             {
                 foreach (var cid in choiceMap.Keys)
@@ -1124,11 +1133,18 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             L("Перезагрузить", "Restart Now"),
             () =>
             {
-                using var _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(SystemExecutablePaths.System32("shutdown.exe"), "/r /t 5")
+                try
                 {
-                    CreateNoWindow = true,
-                    UseShellExecute = false
-                });
+                    using var _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(SystemExecutablePaths.System32("shutdown.exe"), "/r /t 5")
+                    {
+                        CreateNoWindow = true,
+                        UseShellExecute = false
+                    });
+                }
+                catch (Exception ex)
+                {
+                    ShowSnackbar(L($"Не удалось запустить перезагрузку: {ex.Message}", $"Failed to initiate restart: {ex.Message}"), null, null);
+                }
             });
     }
 
@@ -1378,7 +1394,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             if (SelectedCategory.HasValue && item.Category != SelectedCategory.Value) return false;
             if (SelectedRiskFilter.HasValue && item.RiskLevel != SelectedRiskFilter.Value) return false;
             if (StateFilter == StateFilterMode.AppliedOnly && !item.IsApplied) return false;
-            if (StateFilter == StateFilterMode.DefaultOnly && item.IsApplied) return false;
+            if (StateFilter == StateFilterMode.DefaultOnly && item.State != TweakState.Default) return false;
             if (StateFilter == StateFilterMode.CustomOnly && item.State != TweakState.Custom) return false;
             return item.MatchesQuery(SearchQuery);
         });
@@ -1449,11 +1465,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (_isDisposed) return;
 
         var nextCts = new CancellationTokenSource();
-        var previousCts = Interlocked.Exchange(ref _snackbarCts, nextCts);
-        if (previousCts is not null)
-        {
-            previousCts.Cancel();
-        }
+        CancelSafe(Interlocked.Exchange(ref _snackbarCts, nextCts));
 
         SnackbarMessage = message;
         SnackbarActionLabel = actionLabel;

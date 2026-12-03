@@ -122,10 +122,54 @@ public sealed class SystemCleanerService
         return (totalBytes, fileCount);
     }
 
+    private static bool IsSafeChildEntry(string normalizedRoot, FileSystemInfo info)
+    {
+        try
+        {
+            info.Refresh();
+            if (!info.Exists) return false;
+            if ((info.Attributes & FileAttributes.ReparsePoint) != 0 || info.LinkTarget is not null)
+            {
+                return false;
+            }
+
+            var fullPath = Path.GetFullPath(info.FullName);
+            if (!fullPath.StartsWith(normalizedRoot, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            var current = info is DirectoryInfo d ? d.Parent : ((FileInfo)info).Directory;
+            while (current is not null)
+            {
+                var dirFull = Path.TrimEndingDirectorySeparator(Path.GetFullPath(current.FullName)) + Path.DirectorySeparatorChar;
+                if (dirFull.Equals(normalizedRoot, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+
+                current.Refresh();
+                if (!current.Exists || (current.Attributes & FileAttributes.ReparsePoint) != 0 || current.LinkTarget is not null)
+                {
+                    return false;
+                }
+
+                current = current.Parent;
+            }
+
+            return false;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private static (long FreedBytes, int DeletedFiles) CleanDirectory(string dir, string pattern, CancellationToken ct)
     {
         if (!IsSafeDirectory(dir)) return (0, 0);
 
+        var normalizedRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(dir)) + Path.DirectorySeparatorChar;
         long freed = 0;
         int deleted = 0;
 
@@ -138,6 +182,7 @@ public sealed class SystemCleanerService
                 try
                 {
                     var info = new FileInfo(file);
+                    if (!IsSafeChildEntry(normalizedRoot, info)) continue;
                     var len = info.Length;
                     info.IsReadOnly = false;
                     info.Delete();
@@ -167,6 +212,8 @@ public sealed class SystemCleanerService
                     ct.ThrowIfCancellationRequested();
                     try
                     {
+                        var subInfo = new DirectoryInfo(sub);
+                        if (!IsSafeChildEntry(normalizedRoot, subInfo)) continue;
                         if (!Directory.EnumerateFileSystemEntries(sub).Any())
                         {
                             Directory.Delete(sub, recursive: false);

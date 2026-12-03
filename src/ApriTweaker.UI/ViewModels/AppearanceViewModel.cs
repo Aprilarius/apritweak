@@ -114,8 +114,9 @@ public sealed partial class AppearanceViewModel : ObservableObject
     partial void OnCompactCardsChanged(bool value) => _themeService.SetCompactCards(value);
 
     [RelayCommand]
-    private void SelectPreset(SeedPresetViewModel preset)
+    private void SelectPreset(SeedPresetViewModel? preset)
     {
+        if (preset is null) return;
         var msg = AppLocalization.CurrentLanguage == "en"
             ? $"Applied palette \"{preset.Name}\""
             : $"Применена палитра «{preset.Name}»";
@@ -125,7 +126,7 @@ public sealed partial class AppearanceViewModel : ObservableObject
     [RelayCommand]
     private void ApplyCustomHex()
     {
-        var raw = CustomHexInput.Trim();
+        var raw = (CustomHexInput ?? string.Empty).Trim();
         if (!raw.StartsWith('#')) raw = "#" + raw;
         try
         {
