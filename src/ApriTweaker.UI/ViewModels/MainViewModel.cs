@@ -195,6 +195,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public ObservableCollection<TweakItemViewModel> PresetPreviewItems { get; } = [];
 
     public bool IsElevated => SystemInfo.IsElevated;
+    public bool IsPortableMode => AppDataPaths.IsPortable;
     public bool IsSystemRestoreAvailable => SystemInfo.SystemRestoreAvailable;
 
     public MainViewModel(
@@ -216,7 +217,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         IUpdateCheckService? updateChecker = null,
         IRegistryAccessor? registryAccessor = null,
         IServiceAccessor? serviceAccessor = null,
-        ICommandRunner? commandRunner = null)
+        ICommandRunner? commandRunner = null,
+        INetworkInspectorService? networkInspector = null,
+        IFirewallRuleService? firewallRules = null,
+        IScheduledTaskInspectorService? taskInspector = null,
+        IDriverStoreService? driverStore = null,
+        ICrashDiagnosticsService? crashDiagnostics = null)
     {
         _engine = engine;
         _diagnostics = diagnostics;
@@ -225,7 +231,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _favoritesStore = favoritesStore ?? new JsonFavoritesStore();
         _componentRestart = componentRestart ?? new NoOpComponentRestartService();
         _desiredState = desiredState;
-        _catalog = TweakCatalog.GetAll();
+        var customDir = System.IO.Path.Combine(AppDataPaths.GetRootDirectory(), "CustomTweaks");
+        _catalog = TweakCatalog.GetAll(customDir);
         TotalCount = _catalog.Count;
 
         var favIds = _favoritesStore.LoadFavoriteIds();
@@ -259,7 +266,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             hostsService,
             envPathService,
             fileDialogs,
-            () => BackupsHistory.LoadAsync());
+            () => BackupsHistory.LoadAsync(),
+            networkInspector,
+            firewallRules,
+            taskInspector,
+            driverStore,
+            crashDiagnostics);
         DefenderSettings = new DefenderSettingsViewModel(fileDialogs, ShowSnackbar);
         var wuReg = registryAccessor ?? new WindowsRegistryAccessor();
         WindowsUpdate = new WindowsUpdateViewModel(
@@ -380,6 +392,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             await RefreshAllStatesAsync();
             await BackupsHistory.LoadAsync();
             await Toolbox.LoadDnsAsync();
+            if (AppDataPaths.PortableFallbackOccurred)
+            {
+                ShowSnackbar(
+                    L("Папка приложения защищена от записи: данные сохраняются в %LocalAppData%\\ApriTweaker.",
+                      "Application folder is read-only: falling back to %LocalAppData%\\ApriTweaker."),
+                    null,
+                    null);
+            }
         }
         catch (Exception ex)
         {
@@ -499,7 +519,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task OpenAndReloadCustomTweaksAsync()
     {
-        var dir = CustomTweakLoader.GetDefaultDirectory();
+        var dir = System.IO.Path.Combine(AppDataPaths.GetRootDirectory(), "CustomTweaks");
         await Task.Run(() => CustomTweakLoader.EnsureSampleTemplateExists(dir));
         try
         {

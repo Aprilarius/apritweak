@@ -19,6 +19,14 @@
                     <TextBlock Text="{Binding FilteredTweakItems.Count, Mode=OneWay}" Style="{StaticResource M3LabelMedium}" />
                 </StackPanel>
                 <Button Style="{StaticResource M3TextButton}"
+                        Content="{DynamicResource S_StudioOpenBtn}"
+                        Command="{Binding OpenCustomTweakStudioCommand}"
+                        Margin="0,2,4,2" />
+                <Button Style="{StaticResource M3TextButton}"
+                        Content="{DynamicResource S_DeployExportBtn}"
+                        Command="{Binding ExportDeploymentScriptCommand}"
+                        Margin="0,2,4,2" />
+                <Button Style="{StaticResource M3TextButton}"
                         Content="{DynamicResource S_CustomJsonBtn}"
                         Command="{Binding OpenAndReloadCustomTweaksCommand}"
                         Margin="0,2,4,2" />

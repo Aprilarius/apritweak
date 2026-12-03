@@ -66,7 +66,10 @@ public enum ToolboxTab
     Services,
     Features,
     Winget,
-    EnvPath
+    EnvPath,
+    ScheduledTasks,
+    Drivers,
+    EventLogs
 }
 
 public sealed partial class ServiceInspectorItemViewModel : ObservableObject
@@ -133,7 +136,10 @@ public sealed partial class ServiceInspectorItemViewModel : ObservableObject
 public enum NetworkTab
 {
     Dns,
-    Hosts
+    Hosts,
+    Ports,
+    Firewall,
+    Diagnostics
 }
 
 public sealed partial class CleanupItemViewModel : ObservableObject
@@ -331,7 +337,12 @@ public sealed partial class ToolboxViewModel : ObservableObject
         HostsFileService? hosts = null,
         EnvironmentPathService? envPath = null,
         IFileDialogService? fileDialogs = null,
-        Func<Task>? onRestorePointCreated = null)
+        Func<Task>? onRestorePointCreated = null,
+        INetworkInspectorService? networkInspector = null,
+        IFirewallRuleService? firewallRules = null,
+        IScheduledTaskInspectorService? taskInspector = null,
+        IDriverStoreService? driverStore = null,
+        ICrashDiagnosticsService? crashDiagnostics = null)
     {
         _toolbox = toolbox;
         _cleaner = cleaner ?? new SystemCleanerService();
@@ -341,6 +352,12 @@ public sealed partial class ToolboxViewModel : ObservableObject
         _showSnackbar = showSnackbar;
         _fileDialogs = fileDialogs;
         _onRestorePointCreated = onRestorePointCreated;
+        var fallbackRunner = new ApriTweaker.Engine.Operations.ProcessCommandRunner();
+        _networkInspector = networkInspector ?? new NetworkInspectorService(fallbackRunner);
+        _firewallRules = firewallRules ?? new FirewallRuleService(fallbackRunner);
+        _taskInspector = taskInspector ?? new ScheduledTaskInspectorService(fallbackRunner);
+        _driverStore = driverStore ?? new DriverStoreService(fallbackRunner);
+        _crashDiagnostics = crashDiagnostics ?? new CrashDiagnosticsService(fallbackRunner);
 
         _consoleOutput = L("Консоль обслуживания готова к работе.\n", "Maintenance console is ready.\n");
         RefreshLocalizedCatalog();
@@ -621,6 +638,18 @@ public sealed partial class ToolboxViewModel : ObservableObject
         {
             RunSafe(LoadHostsAsync(), "hosts");
         }
+        else if (tab == NetworkTab.Ports && AllPorts.Count == 0)
+        {
+            RunSafe(LoadPortsAsync(), L("Порты", "Ports"));
+        }
+        else if (tab == NetworkTab.Firewall && FirewallRules.Count == 0)
+        {
+            RunSafe(LoadFirewallRulesAsync(), L("Брандмауэр", "Firewall"));
+        }
+        else if (tab == NetworkTab.Diagnostics && AdapterSummaries.Count == 0)
+        {
+            RunSafe(LoadAdapterSummariesAsync(), L("Диагностика сети", "Network Diagnostics"));
+        }
     }
 
     [RelayCommand]
@@ -784,6 +813,18 @@ public sealed partial class ToolboxViewModel : ObservableObject
         else if (tab == ToolboxTab.Winget && _installedWingetIds.Count == 0)
         {
             RunSafe(RefreshInstalledWingetAsync(), "Winget");
+        }
+        else if (tab == ToolboxTab.ScheduledTasks && AllScheduledTasks.Count == 0)
+        {
+            RunSafe(LoadScheduledTasksAsync(), L("Планировщик задач", "Scheduled Tasks"));
+        }
+        else if (tab == ToolboxTab.Drivers && AllDrivers.Count == 0)
+        {
+            RunSafe(LoadDriversAsync(), L("Драйверы", "Drivers"));
+        }
+        else if (tab == ToolboxTab.EventLogs && CrashEvents.Count == 0 && Minidumps.Count == 0)
+        {
+            RunSafe(LoadCrashDiagnosticsAsync(), L("Сбои и журналы", "Crash & Event Logs"));
         }
     }
 

@@ -23,6 +23,15 @@
             <RadioButton GroupName="NetTabs" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_NetTabHosts}"
                          IsChecked="{Binding ActiveNetworkTab, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:NetworkTab.Hosts}, Mode=OneWay}"
                          Command="{Binding SelectNetworkTabCommand}" CommandParameter="{x:Static vm:NetworkTab.Hosts}" Margin="0,0,8,4" />
+            <RadioButton GroupName="NetTabs" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_NetTabPorts}"
+                         IsChecked="{Binding ActiveNetworkTab, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:NetworkTab.Ports}, Mode=OneWay}"
+                         Command="{Binding SelectNetworkTabCommand}" CommandParameter="{x:Static vm:NetworkTab.Ports}" Margin="0,0,8,4" />
+            <RadioButton GroupName="NetTabs" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_NetTabFirewall}"
+                         IsChecked="{Binding ActiveNetworkTab, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:NetworkTab.Firewall}, Mode=OneWay}"
+                         Command="{Binding SelectNetworkTabCommand}" CommandParameter="{x:Static vm:NetworkTab.Firewall}" Margin="0,0,8,4" />
+            <RadioButton GroupName="NetTabs" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_NetTabDiag}"
+                         IsChecked="{Binding ActiveNetworkTab, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:NetworkTab.Diagnostics}, Mode=OneWay}"
+                         Command="{Binding SelectNetworkTabCommand}" CommandParameter="{x:Static vm:NetworkTab.Diagnostics}" Margin="0,0,8,4" />
         </WrapPanel>
 
         <!-- Tab 1: DNS & Benchmark -->
@@ -32,9 +41,9 @@
                 <Border Style="{StaticResource M3TonalCardBorder}" Margin="0,0,0,16">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_Refresh}" Command="{Binding LoadDnsCommand}" Margin="0,0,6,0" />
-                            <Button Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_ResetDhcp}" Command="{Binding ResetDnsToDhcpCommand}" Margin="0,0,8,0" />
-                            <Button Style="{StaticResource M3FilledButton}" Content="{DynamicResource S_BenchmarkDns}" Command="{Binding BenchmarkDnsCommand}" />
+                            <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_Refresh}" Command="{Binding LoadDnsCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,6,0" />
+                            <Button Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_ResetDhcp}" Command="{Binding ResetDnsToDhcpCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,0" />
+                            <Button Style="{StaticResource M3FilledButton}" Content="{DynamicResource S_BenchmarkDns}" Command="{Binding BenchmarkDnsCommand}" IsEnabled="{Binding IsNotBusy}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="{DynamicResource S_AdapterLabel}" Style="{StaticResource M3TitleSmall}" VerticalAlignment="Center" Margin="0,0,12,0" />
@@ -199,6 +208,176 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+        </Grid>
+
+        <!-- Tab 3: Ports & Connections Inspector -->
+        <Grid Grid.Row="2"
+              Visibility="{Binding ActiveNetworkTab, Converter={StaticResource EqualsToVis}, ConverterParameter={x:Static vm:NetworkTab.Ports}, FallbackValue=Collapsed}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border Style="{StaticResource M3TonalCardBorder}" Margin="0,0,0,12" Padding="14">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_Refresh}"
+                            Command="{Binding LoadPortsCommand}" IsEnabled="{Binding IsNotBusy}" Margin="10,0,0,0" />
+                    <CheckBox DockPanel.Dock="Right" IsChecked="{Binding OnlyListeningPorts, Mode=TwoWay}"
+                              Content="{DynamicResource S_PortsOnlyListen}" Foreground="{DynamicResource M3OnSurfaceBrush}"
+                              VerticalAlignment="Center" Margin="12,0,0,0" />
+                    <TextBox Style="{StaticResource M3SearchTextBox}" Text="{Binding PortSearch, UpdateSourceTrigger=PropertyChanged}"
+                             Tag="{DynamicResource S_PortsSearchPlaceholder}" />
+                </DockPanel>
+            </Border>
+            <ListBox Grid.Row="1" ItemsSource="{Binding FilteredPorts}" Background="Transparent" BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingStackPanel.IsVirtualizing="True">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource M3CardBorder}" Padding="12,8" Margin="0,0,6,6">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_PortsCopyBtn}"
+                                            Command="{Binding DataContext.CopyPortEndpointCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                            CommandParameter="{Binding}" Padding="8,4" />
+                                    <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_PortsFolderBtn}"
+                                            Command="{Binding DataContext.OpenPortProcessLocationCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                            CommandParameter="{Binding}" Padding="8,4" />
+                                    <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_PortsKillBtn}"
+                                            Foreground="{DynamicResource M3ErrorBrush}"
+                                            Command="{Binding DataContext.KillPortProcessCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                            CommandParameter="{Binding}" Padding="8,4" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Background="{DynamicResource M3PrimaryContainerBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,10,0">
+                                        <TextBlock Text="{Binding Protocol}" Style="{StaticResource M3LabelSmall}" Foreground="{DynamicResource M3OnPrimaryContainerBrush}" />
+                                    </Border>
+                                    <StackPanel>
+                                        <TextBlock FontFamily="Consolas, monospace" Style="{StaticResource M3TitleSmall}">
+                                            <Run Text="{Binding LocalEndpoint, Mode=OneWay}" />
+                                            <Run Text=" → " Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                            <Run Text="{Binding RemoteEndpoint, Mode=OneWay}" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource M3BodySmall}">
+                                            <Run Text="{Binding ProcessName, Mode=OneWay}" FontWeight="SemiBold" />
+                                            <Run Text=" (PID " /><Run Text="{Binding ProcessId, Mode=OneWay}" /><Run Text=") · " />
+                                            <Run Text="{Binding State, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+
+        <!-- Tab 4: Firewall Quick Blocker -->
+        <Grid Grid.Row="2"
+              Visibility="{Binding ActiveNetworkTab, Converter={StaticResource EqualsToVis}, ConverterParameter={x:Static vm:NetworkTab.Firewall}, FallbackValue=Collapsed}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border Style="{StaticResource M3TonalCardBorder}" Margin="0,0,0,12" Padding="14">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_Refresh}"
+                                Command="{Binding LoadFirewallRulesCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource M3FilledButton}" Content="{DynamicResource S_FwAddBlockBtn}"
+                                Command="{Binding AddFirewallBlockAppCommand}" IsEnabled="{Binding IsNotBusy}" />
+                    </StackPanel>
+                    <TextBlock Text="{DynamicResource S_FwDesc}" Style="{StaticResource M3BodyMedium}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </DockPanel>
+            </Border>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding FirewallRules}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource M3CardBorder}" Padding="14,10" Margin="0,0,6,8">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_FwToggleBtn}"
+                                                Command="{Binding DataContext.ToggleFirewallRuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}" IsEnabled="{Binding DataContext.IsNotBusy, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Margin="0,0,8,0" />
+                                        <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_Delete}"
+                                                Foreground="{DynamicResource M3ErrorBrush}"
+                                                Command="{Binding DataContext.RemoveFirewallRuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}" IsEnabled="{Binding DataContext.IsNotBusy, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                                    </StackPanel>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding DisplayName}" Style="{StaticResource M3TitleSmall}" />
+                                            <Border Background="{DynamicResource M3SecondaryContainerBrush}" CornerRadius="6" Padding="8,2" Margin="10,0,0,0">
+                                                <TextBlock Text="{Binding Direction}" Style="{StaticResource M3LabelSmall}" Foreground="{DynamicResource M3OnSecondaryContainerBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding ProgramPath}" Style="{StaticResource M3BodySmall}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Tab 5: Network Diagnostics -->
+        <Grid Grid.Row="2"
+              Visibility="{Binding ActiveNetworkTab, Converter={StaticResource EqualsToVis}, ConverterParameter={x:Static vm:NetworkTab.Diagnostics}, FallbackValue=Collapsed}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border Style="{StaticResource M3TonalCardBorder}" Margin="0,0,0,12" Padding="14">
+                <WrapPanel VerticalAlignment="Center">
+                    <TextBlock Text="{DynamicResource S_DiagHostLabel}" Style="{StaticResource M3LabelLarge}" VerticalAlignment="Center" Margin="0,0,6,6" />
+                    <TextBox Text="{Binding NetDiagHost, UpdateSourceTrigger=PropertyChanged}" Width="180" Padding="8,6" Margin="0,0,10,6" />
+                    <TextBlock Text="{DynamicResource S_DiagPortLabel}" Style="{StaticResource M3LabelLarge}" VerticalAlignment="Center" Margin="0,0,6,6" />
+                    <TextBox Text="{Binding NetDiagPort, UpdateSourceTrigger=PropertyChanged}" Width="75" Padding="8,6" Margin="0,0,12,6" />
+                    <Button Style="{StaticResource M3FilledButton}" Content="{DynamicResource S_DiagPingBtn}" Command="{Binding RunNetDiagPingCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,6" />
+                    <Button Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_DiagTracertBtn}" Command="{Binding RunNetDiagTracerouteCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,6" />
+                    <Button Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_DiagPortCheckBtn}" Command="{Binding RunNetDiagPortCheckCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,6" />
+                    <Button Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_DiagResetStackBtn}" Command="{Binding ResetNetworkStackCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,0,6" />
+                </WrapPanel>
+            </Border>
+            <StackPanel Grid.Row="1" Margin="0,0,0,10">
+                <TextBlock Text="{DynamicResource S_DiagAdaptersHeader}" Style="{StaticResource M3TitleSmall}" Margin="0,0,0,6" />
+                <ItemsControl ItemsSource="{Binding AdapterSummaries}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource M3CardBorder}" Padding="12,8" Margin="0,0,0,6">
+                                <TextBlock Style="{StaticResource M3BodySmall}" TextWrapping="Wrap">
+                                    <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" />
+                                    <Run Text=" [" /><Run Text="{Binding Status, Mode=OneWay}" /><Run Text="] · IP: " />
+                                    <Run Text="{Binding Ipv4Address, Mode=OneWay}" FontFamily="Consolas, monospace" />
+                                    <Run Text=" · GW: " /><Run Text="{Binding Gateway, Mode=OneWay}" FontFamily="Consolas, monospace" />
+                                    <Run Text=" · MAC: " /><Run Text="{Binding MacAddress, Mode=OneWay}" FontFamily="Consolas, monospace" />
+                                    <Run Text=" · DNS: " /><Run Text="{Binding DnsServers, Mode=OneWay}" FontFamily="Consolas, monospace" />
+                                </TextBlock>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+            <Border Grid.Row="2" Background="{DynamicResource M3SurfaceContainerLowestBrush}" BorderBrush="{DynamicResource M3OutlineVariantBrush}" BorderThickness="1" CornerRadius="14" Padding="12">
+                <TextBox Text="{Binding NetDiagOutput, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0"
+                         Foreground="{DynamicResource M3OnSurfaceVariantBrush}" FontFamily="Consolas, Cascadia Mono, monospace"
+                         FontSize="12" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

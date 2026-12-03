@@ -1206,6 +1206,10 @@
     "preset-security-hardening": {
       "Name": "Security Hardening",
       "Description": "Blocks SMBv1, LLMNR, WPAD, AutoRun, WSH scripts; enables Defender PUA protection and automatic DoH."
+    },
+    "preset-sysadmin-hardening": {
+      "Name": "Sysadmin / Enterprise Hardening",
+      "Description": "IT pro baseline: Event 4688 & PowerShell 4104 logging, WDigest/PrintNightmare/mDNS/RDP NLA hardening, RegBack, detailed BSOD, Windows sudo, and CLI telemetry opt-out."
     }
   },
   "DnsProviders": {

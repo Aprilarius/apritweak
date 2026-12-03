@@ -10,10 +10,100 @@ namespace ApriTweaker.Engine.Services;
 
 public static class AppDataPaths
 {
+    private static readonly object Sync = new();
+    private static bool _initialized;
+    private static bool _isPortable;
+    private static bool _portableFallbackOccurred;
+    private static string? _resolvedRoot;
+
+    public static bool IsPortable
+    {
+        get
+        {
+            EnsureInitialized();
+            return _isPortable;
+        }
+    }
+
+    public static bool PortableFallbackOccurred
+    {
+        get
+        {
+            EnsureInitialized();
+            return _portableFallbackOccurred;
+        }
+    }
+
+    public static void Initialize(bool forcePortable = false, string? baseDirectoryOverride = null)
+    {
+        lock (Sync)
+        {
+            var baseDir = string.IsNullOrWhiteSpace(baseDirectoryOverride)
+                ? AppContext.BaseDirectory
+                : baseDirectoryOverride;
+
+            var wantPortable = forcePortable
+                || (!string.IsNullOrWhiteSpace(baseDir) && File.Exists(Path.Combine(baseDir, "portable.flag")));
+
+            _portableFallbackOccurred = false;
+            if (wantPortable && !string.IsNullOrWhiteSpace(baseDir))
+            {
+                var portableRoot = Path.Combine(baseDir, "Data");
+                if (TryVerifyWritableDirectory(portableRoot))
+                {
+                    _isPortable = true;
+                    _resolvedRoot = portableRoot;
+                    _initialized = true;
+                    return;
+                }
+
+                _portableFallbackOccurred = true;
+            }
+
+            var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            _isPortable = false;
+            _resolvedRoot = Path.Combine(localAppData, "ApriTweaker");
+            _initialized = true;
+        }
+    }
+
+    public static void ResetForTesting()
+    {
+        lock (Sync)
+        {
+            _initialized = false;
+            _isPortable = false;
+            _portableFallbackOccurred = false;
+            _resolvedRoot = null;
+        }
+    }
+
     public static string GetRootDirectory()
     {
-        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        return Path.Combine(localAppData, "ApriTweaker");
+        EnsureInitialized();
+        return _resolvedRoot!;
+    }
+
+    private static void EnsureInitialized()
+    {
+        if (_initialized) return;
+        Initialize(forcePortable: false);
+    }
+
+    private static bool TryVerifyWritableDirectory(string dir)
+    {
+        try
+        {
+            Directory.CreateDirectory(dir);
+            var probe = Path.Combine(dir, $".write-probe-{Guid.NewGuid():N}.tmp");
+            File.WriteAllText(probe, "ok");
+            File.Delete(probe);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 }
 

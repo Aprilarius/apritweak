@@ -167,6 +167,31 @@ public static class TweakCatalog
                 "net-disable-wpad",
                 "net-enable-auto-doh",
                 "svc-disable-remoteregistry"
+            ]),
+        new TweakPreset(
+            Id: "preset-sysadmin-hardening",
+            Name: "Сисадмин / Enterprise Hardening",
+            Description: "Профессиональный профиль для админов: аудит 4688 и PowerShell 4104, защита WDigest/PrintNightmare/mDNS/RDP NLA, RegBack, подробный BSOD, sudo и отключение CLI-телеметрии.",
+            AccentHint: "Amber",
+            MaxRisk: TweakRiskLevel.Moderate,
+            TweakIds:
+            [
+                "sys-enable-windows-sudo",
+                "sys-enable-registry-backup",
+                "sec-enable-process-cmdline-audit",
+                "sec-enable-ps-scriptblock-logging",
+                "sec-disable-wdigest-plaintext",
+                "net-disable-mdns",
+                "sec-restrict-printer-drivers-admin",
+                "sec-restrict-anonymous-enumeration",
+                "sec-disable-lm-hash",
+                "sec-enable-rdp-nla",
+                "sec-disable-rdp-password-saving",
+                "sec-disable-arso-autologon",
+                "sys-enable-bsod-detailed-params",
+                "privacy-disable-dev-cli-telemetry",
+                "sys-enable-long-paths",
+                "ui-show-file-extensions"
             ])
     ]);
 }

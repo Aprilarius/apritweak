@@ -25,6 +25,9 @@ public partial class App : Application
 
         try
         {
+            var forcePortable = e.Args.Any(a => string.Equals(a, "--portable", StringComparison.OrdinalIgnoreCase));
+            AppDataPaths.Initialize(forcePortable);
+
             var services = new ServiceCollection();
             ConfigureServices(services);
             _serviceProvider = services.BuildServiceProvider();
@@ -125,6 +128,11 @@ public partial class App : Application
         services.AddSingleton<SystemCleanerService>();
         services.AddSingleton<HostsFileService>();
         services.AddSingleton<EnvironmentPathService>();
+        services.AddSingleton<INetworkInspectorService, NetworkInspectorService>();
+        services.AddSingleton<IFirewallRuleService, FirewallRuleService>();
+        services.AddSingleton<IScheduledTaskInspectorService, ScheduledTaskInspectorService>();
+        services.AddSingleton<IDriverStoreService, DriverStoreService>();
+        services.AddSingleton<ICrashDiagnosticsService, CrashDiagnosticsService>();
         services.AddSingleton<ToolboxServices>();
         services.AddSingleton<IFileDialogService, WpfFileDialogService>();
         services.AddSingleton<M3ThemeService>();

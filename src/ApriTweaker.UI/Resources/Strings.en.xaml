@@ -319,4 +319,47 @@
     <sys:String x:Key="S_WuClearPauseBtn">Resume Updates</sys:String>
     <sys:String x:Key="S_WuPoliciesHeader">Windows Update Policies &amp; Tweaks</sys:String>
     <sys:String x:Key="S_WuToolsHeader">GitHub Tools</sys:String>
+
+    <!-- v4.0 Power Suite: Network, Toolbox, Custom Studio & Command Palette -->
+    <sys:String x:Key="S_NetTabPorts">Ports (TCP/UDP)</sys:String>
+    <sys:String x:Key="S_NetTabFirewall">Firewall</sys:String>
+    <sys:String x:Key="S_NetTabDiag">Diagnostics</sys:String>
+    <sys:String x:Key="S_PortsSearchPlaceholder">Filter by port, PID, or process...</sys:String>
+    <sys:String x:Key="S_PortsOnlyListen">Listening / UDP only</sys:String>
+    <sys:String x:Key="S_PortsCopyBtn">Copy</sys:String>
+    <sys:String x:Key="S_PortsFolderBtn">Folder</sys:String>
+    <sys:String x:Key="S_PortsKillBtn">Kill</sys:String>
+    <sys:String x:Key="S_FwAddBlockBtn">Block .exe</sys:String>
+    <sys:String x:Key="S_FwDesc">Quickly block any application from accessing the internet via Windows Firewall (managed ApriTweaker_Block_ rules).</sys:String>
+    <sys:String x:Key="S_FwToggleBtn">Toggle</sys:String>
+    <sys:String x:Key="S_DiagHostLabel">Host / IP:</sys:String>
+    <sys:String x:Key="S_DiagPortLabel">Port:</sys:String>
+    <sys:String x:Key="S_DiagPingBtn">Ping</sys:String>
+    <sys:String x:Key="S_DiagTracertBtn">Traceroute</sys:String>
+    <sys:String x:Key="S_DiagPortCheckBtn">Check Port</sys:String>
+    <sys:String x:Key="S_DiagResetStackBtn">Reset TCP/IP + Winsock</sys:String>
+    <sys:String x:Key="S_DiagAdaptersHeader">Network Adapters</sys:String>
+    <sys:String x:Key="S_TbScheduledTasks">Tasks</sys:String>
+    <sys:String x:Key="S_TbDrivers">Drivers</sys:String>
+    <sys:String x:Key="S_TbEventLogs">Crash &amp; BSOD</sys:String>
+    <sys:String x:Key="S_TasksSearchPlaceholder">Filter tasks by name or path...</sys:String>
+    <sys:String x:Key="S_TasksOnlyTelemetry">Telemetry &amp; 3rd-party only</sys:String>
+    <sys:String x:Key="S_TasksToggleBtn">Toggle</sys:String>
+    <sys:String x:Key="S_DriversSearchPlaceholder">Filter drivers (oem*.inf, provider, class)...</sys:String>
+    <sys:String x:Key="S_DriversOnlyOutdated">Outdated duplicates only</sys:String>
+    <sys:String x:Key="S_DriversExportAllBtn">Backup All Drivers</sys:String>
+    <sys:String x:Key="S_DriversOutdatedBadge">OUTDATED</sys:String>
+    <sys:String x:Key="S_CrashExportBtn">Export Report (.txt)</sys:String>
+    <sys:String x:Key="S_CrashOpenDumpsBtn">Minidump Folder</sys:String>
+    <sys:String x:Key="S_CrashMinidumpsHeader">BSOD Minidump Files</sys:String>
+    <sys:String x:Key="S_CrashEventsHeader">Recent Critical &amp; Error Events (System / Application)</sys:String>
+    <sys:String x:Key="S_TbSaveConsoleBtn">Save Log (.txt)</sys:String>
+    <sys:String x:Key="S_StudioOpenBtn">Create Tweak</sys:String>
+    <sys:String x:Key="S_DeployExportBtn">Deployment .ps1</sys:String>
+    <sys:String x:Key="S_StudioTitle">Custom Tweak Studio</sys:String>
+    <sys:String x:Key="S_StudioSaveBtn">Save &amp; Reload</sys:String>
+    <sys:String x:Key="S_StudioExplorerRestart">Requires Explorer Restart</sys:String>
+    <sys:String x:Key="S_PaletteTitle">Command Palette (Ctrl+K)</sys:String>
+    <sys:String x:Key="S_PalettePlaceholder">Search tweaks, tools, presets, or sections...</sys:String>
+    <sys:String x:Key="S_PaletteHint">↑↓ navigate · Enter open · Esc close</sys:String>
 </ResourceDictionary>

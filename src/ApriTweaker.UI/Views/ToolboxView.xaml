@@ -41,6 +41,15 @@
             <RadioButton GroupName="ToolboxTabs" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_TbEnvPath}"
                          IsChecked="{Binding ActiveTab, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:ToolboxTab.EnvPath}, Mode=OneWay}"
                          Command="{Binding SelectTabCommand}" CommandParameter="{x:Static vm:ToolboxTab.EnvPath}" Margin="0,0,8,4" />
+            <RadioButton GroupName="ToolboxTabs" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_TbScheduledTasks}"
+                         IsChecked="{Binding ActiveTab, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:ToolboxTab.ScheduledTasks}, Mode=OneWay}"
+                         Command="{Binding SelectTabCommand}" CommandParameter="{x:Static vm:ToolboxTab.ScheduledTasks}" Margin="0,0,8,4" />
+            <RadioButton GroupName="ToolboxTabs" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_TbDrivers}"
+                         IsChecked="{Binding ActiveTab, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:ToolboxTab.Drivers}, Mode=OneWay}"
+                         Command="{Binding SelectTabCommand}" CommandParameter="{x:Static vm:ToolboxTab.Drivers}" Margin="0,0,8,4" />
+            <RadioButton GroupName="ToolboxTabs" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_TbEventLogs}"
+                         IsChecked="{Binding ActiveTab, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:ToolboxTab.EventLogs}, Mode=OneWay}"
+                         Command="{Binding SelectTabCommand}" CommandParameter="{x:Static vm:ToolboxTab.EventLogs}" Margin="0,0,8,4" />
         </WrapPanel>
 
         <!-- Tab 1: Maintenance & Toolset -->
@@ -49,14 +58,14 @@
             <StackPanel>
                 <TextBlock Text="{DynamicResource S_TbQuickMaint}" Style="{StaticResource M3TitleLarge}" Margin="0,0,0,10" />
                 <WrapPanel Margin="0,0,0,18">
-                    <Button Style="{StaticResource M3FilledButton}" Content="{DynamicResource S_ActRestorePoint}" Command="{Binding CreateRestorePointCommand}" Margin="0,0,8,8" />
-                    <Button Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_ActRestartExplorer}" Command="{Binding RestartExplorerCommand}" Margin="0,0,8,8" />
-                    <Button Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_ActCleanTemp}" Command="{Binding CleanTempFilesCommand}" Margin="0,0,8,8" />
-                    <Button Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_ActCleanWu}" Command="{Binding CleanWindowsUpdateCacheCommand}" Margin="0,0,8,8" />
-                    <Button Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_ActFlushNet}" Command="{Binding FlushNetworkCommand}" Margin="0,0,8,8" />
-                    <Button Style="{StaticResource M3OutlinedButton}" Content="SFC /scannow" Command="{Binding RunSfcScanCommand}" Margin="0,0,8,8" />
-                    <Button Style="{StaticResource M3OutlinedButton}" Content="DISM RestoreHealth" Command="{Binding RunDismRestoreCommand}" Margin="0,0,8,8" />
-                    <Button Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_ActBatteryReport}" Command="{Binding GenerateBatteryReportCommand}" Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3FilledButton}" Content="{DynamicResource S_ActRestorePoint}" Command="{Binding CreateRestorePointCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_ActRestartExplorer}" Command="{Binding RestartExplorerCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_ActCleanTemp}" Command="{Binding CleanTempFilesCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_ActCleanWu}" Command="{Binding CleanWindowsUpdateCacheCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_ActFlushNet}" Command="{Binding FlushNetworkCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3OutlinedButton}" Content="SFC /scannow" Command="{Binding RunSfcScanCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3OutlinedButton}" Content="DISM RestoreHealth" Command="{Binding RunDismRestoreCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_ActBatteryReport}" Command="{Binding GenerateBatteryReportCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,8" />
                 </WrapPanel>
 
                 <TextBlock Text="{DynamicResource S_TbQuickTools}" Style="{StaticResource M3TitleLarge}" Margin="0,0,0,10" />
@@ -511,6 +520,193 @@
             </ItemsControl>
         </Grid>
 
+        <!-- Tab 8: Scheduled Tasks Inspector -->
+        <Grid Grid.Row="2"
+              Visibility="{Binding ActiveTab, Converter={StaticResource EqualsToVis}, ConverterParameter={x:Static vm:ToolboxTab.ScheduledTasks}, FallbackValue=Collapsed}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border Style="{StaticResource M3TonalCardBorder}" Margin="0,0,0,12" Padding="14">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_Refresh}"
+                            Command="{Binding LoadScheduledTasksCommand}" IsEnabled="{Binding IsNotBusy}" Margin="10,0,0,0" />
+                    <CheckBox DockPanel.Dock="Right" IsChecked="{Binding OnlyTelemetryTasks, Mode=TwoWay}"
+                              Content="{DynamicResource S_TasksOnlyTelemetry}" Foreground="{DynamicResource M3OnSurfaceBrush}"
+                              VerticalAlignment="Center" Margin="12,0,0,0" />
+                    <TextBox Style="{StaticResource M3SearchTextBox}" Text="{Binding TaskSearch, UpdateSourceTrigger=PropertyChanged}"
+                             Tag="{DynamicResource S_TasksSearchPlaceholder}" />
+                </DockPanel>
+            </Border>
+            <ListBox Grid.Row="1" ItemsSource="{Binding FilteredScheduledTasks}" Background="Transparent" BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingStackPanel.IsVirtualizing="True">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource M3CardBorder}" Padding="12,8" Margin="0,0,6,6">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Background="{DynamicResource M3SurfaceContainerHighBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,8,0">
+                                        <TextBlock Text="{Binding State}" Style="{StaticResource M3LabelSmall}" />
+                                    </Border>
+                                    <Button Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_TasksToggleBtn}"
+                                            Command="{Binding DataContext.ToggleScheduledTaskCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                            CommandParameter="{Binding}" IsEnabled="{Binding DataContext.IsNotBusy, RelativeSource={RelativeSource AncestorType=ListBox}}" />
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding TaskName}" Style="{StaticResource M3TitleSmall}" />
+                                    <TextBlock Text="{Binding TaskPath}" Style="{StaticResource M3BodySmall}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+
+        <!-- Tab 9: Driver Store Manager & Backup -->
+        <Grid Grid.Row="2"
+              Visibility="{Binding ActiveTab, Converter={StaticResource EqualsToVis}, ConverterParameter={x:Static vm:ToolboxTab.Drivers}, FallbackValue=Collapsed}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border Style="{StaticResource M3TonalCardBorder}" Margin="0,0,0,12" Padding="14">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_Refresh}"
+                                    Command="{Binding LoadDriversCommand}" IsEnabled="{Binding IsNotBusy}" Margin="8,0,6,0" />
+                            <Button Style="{StaticResource M3FilledButton}" Content="{DynamicResource S_DriversExportAllBtn}"
+                                    Command="{Binding ExportAllDriversCommand}" IsEnabled="{Binding IsNotBusy}" />
+                        </StackPanel>
+                        <CheckBox DockPanel.Dock="Right" IsChecked="{Binding OnlyOutdatedDrivers, Mode=TwoWay}"
+                                  Content="{DynamicResource S_DriversOnlyOutdated}" Foreground="{DynamicResource M3OnSurfaceBrush}"
+                                  VerticalAlignment="Center" Margin="10,0,0,0" />
+                        <TextBox Style="{StaticResource M3SearchTextBox}" Text="{Binding DriverSearch, UpdateSourceTrigger=PropertyChanged}"
+                                 Tag="{DynamicResource S_DriversSearchPlaceholder}" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding DriversSummary}" Style="{StaticResource M3LabelSmall}" Foreground="{DynamicResource M3PrimaryBrush}" Margin="2,8,0,0"
+                               Visibility="{Binding DriversSummary, Converter={StaticResource StringToVis}}" />
+                </StackPanel>
+            </Border>
+            <ListBox Grid.Row="1" ItemsSource="{Binding FilteredDrivers}" Background="Transparent" BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingStackPanel.IsVirtualizing="True">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource M3CardBorder}" Padding="12,8" Margin="0,0,6,6">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource M3TextButton}" Content="{DynamicResource S_Delete}"
+                                        Foreground="{DynamicResource M3ErrorBrush}"
+                                        Command="{Binding DataContext.DeleteDriverPackageCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                        CommandParameter="{Binding}" IsEnabled="{Binding DataContext.IsNotBusy, RelativeSource={RelativeSource AncestorType=ListBox}}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding PublishedName}" FontFamily="Consolas, monospace" Style="{StaticResource M3TitleSmall}" />
+                                        <TextBlock Text=" · " Style="{StaticResource M3BodySmall}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding ProviderName}" Style="{StaticResource M3TitleSmall}" />
+                                        <Border Visibility="{Binding IsOutdatedDuplicate, Converter={StaticResource BoolToVis}}"
+                                                Background="{DynamicResource M3ErrorContainerBrush}" CornerRadius="6" Padding="6,2" Margin="8,0,0,0">
+                                            <TextBlock Text="{DynamicResource S_DriversOutdatedBadge}" Style="{StaticResource M3LabelSmall}" Foreground="{DynamicResource M3OnErrorContainerBrush}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource M3BodySmall}">
+                                        <Run Text="{Binding ClassName, Mode=OneWay}" />
+                                        <Run Text=" · " /><Run Text="{Binding OriginalName, Mode=OneWay}" />
+                                        <Run Text=" · v" /><Run Text="{Binding DriverVersion, Mode=OneWay}" />
+                                        <Run Text=" (" /><Run Text="{Binding DateDisplay, Mode=OneWay}" /><Run Text=")" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+
+        <!-- Tab 10: Crash Events & BSOD Minidumps -->
+        <Grid Grid.Row="2"
+              Visibility="{Binding ActiveTab, Converter={StaticResource EqualsToVis}, ConverterParameter={x:Static vm:ToolboxTab.EventLogs}, FallbackValue=Collapsed}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border Style="{StaticResource M3TonalCardBorder}" Margin="0,0,0,12" Padding="14">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_Refresh}" Command="{Binding LoadCrashDiagnosticsCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,6,0" />
+                        <Button Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_CrashOpenDumpsBtn}" Command="{Binding OpenMinidumpFolderCommand}" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource M3FilledButton}" Content="{DynamicResource S_CrashExportBtn}" Command="{Binding ExportCrashReportCommand}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding CrashSummary}" Style="{StaticResource M3TitleSmall}" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource S_CrashMinidumpsHeader}" Style="{StaticResource M3TitleSmall}" Margin="0,0,0,6" />
+                    <ItemsControl ItemsSource="{Binding Minidumps}" Margin="0,0,0,12">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource M3CardBorder}" Padding="10,6" Margin="0,0,6,6">
+                                    <TextBlock Style="{StaticResource M3BodySmall}">
+                                        <Run Text="{Binding FileName, Mode=OneWay}" FontFamily="Consolas, monospace" FontWeight="SemiBold" />
+                                        <Run Text=" · " /><Run Text="{Binding CreatedDisplay, Mode=OneWay}" />
+                                        <Run Text=" · " /><Run Text="{Binding SizeDisplay, Mode=OneWay}" />
+                                    </TextBlock>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="{DynamicResource S_CrashEventsHeader}" Style="{StaticResource M3TitleSmall}" Margin="0,0,0,6" />
+                    <ItemsControl ItemsSource="{Binding CrashEvents}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource M3CardBorder}" Padding="12,8" Margin="0,0,6,6">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource M3LabelMedium}">
+                                            <Run Text="[" /><Run Text="{Binding LogName, Mode=OneWay}" /><Run Text="/" /><Run Text="{Binding Level, Mode=OneWay}" /><Run Text="] " />
+                                            <Run Text="{Binding ProviderName, Mode=OneWay}" FontWeight="SemiBold" />
+                                            <Run Text=" (ID " /><Run Text="{Binding EventId, Mode=OneWay}" /><Run Text=") · " />
+                                            <Run Text="{Binding TimestampDisplay, Mode=OneWay}" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Message}" Style="{StaticResource M3BodySmall}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
         <!-- Live Streaming Console -->
         <Border Grid.Row="3"
                 Background="{DynamicResource M3SurfaceContainerLowestBrush}"
@@ -524,9 +720,14 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="{DynamicResource S_TbConsoleTitle}" Style="{StaticResource M3LabelSmall}" Foreground="{DynamicResource M3PrimaryBrush}" Margin="0,0,0,6" />
+                <DockPanel Margin="0,0,0,6">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource M3TextButton}" Content="{DynamicResource S_TbSaveConsoleBtn}"
+                            Command="{Binding SaveConsoleLogCommand}" Padding="8,2" MinHeight="22" />
+                    <TextBlock Text="{DynamicResource S_TbConsoleTitle}" Style="{StaticResource M3LabelSmall}" Foreground="{DynamicResource M3PrimaryBrush}" VerticalAlignment="Center" />
+                </DockPanel>
                 <TextBox Grid.Row="1"
                          Text="{Binding ConsoleOutput, Mode=OneWay}"
+                         TextChanged="ConsoleTextBox_TextChanged"
                          IsReadOnly="True"
                          Background="Transparent"
                          BorderThickness="0"

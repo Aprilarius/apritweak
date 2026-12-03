@@ -29,6 +29,7 @@ public partial class MainWindow : Window
         PreviewKeyDown += OnMainWindowPreviewKeyDown;
         PresetPreviewModal.IsVisibleChanged += OnModalIsVisibleChanged;
         RiskConfirmModal.IsVisibleChanged += OnModalIsVisibleChanged;
+        CommandPaletteModal.IsVisibleChanged += OnCommandPaletteVisibleChanged;
     }
 
     private void OnSourceInitialized(object? sender, EventArgs e) =>
@@ -58,7 +59,28 @@ public partial class MainWindow : Window
         PreviewKeyDown -= OnMainWindowPreviewKeyDown;
         PresetPreviewModal.IsVisibleChanged -= OnModalIsVisibleChanged;
         RiskConfirmModal.IsVisibleChanged -= OnModalIsVisibleChanged;
+        CommandPaletteModal.IsVisibleChanged -= OnCommandPaletteVisibleChanged;
         _viewModel.Cleanup();
+    }
+
+    private void OnCommandPaletteVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is true)
+        {
+            Dispatcher.BeginInvoke(() =>
+            {
+                CommandPaletteInput.Focus();
+                CommandPaletteInput.SelectAll();
+            }, System.Windows.Threading.DispatcherPriority.Input);
+        }
+    }
+
+    private void CommandPaletteList_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (_viewModel.SelectedPaletteItem is not null)
+        {
+            _viewModel.ExecutePaletteItemCommand.Execute(_viewModel.SelectedPaletteItem);
+        }
     }
 
     private void OnModalIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
@@ -84,9 +106,30 @@ public partial class MainWindow : Window
 
     private void OnMainWindowPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.K && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+        {
+            if (!_viewModel.IsRiskConfirmOpen && !_viewModel.IsPresetPreviewOpen && !_viewModel.IsCustomTweakStudioOpen)
+            {
+                if (_viewModel.IsCommandPaletteOpen)
+                    _viewModel.CloseCommandPaletteCommand.Execute(null);
+                else
+                    _viewModel.OpenCommandPaletteCommand.Execute(null);
+            }
+            e.Handled = true;
+            return;
+        }
+
+        if (_viewModel.IsCommandPaletteOpen)
+        {
+            if (e.Key == Key.Down) { _viewModel.MovePaletteSelection(1); e.Handled = true; return; }
+            if (e.Key == Key.Up) { _viewModel.MovePaletteSelection(-1); e.Handled = true; return; }
+            if (e.Key == Key.Enter) { _viewModel.ExecutePaletteItemCommand.Execute(null); e.Handled = true; return; }
+            if (e.Key == Key.Escape) { _viewModel.CloseCommandPaletteCommand.Execute(null); e.Handled = true; return; }
+        }
+
         if (e.Key == Key.F && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
         {
-            if (!_viewModel.IsRiskConfirmOpen && !_viewModel.IsPresetPreviewOpen)
+            if (!_viewModel.IsRiskConfirmOpen && !_viewModel.IsPresetPreviewOpen && !_viewModel.IsCustomTweakStudioOpen)
             {
                 SearchInput.Focus();
                 SearchInput.SelectAll();
@@ -95,7 +138,7 @@ public partial class MainWindow : Window
         }
         else if (e.Key == Key.F5)
         {
-            if (!_viewModel.IsRiskConfirmOpen && !_viewModel.IsPresetPreviewOpen)
+            if (!_viewModel.IsRiskConfirmOpen && !_viewModel.IsPresetPreviewOpen && !_viewModel.IsCustomTweakStudioOpen)
             {
                 _viewModel.RefreshAllStatesCommand.Execute(null);
             }
@@ -103,7 +146,12 @@ public partial class MainWindow : Window
         }
         else if (e.Key == Key.Escape)
         {
-            if (_viewModel.IsRiskConfirmOpen)
+            if (_viewModel.IsCustomTweakStudioOpen)
+            {
+                _viewModel.CloseCustomTweakStudioCommand.Execute(null);
+                e.Handled = true;
+            }
+            else if (_viewModel.IsRiskConfirmOpen)
             {
                 _viewModel.CancelRiskConfirmCommand.Execute(null);
                 e.Handled = true;

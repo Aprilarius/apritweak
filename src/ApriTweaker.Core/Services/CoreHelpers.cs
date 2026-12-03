@@ -101,6 +101,28 @@ public static class SecurityGuard
                && (uri.AbsolutePath.Equals("/Aprilarius/apritweak", StringComparison.OrdinalIgnoreCase)
                    || uri.AbsolutePath.StartsWith("/Aprilarius/apritweak/", StringComparison.OrdinalIgnoreCase));
     }
+
+    public static bool IsValidHostOrIp(string? host)
+    {
+        if (string.IsNullOrWhiteSpace(host)) return false;
+        var trimmed = host.Trim();
+        if (trimmed.Length > 253) return false;
+        if (System.Net.IPAddress.TryParse(trimmed, out _)) return true;
+        return Uri.CheckHostName(trimmed) == UriHostNameType.Dns
+               && !trimmed.StartsWith('-')
+               && trimmed.IndexOfAny([' ', ';', '&', '|', '`', '$', '<', '>', '"', '\'', '\r', '\n', '\0']) < 0;
+    }
+
+    public static bool IsValidPort(int port) => port is >= 1 and <= 65535;
+
+    public static bool IsValidOemInfName(string? publishedName)
+    {
+        if (string.IsNullOrWhiteSpace(publishedName)) return false;
+        return System.Text.RegularExpressions.Regex.IsMatch(
+            publishedName.Trim(),
+            @"^oem\d+\.inf$",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    }
 }
 
 /// <summary>

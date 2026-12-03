@@ -487,7 +487,7 @@
         <Setter Property="Foreground" Value="{DynamicResource M3OnSurfaceBrush}" />
         <Setter Property="CaretBrush" Value="{DynamicResource M3PrimaryBrush}" />
         <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FontFamily" Value="{StaticResource M3FontFamily}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Padding" Value="14,7" />

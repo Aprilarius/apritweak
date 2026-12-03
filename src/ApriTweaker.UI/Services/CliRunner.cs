@@ -14,6 +14,7 @@ public sealed record CliOptions
     public bool CreateRestorePoint { get; init; }
     public bool Silent { get; init; }
     public bool ShowHelp { get; init; }
+    public bool Portable { get; init; }
 
     public bool HasCliAction =>
         !string.IsNullOrWhiteSpace(ProfilePath)
@@ -23,7 +24,7 @@ public sealed record CliOptions
 
     public static bool ShouldRunCli(string[] args)
     {
-        return args.Length > 0;
+        return args.Any(a => !string.Equals(a, "--portable", StringComparison.OrdinalIgnoreCase));
     }
 
     public static bool TryParse(string[] args, out CliOptions options, out string? error)
@@ -34,6 +35,7 @@ public sealed record CliOptions
         var createRestorePoint = false;
         var silent = false;
         var showHelp = false;
+        var portable = false;
 
         for (var i = 0; i < args.Length; i++)
         {
@@ -79,6 +81,9 @@ public sealed record CliOptions
                 case "--silent":
                     silent = true;
                     break;
+                case "--portable":
+                    portable = true;
+                    break;
                 case "--help":
                 case "-h":
                 case "/?":
@@ -105,7 +110,8 @@ public sealed record CliOptions
             RevertAll = revertAll,
             CreateRestorePoint = createRestorePoint,
             Silent = silent,
-            ShowHelp = showHelp
+            ShowHelp = showHelp,
+            Portable = portable
         };
         if (!options.HasCliAction)
         {
@@ -174,7 +180,8 @@ public sealed class CliRunner
             return 0;
         }
 
-        var catalog = catalogOverride ?? TweakCatalog.GetAll();
+        var customDir = Path.Combine(ApriTweaker.Engine.Services.AppDataPaths.GetRootDirectory(), "CustomTweaks");
+        var catalog = catalogOverride ?? TweakCatalog.GetAll(customDir);
         var presets = presetsOverride ?? TweakCatalog.GetPresets();
         var catalogById = catalog
             .GroupBy(t => t.Id, StringComparer.OrdinalIgnoreCase)

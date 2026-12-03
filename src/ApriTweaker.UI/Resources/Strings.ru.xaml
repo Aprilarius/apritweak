@@ -319,4 +319,47 @@
     <sys:String x:Key="S_WuClearPauseBtn">Снять паузу</sys:String>
     <sys:String x:Key="S_WuPoliciesHeader">Политики и твики Windows Update</sys:String>
     <sys:String x:Key="S_WuToolsHeader">Инструменты с GitHub</sys:String>
+
+    <!-- v4.0 Power Suite: Network, Toolbox, Custom Studio & Command Palette -->
+    <sys:String x:Key="S_NetTabPorts">Порты (TCP/UDP)</sys:String>
+    <sys:String x:Key="S_NetTabFirewall">Брандмауэр</sys:String>
+    <sys:String x:Key="S_NetTabDiag">Диагностика</sys:String>
+    <sys:String x:Key="S_PortsSearchPlaceholder">Поиск по порту, PID или процессу...</sys:String>
+    <sys:String x:Key="S_PortsOnlyListen">Только слушающие / UDP</sys:String>
+    <sys:String x:Key="S_PortsCopyBtn">Копировать</sys:String>
+    <sys:String x:Key="S_PortsFolderBtn">Папка</sys:String>
+    <sys:String x:Key="S_PortsKillBtn">Завершить</sys:String>
+    <sys:String x:Key="S_FwAddBlockBtn">Заблокировать .exe</sys:String>
+    <sys:String x:Key="S_FwDesc">Быстрая блокировка выхода программ в интернет через Брандмауэр Windows (правила с префиксом ApriTweaker_Block_).</sys:String>
+    <sys:String x:Key="S_FwToggleBtn">Вкл/Выкл</sys:String>
+    <sys:String x:Key="S_DiagHostLabel">Хост / IP:</sys:String>
+    <sys:String x:Key="S_DiagPortLabel">Порт:</sys:String>
+    <sys:String x:Key="S_DiagPingBtn">Ping</sys:String>
+    <sys:String x:Key="S_DiagTracertBtn">Traceroute</sys:String>
+    <sys:String x:Key="S_DiagPortCheckBtn">Проверить порт</sys:String>
+    <sys:String x:Key="S_DiagResetStackBtn">Сброс TCP/IP + Winsock</sys:String>
+    <sys:String x:Key="S_DiagAdaptersHeader">Сетевые адаптеры</sys:String>
+    <sys:String x:Key="S_TbScheduledTasks">Планировщик</sys:String>
+    <sys:String x:Key="S_TbDrivers">Драйверы</sys:String>
+    <sys:String x:Key="S_TbEventLogs">Сбои и BSOD</sys:String>
+    <sys:String x:Key="S_TasksSearchPlaceholder">Поиск задачи по имени или пути...</sys:String>
+    <sys:String x:Key="S_TasksOnlyTelemetry">Только телеметрия и сторонние</sys:String>
+    <sys:String x:Key="S_TasksToggleBtn">Вкл/Выкл</sys:String>
+    <sys:String x:Key="S_DriversSearchPlaceholder">Поиск драйвера (oem*.inf, поставщик, класс)...</sys:String>
+    <sys:String x:Key="S_DriversOnlyOutdated">Только устаревшие дубликаты</sys:String>
+    <sys:String x:Key="S_DriversExportAllBtn">Бэкап всех драйверов</sys:String>
+    <sys:String x:Key="S_DriversOutdatedBadge">УСТАРЕЛ</sys:String>
+    <sys:String x:Key="S_CrashExportBtn">Экспорт отчёта (.txt)</sys:String>
+    <sys:String x:Key="S_CrashOpenDumpsBtn">Папка Minidump</sys:String>
+    <sys:String x:Key="S_CrashMinidumpsHeader">Файлы дампов BSOD (Minidump)</sys:String>
+    <sys:String x:Key="S_CrashEventsHeader">Последние критические ошибки (System / Application)</sys:String>
+    <sys:String x:Key="S_TbSaveConsoleBtn">Сохранить лог (.txt)</sys:String>
+    <sys:String x:Key="S_StudioOpenBtn">Создать твик</sys:String>
+    <sys:String x:Key="S_DeployExportBtn">Deployment .ps1</sys:String>
+    <sys:String x:Key="S_StudioTitle">Конструктор пользовательского твика</sys:String>
+    <sys:String x:Key="S_StudioSaveBtn">Сохранить и загрузить</sys:String>
+    <sys:String x:Key="S_StudioExplorerRestart">Требуется перезапуск Проводника</sys:String>
+    <sys:String x:Key="S_PaletteTitle">Быстрый переход (Ctrl+K)</sys:String>
+    <sys:String x:Key="S_PalettePlaceholder">Введите название твика, утилиты, пресета или раздела...</sys:String>
+    <sys:String x:Key="S_PaletteHint">↑↓ навигация · Enter открыть · Esc закрыть</sys:String>
 </ResourceDictionary>

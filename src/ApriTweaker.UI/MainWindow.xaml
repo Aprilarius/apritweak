@@ -71,6 +71,11 @@
                             CornerRadius="12" Padding="10,4" Margin="14,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="ADMIN" Style="{StaticResource M3LabelSmall}" Foreground="{DynamicResource M3OnSecondaryContainerBrush}" />
                     </Border>
+                    <Border Visibility="{Binding IsPortableMode, Converter={StaticResource BoolToVis}}"
+                            Background="{DynamicResource M3TertiaryContainerBrush}"
+                            CornerRadius="12" Padding="10,4" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="PORTABLE" Style="{StaticResource M3LabelSmall}" Foreground="{DynamicResource M3OnTertiaryContainerBrush}" />
+                    </Border>
                     <Button Visibility="{Binding IsElevated, Converter={StaticResource InverseBoolToVis}}"
                             WindowChrome.IsHitTestVisibleInChrome="True"
                             Style="{StaticResource M3TonalButton}"
@@ -406,6 +411,180 @@
                                 <Button Style="{StaticResource M3FilledButton}" Content="{DynamicResource S_CreateRestoreAndApply}"
                                         Command="{Binding CreateRestorePointAndApplyRiskCommand}" />
                             </WrapPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- Custom Tweak Studio Modal -->
+                <Grid x:Name="CustomTweakStudioModal"
+                      Grid.RowSpan="2"
+                      Visibility="{Binding IsCustomTweakStudioOpen, Converter={StaticResource BoolToVis}}"
+                      KeyboardNavigation.TabNavigation="Cycle"
+                      Background="{DynamicResource M3ModalBackdropBrush}">
+                    <Border Width="580"
+                            MaxHeight="620"
+                            Background="{DynamicResource M3SurfaceContainerHighBrush}"
+                            BorderBrush="{DynamicResource M3OutlineVariantBrush}"
+                            BorderThickness="1"
+                            CornerRadius="28"
+                            Padding="24"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource S_StudioTitle}" Style="{StaticResource M3HeadlineSmall}" Margin="0,0,0,14" />
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="ID (kebab-case)" Style="{StaticResource M3LabelSmall}" Margin="0,0,0,4" />
+                                        <TextBox Text="{Binding StudioId, UpdateSourceTrigger=PropertyChanged}" Padding="8,6" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Title" Style="{StaticResource M3LabelSmall}" Margin="0,0,0,4" />
+                                        <TextBox Text="{Binding StudioTitle, UpdateSourceTrigger=PropertyChanged}" Padding="8,6" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="Description" Style="{StaticResource M3LabelSmall}" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding StudioDescription, UpdateSourceTrigger=PropertyChanged}" Padding="8,6" Margin="0,0,0,8" />
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Category" Style="{StaticResource M3LabelSmall}" Margin="0,0,0,4" />
+                                        <ComboBox ItemsSource="{Binding StudioCategories}" SelectedItem="{Binding StudioCategory}" Padding="6,5" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Risk" Style="{StaticResource M3LabelSmall}" Margin="0,0,0,4" />
+                                        <ComboBox ItemsSource="{Binding StudioRiskLevels}" SelectedItem="{Binding StudioRisk}" Padding="6,5" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="Hive" Style="{StaticResource M3LabelSmall}" Margin="0,0,0,4" />
+                                        <ComboBox ItemsSource="{Binding StudioHives}" SelectedItem="{Binding StudioHive}" Padding="6,5" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="Registry SubKey" Style="{StaticResource M3LabelSmall}" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding StudioSubKey, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas, monospace" Padding="8,6" Margin="0,0,0,8" />
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="ValueName" Style="{StaticResource M3LabelSmall}" Margin="0,0,0,4" />
+                                        <TextBox Text="{Binding StudioValueName, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas, monospace" Padding="8,6" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="ValueType" Style="{StaticResource M3LabelSmall}" Margin="0,0,0,4" />
+                                        <ComboBox ItemsSource="{Binding StudioValueTypes}" SelectedItem="{Binding StudioValueType}" Padding="6,5" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="AppliedValue" Style="{StaticResource M3LabelSmall}" Margin="0,0,0,4" />
+                                        <TextBox Text="{Binding StudioAppliedValue, UpdateSourceTrigger=PropertyChanged}" Padding="8,6" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="DefaultValue (optional)" Style="{StaticResource M3LabelSmall}" Margin="0,0,0,4" />
+                                        <TextBox Text="{Binding StudioDefaultValue, UpdateSourceTrigger=PropertyChanged}" Padding="8,6" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <CheckBox IsChecked="{Binding StudioRequiresExplorerRestart, Mode=TwoWay}"
+                                          Content="{DynamicResource S_StudioExplorerRestart}"
+                                          Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,0,0,10" />
+
+                                <TextBlock Text="{Binding StudioError}" Foreground="{DynamicResource M3ErrorBrush}"
+                                           Style="{StaticResource M3BodySmall}" TextWrapping="Wrap" Margin="0,0,0,10"
+                                           Visibility="{Binding StudioError, Converter={StaticResource StringToVis}}" />
+
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_Cancel}"
+                                            Command="{Binding CloseCustomTweakStudioCommand}" Margin="0,0,8,0" />
+                                    <Button Style="{StaticResource M3FilledButton}" Content="{DynamicResource S_StudioSaveBtn}"
+                                            Command="{Binding SaveCustomTweakCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+
+                <!-- Global Command Palette (Ctrl + K) -->
+                <Grid x:Name="CommandPaletteModal"
+                      Grid.RowSpan="2"
+                      Visibility="{Binding IsCommandPaletteOpen, Converter={StaticResource BoolToVis}}"
+                      Background="{DynamicResource M3ModalBackdropBrush}">
+                    <Border Width="620"
+                            MaxHeight="520"
+                            Background="{DynamicResource M3SurfaceContainerHighBrush}"
+                            BorderBrush="{DynamicResource M3OutlineVariantBrush}"
+                            BorderThickness="1"
+                            CornerRadius="24"
+                            Padding="18"
+                            VerticalAlignment="Top"
+                            Margin="0,72,0,0"
+                            HorizontalAlignment="Center">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <DockPanel Margin="0,0,0,10">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource M3TextButton}" Content="Esc"
+                                        Command="{Binding CloseCommandPaletteCommand}" Padding="8,2" MinHeight="24" />
+                                <TextBlock Text="{DynamicResource S_PaletteTitle}" Style="{StaticResource M3TitleMedium}" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <TextBox x:Name="CommandPaletteInput"
+                                     Grid.Row="1"
+                                     Style="{StaticResource M3SearchTextBox}"
+                                     Text="{Binding CommandPaletteQuery, UpdateSourceTrigger=PropertyChanged}"
+                                     Tag="{DynamicResource S_PalettePlaceholder}"
+                                     Margin="0,0,0,10" />
+                            <ListBox Grid.Row="2"
+                                     ItemsSource="{Binding FilteredPaletteItems}"
+                                     SelectedItem="{Binding SelectedPaletteItem, Mode=TwoWay}"
+                                     MaxHeight="340"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     MouseDoubleClick="CommandPaletteList_DoubleClick">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="10,7" CornerRadius="10">
+                                            <DockPanel>
+                                                <Border DockPanel.Dock="Right" Background="{DynamicResource M3SecondaryContainerBrush}" CornerRadius="6" Padding="8,2" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Badge}" Style="{StaticResource M3LabelSmall}" Foreground="{DynamicResource M3OnSecondaryContainerBrush}" />
+                                                </Border>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Title}" Style="{StaticResource M3TitleSmall}" />
+                                                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource M3BodySmall}" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Grid.Row="3" Text="{DynamicResource S_PaletteHint}" Style="{StaticResource M3LabelSmall}"
+                                       Foreground="{DynamicResource M3OnSurfaceVariantBrush}" Margin="4,8,0,0" />
                         </Grid>
                     </Border>
                 </Grid>

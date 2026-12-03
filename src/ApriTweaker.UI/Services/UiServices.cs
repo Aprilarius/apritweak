@@ -57,6 +57,8 @@ public interface IFileDialogService
     string? PickOpenJsonPath();
     string? PickSavePs1Path(string defaultFileName);
     string? PickSaveCmdPath(string defaultFileName) => null;
+    string? PickSaveTextPath(string defaultFileName) => null;
+    string? PickOpenExePath() => null;
 }
 
 public sealed class WpfFileDialogService : IFileDialogService
@@ -92,6 +94,24 @@ public sealed class WpfFileDialogService : IFileDialogService
             ".cmd",
             defaultFileName,
             AppLocalization.Pick("Экспорт настроенного скрипта Achilles (.cmd)", "Export Configured Achilles Script (.cmd)"));
+
+    public string? PickSaveTextPath(string defaultFileName) =>
+        ShowSaveDialog(
+            "Text file (*.txt)|*.txt",
+            ".txt",
+            defaultFileName,
+            AppLocalization.Pick("Сохранить текстовый файл", "Save Text File"));
+
+    public string? PickOpenExePath()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Filter = "Executable (*.exe)|*.exe",
+            DefaultExt = ".exe",
+            Title = AppLocalization.Pick("Выберите исполняемый файл (.exe)", "Select Executable (.exe)")
+        };
+        return ShowOwned(dialog);
+    }
 
     private static string? ShowSaveDialog(string filter, string defaultExt, string defaultFileName, string title)
     {
