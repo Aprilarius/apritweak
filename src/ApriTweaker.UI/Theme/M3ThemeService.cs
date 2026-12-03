@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Media;
 using ApriTweaker.Core.Enums;
 using ApriTweaker.Core.Interfaces;
+using ApriTweaker.Core.Services;
 using ApriTweaker.Engine.Services;
 
 namespace ApriTweaker.UI.Theme;
@@ -200,7 +201,7 @@ public sealed class M3ThemeService
         {
             var dir = Path.GetDirectoryName(_settingsPath);
             if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
-            var json = JsonSerializer.Serialize(prefs, new JsonSerializerOptions { WriteIndented = true });
+            var json = JsonSerializer.Serialize(prefs, JsonDefaults.Indented);
             File.WriteAllText(_settingsPath, json, new UTF8Encoding(false));
         }
         catch

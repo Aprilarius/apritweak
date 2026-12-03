@@ -88,6 +88,20 @@ public sealed class PowerSuiteTests : IDisposable
         var fwService = new FirewallRuleService(new StubRunner());
         var (ok, _) = await fwService.RemoveApplicationRulesAsync("Windows_Defender_Rule");
         Assert.False(ok);
+
+        // Verify idempotent delete-before-add prevents duplicate firewall rules
+        var recorded = new List<(string Exe, string Args)>();
+        var recRunner = new RecordingRunner(recorded);
+        var fakeExe = Path.Combine(_tempRoot, "MyApp.exe");
+        File.WriteAllBytes(fakeExe, [0x4D, 0x5A]);
+        var recFw = new FirewallRuleService(recRunner);
+        var (blockOk, _) = await recFw.BlockApplicationAsync(fakeExe);
+        Assert.True(blockOk);
+        Assert.Equal(4, recorded.Count);
+        Assert.Contains("delete", recorded[0].Args);
+        Assert.Contains("delete", recorded[1].Args);
+        Assert.Contains("add", recorded[2].Args);
+        Assert.Contains("add", recorded[3].Args);
     }
 
     [Fact]
@@ -193,6 +207,25 @@ public sealed class PowerSuiteTests : IDisposable
         Assert.False(badOk);
         Assert.False(string.IsNullOrWhiteSpace(badErr));
 
+        // Reject duplicate built-in ID
+        vm.StudioId = "ui-show-file-extensions";
+        vm.StudioTitle = "Duplicate";
+        vm.StudioSubKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
+        vm.StudioValueName = "TestValue";
+        vm.StudioAppliedValue = "1";
+        vm.StudioDefaultValue = "0";
+        var (dupOk, _, dupErr) = vm.BuildCustomTweakJson();
+        Assert.False(dupOk);
+        Assert.False(string.IsNullOrWhiteSpace(dupErr));
+
+        // Reject AppliedValue == DefaultValue
+        vm.StudioId = "custom-same-values";
+        vm.StudioAppliedValue = "1";
+        vm.StudioDefaultValue = "1";
+        var (sameOk, _, sameErr) = vm.BuildCustomTweakJson();
+        Assert.False(sameOk);
+        Assert.False(string.IsNullOrWhiteSpace(sameErr));
+
         vm.StudioId = "custom-test-studio";
         vm.StudioTitle = "Test Studio Tweak";
         vm.StudioSubKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
@@ -264,5 +297,20 @@ public sealed class PowerSuiteTests : IDisposable
 
         public Task<(int ExitCode, string StdOut, string StdErr)> RunExecutableAsync(string executablePath, IReadOnlyList<string> arguments, Action<CommandOutputLine>? onOutput = null, CancellationToken ct = default) =>
             Task.FromResult((0, string.Empty, string.Empty));
+    }
+
+    private sealed class RecordingRunner(List<(string Exe, string Args)> calls) : ICommandRunner
+    {
+        public Task<(int ExitCode, string StdOut, string StdErr)> RunAsync(string command, bool usePowerShell = false, Action<CommandOutputLine>? onOutput = null, CancellationToken ct = default)
+        {
+            calls.Add(("shell", command));
+            return Task.FromResult((0, string.Empty, string.Empty));
+        }
+
+        public Task<(int ExitCode, string StdOut, string StdErr)> RunExecutableAsync(string executablePath, IReadOnlyList<string> arguments, Action<CommandOutputLine>? onOutput = null, CancellationToken ct = default)
+        {
+            calls.Add((executablePath, string.Join(' ', arguments)));
+            return Task.FromResult((0, string.Empty, string.Empty));
+        }
     }
 }

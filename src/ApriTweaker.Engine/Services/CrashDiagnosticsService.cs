@@ -46,25 +46,16 @@ public sealed class CrashDiagnosticsService : ICrashDiagnosticsService
         try
         {
             using var doc = JsonDocument.Parse(json);
-            var elements = doc.RootElement.ValueKind == JsonValueKind.Array
-                ? doc.RootElement.EnumerateArray().ToList()
-                : doc.RootElement.ValueKind == JsonValueKind.Object
-                    ? [doc.RootElement]
-                    : [];
-
-            foreach (var el in elements)
+            if (doc.RootElement.ValueKind == JsonValueKind.Array)
             {
-                var tsStr = el.TryGetProperty("Timestamp", out var ts) && ts.ValueKind == JsonValueKind.String ? ts.GetString() : null;
-                var timestamp = DateTimeOffset.TryParse(tsStr, out var parsedTs) ? parsedTs : DateTimeOffset.UtcNow;
-                var log = el.TryGetProperty("LogName", out var ln) && ln.ValueKind == JsonValueKind.String ? ln.GetString() ?? "System" : "System";
-                var level = el.TryGetProperty("Level", out var lv) && lv.ValueKind == JsonValueKind.String ? lv.GetString() ?? "Error" : "Error";
-                var id = el.TryGetProperty("EventId", out var eid) && eid.ValueKind == JsonValueKind.Number && eid.TryGetInt32(out var n) ? n : 0;
-                var provider = el.TryGetProperty("ProviderName", out var pr) && pr.ValueKind == JsonValueKind.String ? pr.GetString() ?? "Unknown" : "Unknown";
-                var msg = el.TryGetProperty("Message", out var ms) && ms.ValueKind == JsonValueKind.String ? ms.GetString() ?? "" : "";
-                msg = msg.Replace("\r\n", " ").Replace('\n', ' ').Trim();
-                if (msg.Length > 500) msg = msg[..497] + "...";
-
-                list.Add(new CrashEventEntry(timestamp, log, level, id, provider, msg));
+                foreach (var el in doc.RootElement.EnumerateArray())
+                {
+                    AddCrashEvent(el, list);
+                }
+            }
+            else if (doc.RootElement.ValueKind == JsonValueKind.Object)
+            {
+                AddCrashEvent(doc.RootElement, list);
             }
         }
         catch
@@ -72,6 +63,21 @@ public sealed class CrashDiagnosticsService : ICrashDiagnosticsService
             // Ignore malformed JSON.
         }
         return list;
+    }
+
+    private static void AddCrashEvent(JsonElement el, List<CrashEventEntry> list)
+    {
+        var tsStr = el.TryGetProperty("Timestamp", out var ts) && ts.ValueKind == JsonValueKind.String ? ts.GetString() : null;
+        var timestamp = DateTimeOffset.TryParse(tsStr, out var parsedTs) ? parsedTs : DateTimeOffset.UtcNow;
+        var log = el.TryGetProperty("LogName", out var ln) && ln.ValueKind == JsonValueKind.String ? ln.GetString() ?? "System" : "System";
+        var level = el.TryGetProperty("Level", out var lv) && lv.ValueKind == JsonValueKind.String ? lv.GetString() ?? "Error" : "Error";
+        var id = el.TryGetProperty("EventId", out var eid) && eid.ValueKind == JsonValueKind.Number && eid.TryGetInt32(out var n) ? n : 0;
+        var provider = el.TryGetProperty("ProviderName", out var pr) && pr.ValueKind == JsonValueKind.String ? pr.GetString() ?? "Unknown" : "Unknown";
+        var msg = el.TryGetProperty("Message", out var ms) && ms.ValueKind == JsonValueKind.String ? ms.GetString() ?? "" : "";
+        msg = msg.Replace("\r\n", " ").Replace('\n', ' ').Trim();
+        if (msg.Length > 500) msg = msg[..497] + "...";
+
+        list.Add(new CrashEventEntry(timestamp, log, level, id, provider, msg));
     }
 
     public Task<IReadOnlyList<MinidumpInfo>> GetMinidumpsAsync(CancellationToken ct = default)

@@ -130,7 +130,7 @@ public sealed partial class MainViewModel
             }
 
             Directory.CreateDirectory(dir);
-            var safeFileName = Regex.Replace(StudioId.Trim(), @"[^A-Za-z0-9._-]", "_") + ".json";
+            var safeFileName = UnsafeFileNameCharsRegex().Replace(StudioId.Trim(), "_") + ".json";
             var targetFile = Path.Combine(dir, safeFileName);
             await File.WriteAllTextAsync(targetFile, json, new UTF8Encoding(false));
 
@@ -158,8 +158,10 @@ public sealed partial class MainViewModel
         var appliedRaw = (StudioAppliedValue ?? string.Empty).Trim();
         var defaultRaw = (StudioDefaultValue ?? string.Empty).Trim();
 
-        if (string.IsNullOrWhiteSpace(id) || !Regex.IsMatch(id, @"^[a-z0-9][a-z0-9-]{2,60}$", RegexOptions.IgnoreCase))
+        if (string.IsNullOrWhiteSpace(id) || !StudioIdRegex().IsMatch(id))
             return (false, null, L("ID должен содержать 3–60 латинских букв, цифр или дефисов.", "ID must be 3–60 ASCII letters, digits, or hyphens."));
+        if (_catalog.Any(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase)))
+            return (false, null, L($"Твик с ID «{id}» уже существует в каталоге.", $"A tweak with ID \"{id}\" already exists in the catalog."));
         if (string.IsNullOrWhiteSpace(title))
             return (false, null, L("Укажите название твика.", "Enter a tweak title."));
         if (string.IsNullOrWhiteSpace(subKey))
@@ -201,6 +203,9 @@ public sealed partial class MainViewModel
             if (!string.IsNullOrWhiteSpace(defaultRaw)) defaultObj = defaultRaw;
         }
 
+        if (defaultObj is not null && Equals(appliedObj, defaultObj))
+            return (false, null, L("AppliedValue и DefaultValue не должны совпадать.", "AppliedValue and DefaultValue must be different."));
+
         var flags = TweakImpactFlags.None;
         if (StudioHive == RegistryHiveKind.LocalMachine) flags |= TweakImpactFlags.RequiresAdmin;
         if (StudioRequiresExplorerRestart) flags |= TweakImpactFlags.RequiresExplorerRestart;
@@ -233,9 +238,15 @@ public sealed partial class MainViewModel
             }
         };
 
-        var json = JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true });
+        var json = JsonSerializer.Serialize(payload, JsonDefaults.Indented);
         return (true, json, null);
     }
+
+    [GeneratedRegex(@"^[a-z0-9][a-z0-9-]{2,60}$", RegexOptions.IgnoreCase)]
+    private static partial Regex StudioIdRegex();
+
+    [GeneratedRegex(@"[^A-Za-z0-9._-]")]
+    private static partial Regex UnsafeFileNameCharsRegex();
 
     // =========================================================================
     // US4: Unified Deployment Script (Tweaks + Winget Apps)
@@ -357,6 +368,7 @@ public sealed partial class MainViewModel
 
     public ObservableCollection<CommandPaletteItem> FilteredPaletteItems { get; } = [];
     private List<CommandPaletteItem> _allPaletteItems = [];
+    private (string Lang, int TweakCount, int PresetCount) _paletteCacheKey;
 
     partial void OnCommandPaletteQueryChanged(string value) => FilterCommandPalette();
 
@@ -396,7 +408,11 @@ public sealed partial class MainViewModel
 
     private void BuildCommandPaletteIndex()
     {
-        var items = new List<CommandPaletteItem>();
+        var cacheKey = (Theme.AppLocalization.CurrentLanguage, AllTweakItems.Count, Presets.Count);
+        if (_allPaletteItems.Count > 0 && _paletteCacheKey == cacheKey)
+            return;
+
+        var items = new List<CommandPaletteItem>(AllTweakItems.Count + Presets.Count + 20);
 
         void AddNav(string titleRu, string titleEn, string keywords, NavSection sec) =>
             items.Add(new CommandPaletteItem(
@@ -465,6 +481,7 @@ public sealed partial class MainViewModel
         }
 
         _allPaletteItems = items;
+        _paletteCacheKey = cacheKey;
     }
 
     public void FilterCommandPalette()

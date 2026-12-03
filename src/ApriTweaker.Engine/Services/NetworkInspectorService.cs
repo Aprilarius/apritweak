@@ -71,27 +71,16 @@ public sealed class NetworkInspectorService : INetworkInspectorService
         try
         {
             using var doc = JsonDocument.Parse(json);
-            var elements = doc.RootElement.ValueKind == JsonValueKind.Array
-                ? doc.RootElement.EnumerateArray().ToList()
-                : doc.RootElement.ValueKind == JsonValueKind.Object
-                    ? [doc.RootElement]
-                    : [];
-
-            foreach (var el in elements)
+            if (doc.RootElement.ValueKind == JsonValueKind.Array)
             {
-                var proto = GetString(el, "Protocol", "TCP");
-                var localAddr = GetString(el, "LocalAddress", "0.0.0.0");
-                var localPort = Math.Clamp(GetInt(el, "LocalPort"), 0, 65535);
-                var remoteAddr = GetString(el, "RemoteAddress", "*");
-                var remotePort = Math.Clamp(GetInt(el, "RemotePort"), 0, 65535);
-                var state = GetString(el, "State", "Unknown");
-                var pid = Math.Max(0, GetInt(el, "ProcessId"));
-                var procName = GetString(el, "ProcessName", "System");
-                var exePath = el.TryGetProperty("ExecutablePath", out var ep) && ep.ValueKind == JsonValueKind.String
-                    ? ep.GetString()
-                    : null;
-
-                list.Add(new NetworkPortEntry(proto, localAddr, localPort, remoteAddr, remotePort, state, pid, procName, exePath));
+                foreach (var el in doc.RootElement.EnumerateArray())
+                {
+                    AddPortEntry(el, list);
+                }
+            }
+            else if (doc.RootElement.ValueKind == JsonValueKind.Object)
+            {
+                AddPortEntry(doc.RootElement, list);
             }
         }
         catch
@@ -99,6 +88,23 @@ public sealed class NetworkInspectorService : INetworkInspectorService
             // Ignore malformed JSON.
         }
         return list;
+    }
+
+    private static void AddPortEntry(JsonElement el, List<NetworkPortEntry> list)
+    {
+        var proto = GetString(el, "Protocol", "TCP");
+        var localAddr = GetString(el, "LocalAddress", "0.0.0.0");
+        var localPort = Math.Clamp(GetInt(el, "LocalPort"), 0, 65535);
+        var remoteAddr = GetString(el, "RemoteAddress", "*");
+        var remotePort = Math.Clamp(GetInt(el, "RemotePort"), 0, 65535);
+        var state = GetString(el, "State", "Unknown");
+        var pid = Math.Max(0, GetInt(el, "ProcessId"));
+        var procName = GetString(el, "ProcessName", "System");
+        var exePath = el.TryGetProperty("ExecutablePath", out var ep) && ep.ValueKind == JsonValueKind.String
+            ? ep.GetString()
+            : null;
+
+        list.Add(new NetworkPortEntry(proto, localAddr, localPort, remoteAddr, remotePort, state, pid, procName, exePath));
     }
 
     public Task<IReadOnlyList<AdapterSummaryInfo>> GetAdapterSummariesAsync(CancellationToken ct = default)

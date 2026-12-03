@@ -112,18 +112,23 @@ public sealed partial class ToolboxViewModel
     private void ApplyPortFilter()
     {
         var q = (PortSearch ?? string.Empty).Trim();
+        var hasQuery = !string.IsNullOrEmpty(q);
+        Span<char> numBuf = stackalloc char[16];
+
         FilteredPorts.Clear();
         foreach (var p in AllPorts)
         {
             if (OnlyListeningPorts && !p.State.Equals("Listen", StringComparison.OrdinalIgnoreCase) && !p.Protocol.Equals("UDP", StringComparison.OrdinalIgnoreCase))
                 continue;
-            if (!string.IsNullOrEmpty(q)
-                && !p.ProcessName.Contains(q, StringComparison.OrdinalIgnoreCase)
-                && !p.LocalPort.ToString().Contains(q, StringComparison.OrdinalIgnoreCase)
-                && !p.LocalAddress.Contains(q, StringComparison.OrdinalIgnoreCase)
-                && !p.Protocol.Contains(q, StringComparison.OrdinalIgnoreCase)
-                && !p.ProcessId.ToString().Contains(q, StringComparison.OrdinalIgnoreCase))
-                continue;
+            if (hasQuery)
+            {
+                var matched = p.ProcessName.Contains(q, StringComparison.OrdinalIgnoreCase)
+                    || p.LocalAddress.Contains(q, StringComparison.OrdinalIgnoreCase)
+                    || p.Protocol.Contains(q, StringComparison.OrdinalIgnoreCase)
+                    || (p.LocalPort.TryFormat(numBuf, out var portLen) && numBuf[..portLen].Contains(q, StringComparison.OrdinalIgnoreCase))
+                    || (p.ProcessId.TryFormat(numBuf, out var pidLen) && numBuf[..pidLen].Contains(q, StringComparison.OrdinalIgnoreCase));
+                if (!matched) continue;
+            }
 
             FilteredPorts.Add(p);
             if (FilteredPorts.Count >= 400) break;
@@ -185,6 +190,13 @@ public sealed partial class ToolboxViewModel
         }
     }
 
+    private async Task RefreshFirewallRulesCoreAsync()
+    {
+        var rules = await _firewallRules.GetManagedRulesAsync();
+        FirewallRules.Clear();
+        foreach (var r in rules) FirewallRules.Add(r);
+    }
+
     [RelayCommand]
     public async Task LoadFirewallRulesAsync()
     {
@@ -192,9 +204,7 @@ public sealed partial class ToolboxViewModel
         IsBusy = true;
         try
         {
-            var rules = await _firewallRules.GetManagedRulesAsync();
-            FirewallRules.Clear();
-            foreach (var r in rules) FirewallRules.Add(r);
+            await RefreshFirewallRulesCoreAsync();
         }
         catch (Exception ex)
         {
@@ -218,9 +228,7 @@ public sealed partial class ToolboxViewModel
         {
             var (_, msg) = await _firewallRules.BlockApplicationAsync(path);
             _showSnackbar(msg, null, null);
-            var rules = await _firewallRules.GetManagedRulesAsync();
-            FirewallRules.Clear();
-            foreach (var r in rules) FirewallRules.Add(r);
+            await RefreshFirewallRulesCoreAsync();
         }
         catch (Exception ex)
         {
@@ -241,9 +249,7 @@ public sealed partial class ToolboxViewModel
         {
             var (_, msg) = await _firewallRules.SetRuleEnabledAsync(rule.RuleName, !rule.Enabled);
             _showSnackbar(msg, null, null);
-            var rules = await _firewallRules.GetManagedRulesAsync();
-            FirewallRules.Clear();
-            foreach (var r in rules) FirewallRules.Add(r);
+            await RefreshFirewallRulesCoreAsync();
         }
         catch (Exception ex)
         {
@@ -264,9 +270,7 @@ public sealed partial class ToolboxViewModel
         {
             var (_, msg) = await _firewallRules.RemoveApplicationRulesAsync(rule.RuleName);
             _showSnackbar(msg, null, null);
-            var rules = await _firewallRules.GetManagedRulesAsync();
-            FirewallRules.Clear();
-            foreach (var r in rules) FirewallRules.Add(r);
+            await RefreshFirewallRulesCoreAsync();
         }
         catch (Exception ex)
         {

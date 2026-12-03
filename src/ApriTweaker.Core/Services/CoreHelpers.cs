@@ -24,8 +24,10 @@ public static class JsonDefaults
 /// <summary>
 /// Shared security guards for command/service names, Defender tamper protection, and update URLs.
 /// </summary>
-public static class SecurityGuard
+public static partial class SecurityGuard
 {
+    [System.Text.RegularExpressions.GeneratedRegex(@"^oem\d+\.inf$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex OemInfRegex();
     public static readonly string[] BlockedSecurityTokens =
     [
         "Windows Defender",
@@ -118,10 +120,7 @@ public static class SecurityGuard
     public static bool IsValidOemInfName(string? publishedName)
     {
         if (string.IsNullOrWhiteSpace(publishedName)) return false;
-        return System.Text.RegularExpressions.Regex.IsMatch(
-            publishedName.Trim(),
-            @"^oem\d+\.inf$",
-            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+        return OemInfRegex().IsMatch(publishedName.Trim());
     }
 }
 

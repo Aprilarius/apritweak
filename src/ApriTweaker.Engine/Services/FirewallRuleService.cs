@@ -5,9 +5,13 @@ using ApriTweaker.Core.Models;
 
 namespace ApriTweaker.Engine.Services;
 
-public sealed class FirewallRuleService : IFirewallRuleService
+public sealed partial class FirewallRuleService : IFirewallRuleService
 {
     public const string RulePrefix = "ApriTweaker_Block_";
+
+    [GeneratedRegex(@"[^A-Za-z0-9._-]", RegexOptions.CultureInvariant)]
+    private static partial Regex UnsafeRuleCharsRegex();
+
     private readonly ICommandRunner _runner;
 
     public FirewallRuleService(ICommandRunner runner)
@@ -44,25 +48,16 @@ public sealed class FirewallRuleService : IFirewallRuleService
         try
         {
             using var doc = JsonDocument.Parse(json);
-            var elements = doc.RootElement.ValueKind == JsonValueKind.Array
-                ? doc.RootElement.EnumerateArray().ToList()
-                : doc.RootElement.ValueKind == JsonValueKind.Object
-                    ? [doc.RootElement]
-                    : [];
-
-            foreach (var el in elements)
+            if (doc.RootElement.ValueKind == JsonValueKind.Array)
             {
-                var name = el.TryGetProperty("RuleName", out var rn) && rn.ValueKind == JsonValueKind.String ? rn.GetString() ?? "" : "";
-                if (!name.StartsWith(RulePrefix, StringComparison.OrdinalIgnoreCase)) continue;
-
-                var program = el.TryGetProperty("ProgramPath", out var pp) && pp.ValueKind == JsonValueKind.String ? pp.GetString() ?? "" : "";
-                var direction = el.TryGetProperty("Direction", out var dir) && dir.ValueKind == JsonValueKind.String ? dir.GetString() ?? "Outbound" : "Outbound";
-                var enabled = el.TryGetProperty("Enabled", out var en) && en.ValueKind == JsonValueKind.True;
-                var display = !string.IsNullOrWhiteSpace(program)
-                    ? Path.GetFileName(program)
-                    : name[RulePrefix.Length..];
-
-                list.Add(new AppFirewallRule(name, display, program, direction, enabled));
+                foreach (var el in doc.RootElement.EnumerateArray())
+                {
+                    AddRuleIfManaged(el, list);
+                }
+            }
+            else if (doc.RootElement.ValueKind == JsonValueKind.Object)
+            {
+                AddRuleIfManaged(doc.RootElement, list);
             }
         }
         catch
@@ -72,10 +67,25 @@ public sealed class FirewallRuleService : IFirewallRuleService
         return list.OrderBy(r => r.DisplayName, StringComparer.OrdinalIgnoreCase).ThenBy(r => r.Direction).ToList();
     }
 
+    private static void AddRuleIfManaged(JsonElement el, List<AppFirewallRule> list)
+    {
+        var name = el.TryGetProperty("RuleName", out var rn) && rn.ValueKind == JsonValueKind.String ? rn.GetString() ?? "" : "";
+        if (!name.StartsWith(RulePrefix, StringComparison.OrdinalIgnoreCase)) return;
+
+        var program = el.TryGetProperty("ProgramPath", out var pp) && pp.ValueKind == JsonValueKind.String ? pp.GetString() ?? "" : "";
+        var direction = el.TryGetProperty("Direction", out var dir) && dir.ValueKind == JsonValueKind.String ? dir.GetString() ?? "Outbound" : "Outbound";
+        var enabled = el.TryGetProperty("Enabled", out var en) && en.ValueKind == JsonValueKind.True;
+        var display = !string.IsNullOrWhiteSpace(program)
+            ? Path.GetFileName(program)
+            : name[RulePrefix.Length..];
+
+        list.Add(new AppFirewallRule(name, display, program, direction, enabled));
+    }
+
     public static string BuildSafeRuleBaseName(string executablePath)
     {
         var stem = Path.GetFileNameWithoutExtension(executablePath);
-        var clean = Regex.Replace(stem, @"[^A-Za-z0-9._-]", "_");
+        var clean = UnsafeRuleCharsRegex().Replace(stem, "_");
         if (string.IsNullOrWhiteSpace(clean)) clean = "App";
         if (clean.Length > 48) clean = clean[..48];
         return $"{RulePrefix}{clean}";
@@ -100,6 +110,10 @@ public sealed class FirewallRuleService : IFirewallRuleService
         var baseName = BuildSafeRuleBaseName(fullPath);
         var outRule = $"{baseName}_Out";
         var inRule = $"{baseName}_In";
+
+        // Idempotently clear any prior rules with the same managed names to avoid duplicates.
+        _ = await _runner.RunExecutableAsync("netsh.exe", ["advfirewall", "firewall", "delete", "rule", $"name={outRule}"], ct: ct).ConfigureAwait(false);
+        _ = await _runner.RunExecutableAsync("netsh.exe", ["advfirewall", "firewall", "delete", "rule", $"name={inRule}"], ct: ct).ConfigureAwait(false);
 
         var (outCode, outStd, outErr) = await _runner.RunExecutableAsync(
             "netsh.exe",

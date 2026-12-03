@@ -1436,36 +1436,70 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void UpdateAppliedCounter()
     {
-        AppliedCount = AllTweakItems.Count(t => t.IsApplied);
-        UpdateCategorySummaries();
+        Span<int> appliedPerCat = stackalloc int[16];
+        var totalApplied = 0;
+        foreach (var t in AllTweakItems)
+        {
+            if (!t.IsApplied) continue;
+            totalApplied++;
+            var idx = (int)t.Category;
+            if ((uint)idx < (uint)appliedPerCat.Length)
+                appliedPerCat[idx]++;
+        }
+
+        AppliedCount = totalApplied;
+        foreach (var summary in CategorySummaries)
+        {
+            var idx = (int)summary.Category;
+            summary.AppliedCount = (uint)idx < (uint)appliedPerCat.Length ? appliedPerCat[idx] : 0;
+        }
     }
 
     private void InitCategorySummaries()
     {
-        var names = new Dictionary<TweakCategory, string>
+        Span<int> totalPerCat = stackalloc int[16];
+        foreach (var t in AllTweakItems)
         {
-            [TweakCategory.Privacy] = AppLocalization.Get("S_CatPrivacy", L("Приватность и телеметрия", "Privacy & Telemetry")),
-            [TweakCategory.AiAndDebloat] = AppLocalization.Get("S_CatAiDebloat", L("AI и Деблоат", "AI & Debloat")),
-            [TweakCategory.Interface] = AppLocalization.Get("S_CatInterface", L("Интерфейс и Проводник", "UI & Explorer")),
-            [TweakCategory.Performance] = AppLocalization.Get("S_CatPerformance", L("Производительность и игры", "Performance & Gaming")),
-            [TweakCategory.Services] = AppLocalization.Get("S_CatServices", L("Службы и задачи", "Services & Tasks")),
-            [TweakCategory.Network] = AppLocalization.Get("S_CatNetwork", L("Сеть и трафик", "Network & Traffic")),
-            [TweakCategory.Security] = AppLocalization.Get("S_CatSecurity", L("Безопасность и UAC", "Security & UAC")),
-            [TweakCategory.System] = AppLocalization.Get("S_CatSystem", L("Система и обновления", "System & Updates"))
-        };
+            var idx = (int)t.Category;
+            if ((uint)idx < (uint)totalPerCat.Length)
+                totalPerCat[idx]++;
+        }
 
-        foreach (var (cat, title) in names)
+        (TweakCategory Category, string Title)[] categories =
+        [
+            (TweakCategory.Privacy, AppLocalization.Get("S_CatPrivacy", L("Приватность и телеметрия", "Privacy & Telemetry"))),
+            (TweakCategory.AiAndDebloat, AppLocalization.Get("S_CatAiDebloat", L("AI и Деблоат", "AI & Debloat"))),
+            (TweakCategory.Interface, AppLocalization.Get("S_CatInterface", L("Интерфейс и Проводник", "UI & Explorer"))),
+            (TweakCategory.Performance, AppLocalization.Get("S_CatPerformance", L("Производительность и игры", "Performance & Gaming"))),
+            (TweakCategory.Services, AppLocalization.Get("S_CatServices", L("Службы и задачи", "Services & Tasks"))),
+            (TweakCategory.Network, AppLocalization.Get("S_CatNetwork", L("Сеть и трафик", "Network & Traffic"))),
+            (TweakCategory.Security, AppLocalization.Get("S_CatSecurity", L("Безопасность и UAC", "Security & UAC"))),
+            (TweakCategory.System, AppLocalization.Get("S_CatSystem", L("Система и обновления", "System & Updates")))
+        ];
+
+        foreach (var (cat, title) in categories)
         {
-            var total = AllTweakItems.Count(t => t.Category == cat);
+            var idx = (int)cat;
+            var total = (uint)idx < (uint)totalPerCat.Length ? totalPerCat[idx] : 0;
             CategorySummaries.Add(new CategorySummaryItem(cat, title, total));
         }
     }
 
     private void UpdateCategorySummaries()
     {
+        Span<int> appliedPerCat = stackalloc int[16];
+        foreach (var t in AllTweakItems)
+        {
+            if (!t.IsApplied) continue;
+            var idx = (int)t.Category;
+            if ((uint)idx < (uint)appliedPerCat.Length)
+                appliedPerCat[idx]++;
+        }
+
         foreach (var summary in CategorySummaries)
         {
-            summary.AppliedCount = AllTweakItems.Count(t => t.Category == summary.Category && t.IsApplied);
+            var idx = (int)summary.Category;
+            summary.AppliedCount = (uint)idx < (uint)appliedPerCat.Length ? appliedPerCat[idx] : 0;
         }
     }
 

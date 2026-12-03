@@ -162,7 +162,7 @@ public sealed partial class DefenderSettingsViewModel : ObservableObject
         for (var i = 0; i < lines.Length; i++)
         {
             var trimmed = lines[i].Trim();
-            if (Regex.IsMatch(trimmed, @"^(?:::)?\s*Set\s+ViewBlock\s*=\s*1\s*$", RegexOptions.IgnoreCase))
+            if (ViewBlockRegex().IsMatch(trimmed))
             {
                 lines[i] = "set ViewBlock=1";
                 break;
@@ -170,6 +170,9 @@ public sealed partial class DefenderSettingsViewModel : ObservableObject
         }
         return string.Join("\r\n", lines);
     }
+
+    [GeneratedRegex(@"^(?:::)?\s*Set\s+ViewBlock\s*=\s*1\s*$", RegexOptions.IgnoreCase)]
+    private static partial Regex ViewBlockRegex();
 
     public string BuildDefendnotPowerShellCommand(bool disable)
     {

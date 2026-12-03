@@ -6,8 +6,11 @@ using ApriTweaker.Core.Services;
 
 namespace ApriTweaker.Engine.Services;
 
-public sealed class DriverStoreService : IDriverStoreService
+public sealed partial class DriverStoreService : IDriverStoreService
 {
+    [GeneratedRegex(@"\d+(\.\d+){1,3}", RegexOptions.CultureInvariant)]
+    private static partial Regex VersionRegex();
+
     private readonly ICommandRunner _runner;
 
     public DriverStoreService(ICommandRunner runner)
@@ -136,7 +139,7 @@ public sealed class DriverStoreService : IDriverStoreService
 
     private static Version ParseVersionSortable(string version)
     {
-        var m = Regex.Match(version ?? string.Empty, @"\d+(\.\d+){1,3}");
+        var m = VersionRegex().Match(version ?? string.Empty);
         if (m.Success && Version.TryParse(m.Value, out var parsed))
         {
             return parsed;
