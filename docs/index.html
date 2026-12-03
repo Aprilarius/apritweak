@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApriTweaker — Material Design 3 Windows 10/11 System Tweaker</title>
+  <meta name="description" content="ApriTweaker — профессиональный твикер и набор системных утилит для Windows 10/11 в стиле Material Design 3. 236+ твиков, инспектор портов, брандмауэр, бэкап драйверов, конструктор твиков и 100% обратимость." />
+  <meta name="theme-color" content="#6750A4" />
+  <meta property="og:title" content="ApriTweaker — Windows 10/11 Power Suite" />
+  <meta property="og:description" content="236+ обратимых твиков, инспектор портов и брандмауэр, менеджер драйверов, анализ BSOD, Portable-режим и экспорт Deployment-скриптов. Сделано на .NET 10 WPF в стиле Material Design 3." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://aprilarius.github.io/apritweak/" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="site-header">
+    <nav class="nav-container">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="7" fill="url(#brandGrad)" />
+            <path d="M9 19L14 8L19 19M10.8 15.6H17.2" stroke="#1C1033" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#EADDFF"/>
+                <stop offset="1" stop-color="#B69DF8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">ApriTweaker</span>
+        <span class="version-pill" id="nav-version">v4.0.1</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#features" data-i18n="nav_features">Возможности</a>
+        <a href="#presets" data-i18n="nav_presets">Пресеты</a>
+        <a href="#safety" data-i18n="nav_safety">Безопасность</a>
+        <a href="#cli" data-i18n="nav_cli">CLI и Portable</a>
+        <a href="https://github.com/Aprilarius/apritweak" target="_blank" rel="noopener">GitHub</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="lang-toggle" type="button" title="Switch language">EN</button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle Light / Dark">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <a class="btn btn-primary btn-sm" id="nav-download" href="https://github.com/Aprilarius/apritweak/releases/latest/download/ApriTweaker.exe">
+          <span data-i18n="btn_download">Скачать</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy reveal">
+          <div class="hero-badges">
+            <span class="pill pill-primary">
+              <span class="pulse-dot"></span>
+              <span data-i18n="hero_badge_release">Релиз v4.0.1 · Windows 10 / 11 (x64)</span>
+            </span>
+            <span class="pill pill-tonal">Open Source · .NET 10 WPF</span>
+          </div>
+
+          <h1 class="hero-title" data-i18n="hero_title">
+            Полный контроль над Windows в эстетике <span class="text-gradient">Material Design 3</span>
+          </h1>
+
+          <p class="hero-subtitle" data-i18n="hero_subtitle">
+            236+ обратимых твиков реестра, служб и политик, инспектор TCP/UDP портов, блокировщик Брандмауэра, менеджер драйверов, анализ BSOD, Portable-режим и экспорт готовых Deployment-скриптов — в одном автономном EXE без установки.
+          </p>
+
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" id="hero-download" href="https://github.com/Aprilarius/apritweak/releases/latest/download/ApriTweaker.exe">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span data-i18n="hero_download_btn">Скачать ApriTweaker.exe</span>
+              <span class="btn-meta" id="hero-size">62.7 MB</span>
+            </a>
+            <a class="btn btn-tonal btn-lg" href="https://github.com/Aprilarius/apritweak" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.49A10.04 10.04 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/>
+              </svg>
+              <span data-i18n="hero_github_btn">Исходный код</span>
+            </a>
+          </div>
+
+          <div class="hero-meta-bar">
+            <span class="meta-item">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span data-i18n="meta_noads">Без телеметрии и рекламы</span>
+            </span>
+            <span class="meta-sep">·</span>
+            <span class="meta-item">
+              <span data-i18n="meta_selfcontained">Не требует установки .NET</span>
+            </span>
+            <span class="meta-sep">·</span>
+            <button class="sha-btn" id="copy-sha" type="button" title="Copy SHA-256">
+              <span>SHA-256: 4E396DF2…16275</span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Material Design 3 App Preview -->
+        <div class="app-showcase reveal" aria-label="Interactive ApriTweaker UI Preview">
+          <div class="win-frame">
+            <div class="win-titlebar">
+              <div class="win-title-left">
+                <span class="win-dot dot-primary"></span>
+                <span class="win-title-name">ApriTweaker</span>
+                <span class="win-badge-portable">PORTABLE</span>
+                <span class="win-badge-ver" id="mock-ver">v4.0.1</span>
+              </div>
+              <button class="win-search-trigger" id="open-mock-palette" type="button">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                <span data-i18n="mock_search">Быстрый поиск…</span>
+                <kbd>Ctrl+K</kbd>
+              </button>
+              <div class="win-controls" aria-hidden="true">
+                <span>─</span><span>□</span><span>✕</span>
+              </div>
+            </div>
+
+            <div class="win-body">
+              <aside class="win-rail" role="tablist">
+                <button class="rail-item active" data-tab="dashboard" role="tab" aria-selected="true">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+                  <span data-i18n="mock_tab_dash">Обзор</span>
+                </button>
+                <button class="rail-item" data-tab="tweaks" role="tab" aria-selected="false">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6"/></svg>
+                  <span data-i18n="mock_tab_tweaks">Твики</span>
+                </button>
+                <button class="rail-item" data-tab="network" role="tab" aria-selected="false">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+                  <span data-i18n="mock_tab_net">Сеть</span>
+                </button>
+                <button class="rail-item" data-tab="toolbox" role="tab" aria-selected="false">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                  <span data-i18n="mock_tab_tools">Утилиты</span>
+                </button>
+              </aside>
+
+              <div class="win-stage">
+                <!-- Mock Tab 1: Dashboard -->
+                <div class="mock-panel active" id="panel-dashboard">
+                  <div class="mock-header-row">
+                    <div>
+                      <div class="mock-h" data-i18n="mock_dash_title">Состояние системы</div>
+                      <div class="mock-sub">Windows 11 Pro 24H2 · Build 26100 · Admin</div>
+                    </div>
+                    <span class="mock-chip chip-safe" id="mock-applied-badge">42 / 236</span>
+                  </div>
+                  <div class="mock-kpi-grid">
+                    <div class="mock-kpi">
+                      <span class="kpi-label" data-i18n="mock_kpi_priv">Приватность</span>
+                      <span class="kpi-val">18 / 32</span>
+                      <div class="kpi-bar"><span style="width:56%"></span></div>
+                    </div>
+                    <div class="mock-kpi">
+                      <span class="kpi-label" data-i18n="mock_kpi_perf">Производительность</span>
+                      <span class="kpi-val">14 / 36</span>
+                      <div class="kpi-bar"><span style="width:39%"></span></div>
+                    </div>
+                    <div class="mock-kpi">
+                      <span class="kpi-label" data-i18n="mock_kpi_sec">Безопасность</span>
+                      <span class="kpi-val">10 / 28</span>
+                      <div class="kpi-bar"><span style="width:36%"></span></div>
+                    </div>
+                  </div>
+                  <div class="mock-presets-mini">
+                    <div class="mini-preset">
+                      <strong data-i18n="preset_safe_name">Clean & Safe</strong>
+                      <span data-i18n="mock_p1_sub">28 безопасных твиков</span>
+                    </div>
+                    <div class="mini-preset">
+                      <strong data-i18n="preset_game_name">Gaming Low-Latency</strong>
+                      <span data-i18n="mock_p2_sub">GPU, IRQ, таймеры</span>
+                    </div>
+                    <div class="mini-preset accent">
+                      <strong data-i18n="preset_sys_name">Sysadmin Hardening</strong>
+                      <span data-i18n="mock_p3_sub">SMB, NTLM, WinRM, RDP</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Mock Tab 2: Tweaks -->
+                <div class="mock-panel" id="panel-tweaks">
+                  <div class="mock-header-row">
+                    <div class="mock-h" data-i18n="mock_tweaks_title">Каталог твиков (интерактивно)</div>
+                    <span class="mock-chip chip-tonal">236 Built-in + Custom JSON</span>
+                  </div>
+                  <div class="mock-tweak-list">
+                    <label class="mock-tweak-row">
+                      <div>
+                        <div class="mt-title" data-i18n="mt_1_t">Отключить телеметрию и диагностику Windows</div>
+                        <div class="mt-sub">HKLM · Policies\DataCollection · <span class="tag-safe">Safe</span></div>
+                      </div>
+                      <input type="checkbox" class="m3-switch" checked />
+                    </label>
+                    <label class="mock-tweak-row">
+                      <div>
+                        <div class="mt-title" data-i18n="mt_2_t">Классическое контекстное меню Windows 10</div>
+                        <div class="mt-sub">HKCU · CLSID\{86ca1aa0…} · <span class="tag-safe">Safe</span></div>
+                      </div>
+                      <input type="checkbox" class="m3-switch" checked />
+                    </label>
+                    <label class="mock-tweak-row">
+                      <div>
+                        <div class="mt-title" data-i18n="mt_3_t">Включить Windows Sudo и длинные пути NTFS</div>
+                        <div class="mt-sub">HKLM · FileSystem · <span class="tag-mod">Moderate</span></div>
+                      </div>
+                      <input type="checkbox" class="m3-switch" />
+                    </label>
+                    <label class="mock-tweak-row">
+                      <div>
+                        <div class="mt-title" data-i18n="mt_4_t">Отключить Nagle Algorithm (TCPNoDelay)</div>
+                        <div class="mt-sub">HKLM · Tcpip\Parameters · <span class="tag-mod">Gaming</span></div>
+                      </div>
+                      <input type="checkbox" class="m3-switch" checked />
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Mock Tab 3: Network & Firewall -->
+                <div class="mock-panel" id="panel-network">
+                  <div class="mock-header-row">
+                    <div class="mock-h" data-i18n="mock_net_title">Порты TCP/UDP и Брандмауэр</div>
+                    <span class="mock-chip chip-safe">ApriTweaker_Block_*</span>
+                  </div>
+                  <div class="mock-table">
+                    <div class="mt-head">
+                      <span>PROTO</span><span>LOCAL</span><span>PROCESS</span><span>STATE</span>
+                    </div>
+                    <div class="mt-row">
+                      <span class="mono">TCP</span><span class="mono">0.0.0.0:443</span><span>nginx.exe</span><span class="tag-safe">Listen</span>
+                    </div>
+                    <div class="mt-row">
+                      <span class="mono">TCP</span><span class="mono">127.0.0.1:5432</span><span>postgres.exe</span><span class="tag-safe">Listen</span>
+                    </div>
+                    <div class="mt-row">
+                      <span class="mono">UDP</span><span class="mono">0.0.0.0:5353</span><span>chrome.exe</span><span class="tag-mod">Active</span>
+                    </div>
+                    <div class="mt-row">
+                      <span class="mono">FW</span><span class="mono">OUT + IN</span><span>TelemetryAgent.exe</span><span class="tag-danger">Blocked</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Mock Tab 4: Toolbox -->
+                <div class="mock-panel" id="panel-toolbox">
+                  <div class="mock-header-row">
+                    <div class="mock-h" data-i18n="mock_tools_title">Системные инспекторы v4.0</div>
+                    <span class="mock-chip chip-tonal">Live Console</span>
+                  </div>
+                  <div class="mock-tools-grid">
+                    <div class="mock-tool-card">
+                      <strong>Driver Store (PnPUtil)</strong>
+                      <span data-i18n="mock_t1">Поиск устаревших oem*.inf и экспорт бэкапа драйверов</span>
+                    </div>
+                    <div class="mock-tool-card">
+                      <strong>Crash &amp; BSOD Viewer</strong>
+                      <span data-i18n="mock_t2">Анализ Event Log (Kernel-Power 41) и дампов Minidump</span>
+                    </div>
+                    <div class="mock-tool-card">
+                      <strong>Scheduled Tasks</strong>
+                      <span data-i18n="mock_t3">Фильтр задач телеметрии с защитой системных служб</span>
+                    </div>
+                    <div class="mock-tool-card">
+                      <strong>Deployment Script (.ps1)</strong>
+                      <span data-i18n="mock_t4">Единый скрипт: все активные твики + Winget-пакеты</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Mini Command Palette inside mockup -->
+            <div class="mock-palette-overlay" id="mock-palette" hidden>
+              <div class="mock-palette-box">
+                <div class="mock-palette-input-row">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                  <input type="text" id="mock-palette-input" placeholder="Search tweaks, presets, tools…" autocomplete="off" />
+                  <kbd>ESC</kbd>
+                </div>
+                <div class="mock-palette-results" id="mock-palette-results">
+                  <button type="button" data-jump="network"><span class="mp-badge">Tool</span> Ports &amp; Firewall Blocker</button>
+                  <button type="button" data-jump="toolbox"><span class="mp-badge">Tool</span> Driver Store Manager (pnputil)</button>
+                  <button type="button" data-jump="toolbox"><span class="mp-badge">Tool</span> BSOD &amp; Minidump Diagnostics</button>
+                  <button type="button" data-jump="tweaks"><span class="mp-badge">Tweak</span> sys-enable-windows-sudo</button>
+                  <button type="button" data-jump="dashboard"><span class="mp-badge">Preset</span> Sysadmin Hardening (16 tweaks)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metrics Strip -->
+    <section class="metrics-strip">
+      <div class="container metrics-grid reveal">
+        <div class="metric-card">
+          <div class="metric-value">236+</div>
+          <div class="metric-label" data-i18n="stat_tweaks">Встроенных твиков (RU / EN)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">6</div>
+          <div class="metric-label" data-i18n="stat_presets">Готовых профилей оптимизации</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">100%</div>
+          <div class="metric-label" data-i18n="stat_reversible">Обратимость с JSON-бэкапами</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">62.7 MB</div>
+          <div class="metric-label" data-i18n="stat_size">Автономный EXE (.NET 10)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Features -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="feat_eyebrow">POWER SUITE v4.0</span>
+          <h2 class="section-title" data-i18n="feat_title">Всё необходимое для тонкой настройки и диагностики Windows</h2>
+          <p class="section-desc" data-i18n="feat_desc">Никаких разрозненных скриптов и неясных BAT-файлов — прозрачный движок с предпросмотром изменений, бэкапом и живой консолью.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-wide reveal">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6"/></svg>
+            </div>
+            <h3 data-i18n="f1_title">236+ твиков в 8 категориях + Custom Tweak Studio</h3>
+            <p data-i18n="f1_desc">Приватность, AI и деблоат, Проводник и UI, производительность и игры, службы, сеть, безопасность/UAC и системные политики. Плюс встроенный визуальный конструктор своих JSON-твиков с валидацией типов реестра.</p>
+            <div class="chip-row">
+              <span>Registry64</span><span>Services</span><span>Scheduled Tasks</span><span>Custom JSON</span>
+            </div>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3 data-i18n="f2_title">Порты и Брандмауэр</h3>
+            <p data-i18n="f2_desc">Мониторинг активных TCP/UDP соединений с PID и путём к процессу, блокировка любого .exe в один клик (Outbound + Inbound), DNS-профили, Hosts-редактор, Ping/Tracert и сброс Winsock.</p>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9zM9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 6h3M1 9h3m-3 6h3"/></svg>
+            </div>
+            <h3 data-i18n="f3_title">Менеджер драйверов и BSOD</h3>
+            <p data-i18n="f3_desc">Инспектор Driver Store через PnPUtil с подсветкой устаревших дубликатов <code>oem*.inf</code> и экспортом бэкапа драйверов. Просмотр критических ошибок Event Log и дампов <code>Minidump</code> с выгрузкой отчёта.</p>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            </div>
+            <h3 data-i18n="f4_title">Unified Deployment Script</h3>
+            <p data-i18n="f4_desc">Экспортируйте все применённые твики вместе с выбранными Winget-приложениями в один переносимый PowerShell-скрипт (<code>.ps1</code>) для мгновенной настройки новых ПК.</p>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            </div>
+            <h3 data-i18n="f5_title">Command Palette (Ctrl+K)</h3>
+            <p data-i18n="f5_desc">Мгновенная навигация по всем 236 твикам, 6 пресетам и системным утилитам с клавиатуры. Полная поддержка тёмной/светлой темы Material 3 и динамического акцента Windows.</p>
+          </article>
+
+          <article class="bento-card bento-wide reveal">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            </div>
+            <h3 data-i18n="f6_title">Деблоат, SFC/DISM, очистка, Defender и Windows Update</h3>
+            <p data-i18n="f6_desc">Удаление UWP/Appx и предустановленного мусора, очистка временных файлов с защитой от symlink/reparse-атак, управление автозагрузкой, переменными PATH, паузой Windows Update и режимами Windows Defender.</p>
+            <div class="chip-row">
+              <span>Appx Debloat</span><span>Winget Installer</span><span>SFC / DISM</span><span>Hosts Editor</span><span>PATH Manager</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Presets Section -->
+    <section class="section section-alt" id="presets">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="pre_eyebrow">ГОТОВЫЕ ПРОФИЛИ</span>
+          <h2 class="section-title" data-i18n="pre_title">6 продуманных пресетов в один клик</h2>
+          <p class="section-desc" data-i18n="pre_desc">Каждый пресет показывает полный предпросмотр операций и уровень риска до применения.</p>
+        </div>
+
+        <div class="presets-grid">
+          <div class="preset-card reveal">
+            <span class="preset-tag tag-safe">Safe</span>
+            <h3 data-i18n="p1_t">Чистая и безопасная</h3>
+            <p data-i18n="p1_d">Отключение рекламы, рекомендаций, телеметрии и визуального мусора без риска для стабильности.</p>
+          </div>
+          <div class="preset-card reveal">
+            <span class="preset-tag tag-mod">Gaming</span>
+            <h3 data-i18n="p2_t">Игры и минимум задержек</h3>
+            <p data-i18n="p2_d">Приоритет GPU/CPU для игр, оптимизация сетевого стека, отключение Game DVR и энергосбережения.</p>
+          </div>
+          <div class="preset-card reveal">
+            <span class="preset-tag tag-safe">Privacy</span>
+            <h3 data-i18n="p3_t">Максимум приватности</h3>
+            <p data-i18n="p3_d">Отключение Copilot, Recall, телеметрии Office/Edge, рекламного ID и фоновых задач сбора данных.</p>
+          </div>
+          <div class="preset-card reveal">
+            <span class="preset-tag tag-safe">Work</span>
+            <h3 data-i18n="p4_t">Минимализм и фокус</h3>
+            <p data-i18n="p4_d">Классическое контекстное меню, расширения файлов, чистая панель задач и быстрый Проводник.</p>
+          </div>
+          <div class="preset-card reveal">
+            <span class="preset-tag tag-mod">Laptop</span>
+            <h3 data-i18n="p5_t">Ноутбук и автономность</h3>
+            <p data-i18n="p5_d">Снижение фоновой активности, индексации и лишних пробуждений для продления работы от батареи.</p>
+          </div>
+          <div class="preset-card preset-featured reveal">
+            <span class="preset-tag tag-accent">NEW · v4.0</span>
+            <h3 data-i18n="p6_t">Sysadmin Hardening</h3>
+            <p data-i18n="p6_d">16 админских политик безопасности: отключение SMBv1, LLMNR, NetBIOS, WSH, усиление NTLM и аудит PowerShell.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Safety & Architecture -->
+    <section class="section" id="safety">
+      <div class="container">
+        <div class="safety-box reveal">
+          <div class="safety-copy">
+            <span class="eyebrow" data-i18n="safe_eyebrow">ИНЖЕНЕРНЫЙ ПОДХОД</span>
+            <h2 class="section-title" data-i18n="safe_title">Стабильность и обратимость — на первом месте</h2>
+            <p class="section-desc" data-i18n="safe_desc">Архитектура ApriTweaker построена по принципу «сначала резервная копия, потом действие».</p>
+            <ul class="safety-list">
+              <li>
+                <span class="check-badge">✓</span>
+                <div>
+                  <strong data-i18n="s1_t">Атомарный откат при частичном сбое</strong>
+                  <p data-i18n="s1_d">Если многошаговый твик прервался на середине, движок автоматически откатывает уже выполненные шаги.</p>
+                </div>
+              </li>
+              <li>
+                <span class="check-badge">✓</span>
+                <div>
+                  <strong data-i18n="s2_t">JSON-бэкапы и журнал аудита</strong>
+                  <p data-i18n="s2_d">Предыдущее значение каждого ключа реестра, службы и задачи сохраняется локально с датой и возможностью отката в 1 клик.</p>
+                </div>
+              </li>
+              <li>
+                <span class="check-badge">✓</span>
+                <div>
+                  <strong data-i18n="s3_t">Защита критических системных компонентов</strong>
+                  <p data-i18n="s3_d">SecurityGuard блокирует инъекции в PowerShell/netsh, проверяет валидность хостов, портов и не даёт случайно сломать системные службы.</p>
+                </div>
+              </li>
+              <li>
+                <span class="check-badge">✓</span>
+                <div>
+                  <strong data-i18n="s4_t">84 автоматических теста и открытый код</strong>
+                  <p data-i18n="s4_d">Чистая модульная архитектура (Core, Catalog, Engine, UI, Tests) на .NET 10, CsWin32 и CommunityToolkit.Mvvm.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="arch-card">
+            <div class="arch-title" data-i18n="arch_title">Модульная архитектура</div>
+            <div class="arch-layers">
+              <div class="arch-layer">
+                <span class="layer-name">ApriTweaker.UI</span>
+                <span class="layer-desc">WPF · Material Design 3 · MVVM · RU/EN</span>
+              </div>
+              <div class="arch-layer">
+                <span class="layer-name">ApriTweaker.Engine</span>
+                <span class="layer-desc">TweakEngine · Rollback · Ports · Firewall · Drivers</span>
+              </div>
+              <div class="arch-layer">
+                <span class="layer-name">ApriTweaker.Catalog</span>
+                <span class="layer-desc">236+ Tweaks · 6 Presets · Custom JSON Loader</span>
+              </div>
+              <div class="arch-layer">
+                <span class="layer-name">ApriTweaker.Core</span>
+                <span class="layer-desc">Models · SecurityGuard · AppDataPaths (Portable)</span>
+              </div>
+            </div>
+            <div class="arch-footer">
+              <span>.NET 10.0-windows</span>
+              <span>CsWin32</span>
+              <span>xUnit (84/84)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLI & Portable Section -->
+    <section class="section section-alt" id="cli">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="cli_eyebrow">АВТОМАТИЗАЦИЯ И ФЛЕШКИ</span>
+          <h2 class="section-title" data-i18n="cli_title">Portable-режим и запуск из командной строки</h2>
+          <p class="section-desc" data-i18n="cli_desc">Носите ApriTweaker на USB-флешке: создайте рядом пустой файл <code>portable.flag</code> или передайте <code>--portable</code> — все бэкапы, настройки и кастомные твики будут храниться в папке <code>Data/</code> рядом с программой.</p>
+        </div>
+
+        <div class="code-grid reveal">
+          <div class="code-card">
+            <div class="code-header">
+              <span class="code-lang">PowerShell · Portable &amp; Presets</span>
+              <button class="copy-btn" data-copy="cli-1" type="button" data-i18n="btn_copy">Копировать</button>
+            </div>
+            <pre><code id="cli-1"># Запуск GUI в портативном режиме (данные в ./Data)
+.\ApriTweaker.exe --portable
+
+# Применить пресет Sysadmin Hardening без GUI
+.\ApriTweaker.exe --portable --preset preset-sysadmin-hardening
+
+# Применить профиль из JSON с созданием точки восстановления
+.\ApriTweaker.exe --profile .\my-workstation.json --restore-point</code></pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-header">
+              <span class="code-lang">PowerShell · Build from Source</span>
+              <button class="copy-btn" data-copy="cli-2" type="button" data-i18n="btn_copy">Копировать</button>
+            </div>
+            <pre><code id="cli-2">git clone https://github.com/Aprilarius/apritweak.git
+cd apritweak
+
+# Запуск всех 84 тестов
+dotnet test -c Release
+
+# Сборка автономного сжатого EXE (win-x64)
+dotnet publish src\ApriTweaker.UI\ApriTweaker.UI.csproj `
+  -c Release -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="section cta-section">
+      <div class="container">
+        <div class="cta-banner reveal">
+          <h2 data-i18n="cta_title">Готовы настроить Windows под себя?</h2>
+          <p data-i18n="cta_desc">Скачайте последний релиз ApriTweaker — один файл, без установщика, полностью открытый исходный код.</p>
+          <div class="hero-cta centered">
+            <a class="btn btn-primary btn-lg" id="footer-download" href="https://github.com/Aprilarius/apritweak/releases/latest/download/ApriTweaker.exe">
+              <span data-i18n="hero_download_btn">Скачать ApriTweaker.exe</span>
+            </a>
+            <a class="btn btn-tonal btn-lg" href="https://github.com/Aprilarius/apritweak/releases" target="_blank" rel="noopener" data-i18n="cta_releases">
+              Все релизы на GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <strong>ApriTweaker</strong> · <span data-i18n="footer_by">Разработано</span> <a href="https://github.com/Aprilarius" target="_blank" rel="noopener">Aprilarius</a>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Aprilarius/apritweak" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/Aprilarius/apritweak/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/Aprilarius/apritweak/issues" target="_blank" rel="noopener">Issues</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
