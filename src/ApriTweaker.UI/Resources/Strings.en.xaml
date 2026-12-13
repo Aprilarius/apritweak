@@ -382,4 +382,34 @@
     <sys:String x:Key="S_BatteryHeader">Battery Health Report (powercfg /batteryreport)</sys:String>
     <sys:String x:Key="S_MsiHeader">PCIe MSI-Mode (GPU / NIC / Audio · PC restart required)</sys:String>
     <sys:String x:Key="S_MsiToggleBtn">Toggle MSI</sys:String>
+    <!-- Windows Themes & Theme Studio (v6.0) -->
+    <sys:String x:Key="S_NavThemes">Windows Themes</sys:String>
+    <sys:String x:Key="S_ThemesTitle">Windows Theme Manager &amp; Studio</sys:String>
+    <sys:String x:Key="S_ThemesSubtitle">SecureUxTheme patcher, third-party theme installer (.theme / .zip), and custom theme builder</sys:String>
+    <sys:String x:Key="S_ThemesTabManager">Theme Manager</sys:String>
+    <sys:String x:Key="S_ThemesTabStudio">Theme Studio</sys:String>
+    <sys:String x:Key="S_ThemesRestorePoint">Restore Point</sys:String>
+    <sys:String x:Key="S_ThemesLaunchSecureUx">Launch SecureUxTheme</sys:String>
+    <sys:String x:Key="S_ThemesImport">Import Theme (.zip / .theme)</sys:String>
+    <sys:String x:Key="S_ThemesResetDefault">Reset to Default Theme</sys:String>
+    <sys:String x:Key="S_ThemesStudioHeading">Custom Windows Theme Builder</sys:String>
+    <sys:String x:Key="S_ThemesStudioName">Theme Name</sys:String>
+    <sys:String x:Key="S_ThemesStudioAuthor">Author</sys:String>
+    <sys:String x:Key="S_ThemesStudioBaseStyle">Base Visual Style (.msstyles)</sys:String>
+    <sys:String x:Key="S_ThemesStudioDarkSystem">Dark Windows Mode (Taskbar)</sys:String>
+    <sys:String x:Key="S_ThemesStudioDarkApps">Dark App Mode</sys:String>
+    <sys:String x:Key="S_ThemesStudioTitlebarAccent">Accent Color on Titlebars</sys:String>
+    <sys:String x:Key="S_ThemesStudioTransparency">Transparency (Mica / Acrylic)</sys:String>
+    <sys:String x:Key="S_ThemesStudioAccent">Accent Color (HEX)</sys:String>
+    <sys:String x:Key="S_ThemesStudioExtractAccent">Extract from Wallpaper</sys:String>
+    <sys:String x:Key="S_ThemesStudioWallpaper">Desktop Wallpaper</sys:String>
+    <sys:String x:Key="S_ThemesStudioFitMode">Fit Mode</sys:String>
+    <sys:String x:Key="S_ThemesStudioSounds">Sound Scheme</sys:String>
+    <sys:String x:Key="S_ThemesStudioSaveApply">Save &amp; Apply</sys:String>
+    <sys:String x:Key="S_ThemesStudioExportZip">Export Package (.zip)</sys:String>
+    <sys:String x:Key="S_ThemesStudioPreview">Live Preview</sys:String>
+    <sys:String x:Key="S_ThemesApply">Apply</sys:String>
+    <sys:String x:Key="S_ThemesDelete">Delete</sys:String>
+    <sys:String x:Key="S_ThemesBrowse">Browse...</sys:String>
+    <sys:String x:Key="S_ThemesRefresh">Refresh</sys:String>
 </ResourceDictionary>

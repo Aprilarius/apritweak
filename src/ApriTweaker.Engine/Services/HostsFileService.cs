@@ -257,7 +257,7 @@ public sealed class HostsFileService : IDisposable
         var result = new List<string>(lines.Length);
         foreach (var raw in lines)
         {
-            if (raw.IndexOf('\0') >= 0)
+            if (raw.Contains('\0'))
             {
                 throw new InvalidDataException("Файл hosts.baseline.bak содержит недопустимые управляющие символы.");
             }

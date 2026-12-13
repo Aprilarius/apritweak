@@ -382,4 +382,34 @@
     <sys:String x:Key="S_BatteryHeader">Здоровье аккумулятора (powercfg /batteryreport)</sys:String>
     <sys:String x:Key="S_MsiHeader">PCIe MSI-Mode (GPU / Сеть / Аудио · требуется перезагрузка)</sys:String>
     <sys:String x:Key="S_MsiToggleBtn">Переключить MSI</sys:String>
+    <!-- Windows Themes & Theme Studio (v6.0) -->
+    <sys:String x:Key="S_NavThemes">Темы Windows</sys:String>
+    <sys:String x:Key="S_ThemesTitle">Менеджер тем Windows и Theme Studio</sys:String>
+    <sys:String x:Key="S_ThemesSubtitle">Патчер SecureUxTheme, установка сторонних тем (.theme / .zip) и конструктор своей темы</sys:String>
+    <sys:String x:Key="S_ThemesTabManager">Менеджер тем</sys:String>
+    <sys:String x:Key="S_ThemesTabStudio">Конструктор темы</sys:String>
+    <sys:String x:Key="S_ThemesRestorePoint">Точка восстановления</sys:String>
+    <sys:String x:Key="S_ThemesLaunchSecureUx">Запустить SecureUxTheme</sys:String>
+    <sys:String x:Key="S_ThemesImport">Импортировать тему (.zip / .theme)</sys:String>
+    <sys:String x:Key="S_ThemesResetDefault">Сбросить на стандартную тему</sys:String>
+    <sys:String x:Key="S_ThemesStudioHeading">Конструктор своей темы Windows</sys:String>
+    <sys:String x:Key="S_ThemesStudioName">Название темы</sys:String>
+    <sys:String x:Key="S_ThemesStudioAuthor">Автор</sys:String>
+    <sys:String x:Key="S_ThemesStudioBaseStyle">Базовый визуальный стиль (.msstyles)</sys:String>
+    <sys:String x:Key="S_ThemesStudioDarkSystem">Тёмный режим Windows (панель задач)</sys:String>
+    <sys:String x:Key="S_ThemesStudioDarkApps">Тёмный режим приложений</sys:String>
+    <sys:String x:Key="S_ThemesStudioTitlebarAccent">Акцент на заголовках окон</sys:String>
+    <sys:String x:Key="S_ThemesStudioTransparency">Прозрачность (Mica / Acrylic)</sys:String>
+    <sys:String x:Key="S_ThemesStudioAccent">Цвет акцента (HEX)</sys:String>
+    <sys:String x:Key="S_ThemesStudioExtractAccent">Подобрать из обоев</sys:String>
+    <sys:String x:Key="S_ThemesStudioWallpaper">Обои рабочего стола</sys:String>
+    <sys:String x:Key="S_ThemesStudioFitMode">Режим заполнения</sys:String>
+    <sys:String x:Key="S_ThemesStudioSounds">Звуковая схема</sys:String>
+    <sys:String x:Key="S_ThemesStudioSaveApply">Сохранить и применить</sys:String>
+    <sys:String x:Key="S_ThemesStudioExportZip">Экспорт пакета (.zip)</sys:String>
+    <sys:String x:Key="S_ThemesStudioPreview">Живой предпросмотр</sys:String>
+    <sys:String x:Key="S_ThemesApply">Применить</sys:String>
+    <sys:String x:Key="S_ThemesDelete">Удалить</sys:String>
+    <sys:String x:Key="S_ThemesBrowse">Обзор...</sys:String>
+    <sys:String x:Key="S_ThemesRefresh">Обновить</sys:String>
 </ResourceDictionary>

@@ -59,6 +59,9 @@ public interface IFileDialogService
     string? PickSaveCmdPath(string defaultFileName) => null;
     string? PickSaveTextPath(string defaultFileName) => null;
     string? PickOpenExePath() => null;
+    string? PickThemePackagePath() => null;
+    string? PickImagePath() => null;
+    string? PickSaveZipPath(string defaultFileName) => null;
 }
 
 public sealed class WpfFileDialogService : IFileDialogService
@@ -112,6 +115,33 @@ public sealed class WpfFileDialogService : IFileDialogService
         };
         return ShowOwned(dialog);
     }
+
+    public string? PickThemePackagePath()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Filter = "Windows Theme or Archive (*.theme;*.zip)|*.theme;*.zip|Theme File (*.theme)|*.theme|ZIP Archive (*.zip)|*.zip",
+            Title = AppLocalization.Pick("Импорт темы Windows (.theme или .zip)", "Import Windows Theme (.theme or .zip)")
+        };
+        return ShowOwned(dialog);
+    }
+
+    public string? PickImagePath()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Filter = "Images (*.jpg;*.jpeg;*.png;*.bmp)|*.jpg;*.jpeg;*.png;*.bmp",
+            Title = AppLocalization.Pick("Выберите обои рабочего стола", "Select Desktop Wallpaper")
+        };
+        return ShowOwned(dialog);
+    }
+
+    public string? PickSaveZipPath(string defaultFileName) =>
+        ShowSaveDialog(
+            "Theme Package (*.zip)|*.zip",
+            ".zip",
+            defaultFileName,
+            AppLocalization.Pick("Экспорт пакета темы (.zip)", "Export Theme Package (.zip)"));
 
     private static string? ShowSaveDialog(string filter, string defaultExt, string defaultFileName, string title)
     {

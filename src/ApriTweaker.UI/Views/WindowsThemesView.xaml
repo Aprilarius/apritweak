@@ -1,0 +1,314 @@
+<UserControl x:Class="ApriTweaker.UI.Views.WindowsThemesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+        <StackPanel Margin="0,0,0,20">
+            <!-- Header & Sub-tab Switcher -->
+            <DockPanel Margin="0,0,0,14">
+                <StackPanel DockPanel.Dock="Left">
+                    <TextBlock Text="{DynamicResource S_ThemesTitle}"
+                               FontSize="22" FontWeight="SemiBold"
+                               Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                    <TextBlock Text="{DynamicResource S_ThemesSubtitle}"
+                               FontSize="13" Foreground="{DynamicResource M3OnSurfaceVariantBrush}"
+                               Margin="0,3,0,0" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="{DynamicResource S_ThemesTabManager}"
+                            Style="{StaticResource M3TonalButton}"
+                            Command="{Binding SelectTabCommand}" CommandParameter="Manager"
+                            Margin="0,0,8,0" />
+                    <Button Content="{DynamicResource S_ThemesTabStudio}"
+                            Style="{StaticResource M3TonalButton}"
+                            Command="{Binding SelectTabCommand}" CommandParameter="Studio"
+                            Margin="0,0,8,0" />
+                    <Button Content="{DynamicResource S_ThemesRefresh}"
+                            Style="{StaticResource M3OutlinedButton}"
+                            Command="{Binding RefreshAllCommand}"
+                            IsEnabled="{Binding IsNotBusy}" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- SecureUxTheme Patcher Banner (Standalone Edition Only) -->
+            <Border Style="{StaticResource M3CardBorder}"
+                    Visibility="{Binding IsFullEdition, Converter={StaticResource BoolToVis}}"
+                    Margin="0,0,0,14" Padding="16,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <TextBlock Text="SecureUxTheme" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource M3OnSurfaceBrush}" VerticalAlignment="Center" />
+                            <Border CornerRadius="10" Padding="8,2" Margin="10,0,0,0"
+                                    Background="{DynamicResource M3PrimaryContainerBrush}">
+                                <TextBlock Text="{Binding SecureUxBadgeText}" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource M3OnPrimaryContainerBrush}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding SecureUxDescription}"
+                                   TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="{DynamicResource S_ThemesRestorePoint}"
+                                Style="{StaticResource M3OutlinedButton}"
+                                Command="{Binding CreateRestorePointBeforePatchCommand}"
+                                IsEnabled="{Binding IsNotBusy}"
+                                Margin="0,0,8,0" />
+                        <Button Content="{DynamicResource S_ThemesLaunchSecureUx}"
+                                Style="{StaticResource M3FilledButton}"
+                                Command="{Binding InstallOrOpenSecureUxThemeCommand}"
+                                IsEnabled="{Binding IsNotBusy}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- TAB 1: THEME MANAGER -->
+            <StackPanel Visibility="{Binding IsManagerTab, Converter={StaticResource BoolToVis}}">
+                <!-- Actions Toolbar -->
+                <WrapPanel Margin="0,0,0,12">
+                    <Button Content="{DynamicResource S_ThemesImport}"
+                            Style="{StaticResource M3FilledButton}"
+                            Command="{Binding ImportThemeCommand}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            Margin="0,0,8,6" />
+                    <Button Content="{DynamicResource S_ThemesResetDefault}"
+                            Style="{StaticResource M3OutlinedButton}"
+                            Command="{Binding ResetDefaultThemeCommand}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            Margin="0,0,8,6" />
+                </WrapPanel>
+
+                <!-- Theme Cards Grid -->
+                <ItemsControl ItemsSource="{Binding InstalledThemes}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource M3CardBorder}" Width="265" Margin="0,0,12,12" Padding="12">
+                                <StackPanel>
+                                    <!-- Wallpaper Preview Box -->
+                                    <Border Height="108" CornerRadius="10" ClipToBounds="True"
+                                            Background="{DynamicResource M3SurfaceContainerHighestBrush}"
+                                            Margin="0,0,0,10">
+                                        <Grid>
+                                            <Image Source="{Binding WallpaperPath, Converter={StaticResource ThumbnailImage}}" Stretch="UniformToFill"
+                                                   Visibility="{Binding HasWallpaper, Converter={StaticResource BoolToVis}}" />
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="6">
+                                                <Border Background="#CC161420" CornerRadius="8" Padding="6,2" Margin="0,0,4,0">
+                                                    <TextBlock Text="{Binding ModeBadge}" FontSize="10" FontWeight="SemiBold" Foreground="White" />
+                                                </Border>
+                                                <Border Background="#CC2E7D32" CornerRadius="8" Padding="6,2"
+                                                        Visibility="{Binding IsActive, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="ACTIVE" FontSize="10" FontWeight="Bold" Foreground="White" />
+                                                </Border>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+
+                                    <TextBlock Text="{Binding DisplayName}" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource M3OnSurfaceBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding VisualStylePath}" FontSize="11"
+                                               Foreground="{DynamicResource M3OnSurfaceVariantBrush}"
+                                               TextTrimming="CharacterEllipsis" Margin="0,2,0,10" />
+
+                                    <DockPanel>
+                                        <Button Content="{DynamicResource S_ThemesApply}"
+                                                Style="{StaticResource M3TonalButton}"
+                                                Command="{Binding DataContext.ApplyThemeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                DockPanel.Dock="Left" Padding="12,5" />
+                                        <Button Content="{DynamicResource S_ThemesDelete}"
+                                                Style="{StaticResource M3OutlinedButton}"
+                                                Command="{Binding DataContext.DeleteThemeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Visibility="{Binding IsSystemTheme, Converter={StaticResource InverseBoolToVis}}"
+                                                DockPanel.Dock="Right" Padding="10,5" />
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- TAB 2: CUSTOM THEME STUDIO -->
+            <Grid Visibility="{Binding IsStudioTab, Converter={StaticResource BoolToVis}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Controls -->
+                <Border Grid.Column="0" Style="{StaticResource M3CardBorder}" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource S_ThemesStudioHeading}" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,0,0,12" />
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{DynamicResource S_ThemesStudioName}" FontSize="12" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding StudioName, UpdateSourceTrigger=PropertyChanged}" Padding="8,6" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{DynamicResource S_ThemesStudioAuthor}" FontSize="12" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding StudioAuthor, UpdateSourceTrigger=PropertyChanged}" Padding="8,6" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="{DynamicResource S_ThemesStudioBaseStyle}" FontSize="12" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" Margin="0,0,0,4" />
+                        <ComboBox ItemsSource="{Binding VisualStyles}" SelectedItem="{Binding SelectedVisualStyle}"
+                                  DisplayMemberPath="Name" Margin="0,0,0,10" Padding="8,6" />
+
+                        <!-- Dark/Light Modes -->
+                        <WrapPanel Margin="0,0,0,10">
+                            <CheckBox Content="{DynamicResource S_ThemesStudioDarkSystem}" IsChecked="{Binding StudioDarkSystem}" Margin="0,0,16,6" />
+                            <CheckBox Content="{DynamicResource S_ThemesStudioDarkApps}" IsChecked="{Binding StudioDarkApps}" Margin="0,0,16,6" />
+                            <CheckBox Content="{DynamicResource S_ThemesStudioTitlebarAccent}" IsChecked="{Binding StudioAccentOnTitlebar}" Margin="0,0,16,6" />
+                            <CheckBox Content="{DynamicResource S_ThemesStudioTransparency}" IsChecked="{Binding StudioEnableTransparency}" Margin="0,0,0,6" />
+                        </WrapPanel>
+
+                        <!-- Accent Color -->
+                        <TextBlock Text="{DynamicResource S_ThemesStudioAccent}" FontSize="12" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" Margin="0,0,0,4" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBox Text="{Binding StudioAccentHex, UpdateSourceTrigger=PropertyChanged}" Width="110" Padding="8,6" Margin="0,0,8,0" />
+                            <Button Content="{DynamicResource S_ThemesStudioExtractAccent}"
+                                    Style="{StaticResource M3OutlinedButton}"
+                                    Command="{Binding ExtractAccentFromWallpaperCommand}" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding AccentPresets}" Margin="0,0,0,12">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Width="26" Height="26" Margin="0,0,6,6" Cursor="Hand"
+                                            Background="{Binding}" BorderThickness="0"
+                                            Command="{Binding DataContext.PickStudioAccentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Wallpaper -->
+                        <TextBlock Text="{DynamicResource S_ThemesStudioWallpaper}" FontSize="12" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" Margin="0,0,0,4" />
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding StudioWallpaperPath, UpdateSourceTrigger=PropertyChanged}" Padding="8,6" />
+                            <Button Grid.Column="2" Content="{DynamicResource S_ThemesBrowse}"
+                                    Style="{StaticResource M3OutlinedButton}"
+                                    Command="{Binding PickStudioWallpaperCommand}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{DynamicResource S_ThemesStudioFitMode}" FontSize="12" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" Margin="0,0,0,4" />
+                                <ComboBox ItemsSource="{Binding WallpaperStyles}" SelectedItem="{Binding StudioWallpaperStyle}" Padding="8,6" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{DynamicResource S_ThemesStudioSounds}" FontSize="12" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" Margin="0,0,0,4" />
+                                <ComboBox ItemsSource="{Binding SoundSchemes}" SelectedItem="{Binding StudioSoundScheme}" Padding="8,6" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Save / Export Actions -->
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="{DynamicResource S_ThemesStudioSaveApply}"
+                                    Style="{StaticResource M3FilledButton}"
+                                    Command="{Binding SaveAndApplyStudioThemeCommand}"
+                                    IsEnabled="{Binding IsNotBusy}"
+                                    Margin="0,0,10,0" />
+                            <Button Content="{DynamicResource S_ThemesStudioExportZip}"
+                                    Style="{StaticResource M3OutlinedButton}"
+                                    Command="{Binding ExportStudioThemeZipCommand}"
+                                    IsEnabled="{Binding IsNotBusy}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Right: Live Desktop Mockup Preview -->
+                <Border Grid.Column="2" Style="{StaticResource M3CardBorder}" Padding="16" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource S_ThemesStudioPreview}" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,0,0,10" />
+
+                        <!-- Mini Windows Desktop -->
+                        <Border Height="230" CornerRadius="12" ClipToBounds="True"
+                                Background="{DynamicResource M3SurfaceContainerHighestBrush}"
+                                BorderBrush="{DynamicResource M3OutlineVariantBrush}" BorderThickness="1">
+                            <Grid>
+                                <Image Source="{Binding StudioWallpaperPath, Converter={StaticResource ThumbnailImage}}" Stretch="UniformToFill"
+                                       Visibility="{Binding HasStudioWallpaper, Converter={StaticResource BoolToVis}}" />
+
+                                <!-- Mock App Window -->
+                                <Border Width="210" Height="130" CornerRadius="8"
+                                        Background="{Binding PreviewWindowBrush}"
+                                        BorderBrush="{Binding PreviewAccentBrush}" BorderThickness="1"
+                                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,22">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Top" Height="26" CornerRadius="7,7,0,0"
+                                                Background="{Binding PreviewTitlebarBrush}" Padding="10,0">
+                                            <TextBlock Text="{Binding StudioName}" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{Binding PreviewTitlebarTextBrush}"
+                                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        </Border>
+                                        <StackPanel Margin="10,10">
+                                            <TextBlock Text="Windows 11 Preview" FontSize="12" FontWeight="SemiBold"
+                                                       Foreground="{Binding PreviewWindowTextBrush}" />
+                                            <TextBlock Text="{Binding StudioAuthor}" FontSize="10" Opacity="0.75"
+                                                       Foreground="{Binding PreviewWindowTextBrush}" Margin="0,2,0,10" />
+                                            <Border Background="{Binding PreviewAccentBrush}" CornerRadius="6"
+                                                    Padding="10,4" HorizontalAlignment="Left">
+                                                <TextBlock Text="Accent Button" FontSize="10" FontWeight="SemiBold" Foreground="White" />
+                                            </Border>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+
+                                <!-- Mock Taskbar -->
+                                <Border Height="32" VerticalAlignment="Bottom"
+                                        Background="{Binding PreviewTaskbarBrush}" Padding="12,0">
+                                    <DockPanel>
+                                        <Border Width="14" Height="14" CornerRadius="3"
+                                                Background="{Binding PreviewAccentBrush}"
+                                                VerticalAlignment="Center" DockPanel.Dock="Left" />
+                                        <TextBlock Text="12:00" FontSize="10" FontWeight="SemiBold"
+                                                   Foreground="{Binding PreviewTaskbarTextBrush}"
+                                                   VerticalAlignment="Center" HorizontalAlignment="Right"
+                                                   DockPanel.Dock="Right" />
+                                    </DockPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

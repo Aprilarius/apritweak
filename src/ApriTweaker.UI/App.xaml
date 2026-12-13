@@ -21,6 +21,7 @@
             <conv:CategoryToLabelConverter x:Key="CategoryToLabel" />
             <conv:EqualityToBoolConverter x:Key="EqualsToBool" />
             <conv:EqualityToVisibilityConverter x:Key="EqualsToVis" />
+            <conv:ThumbnailImageConverter x:Key="ThumbnailImage" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

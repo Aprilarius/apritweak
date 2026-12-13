@@ -27,7 +27,7 @@ public sealed partial class SeedPresetViewModel : ObservableObject
 public sealed partial class AppearanceViewModel : ObservableObject
 {
     public static readonly string CurrentAppVersion =
-        typeof(AppearanceViewModel).Assembly.GetName().Version?.ToString(3) ?? "5.5.0";
+        typeof(AppearanceViewModel).Assembly.GetName().Version?.ToString(3) ?? "6.0.0";
 
     private readonly M3ThemeService _themeService;
     private readonly Action<string> _notify;

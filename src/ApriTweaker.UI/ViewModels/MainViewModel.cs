@@ -25,6 +25,7 @@ public enum NavSection
     Backups,
     DefenderSettings,
     WindowsUpdate,
+    Themes,
     Appearance
 }
 
@@ -75,6 +76,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly JsonFavoritesStore _favoritesStore;
     private readonly IComponentRestartService _componentRestart;
     private readonly IDesiredStateStore? _desiredState;
+    private readonly IDisposable? _ownedThemeService;
     private IReadOnlyList<TweakDefinition> _catalog;
     private CancellationTokenSource? _snackbarCts;
     private CancellationTokenSource? _scanCts;
@@ -98,6 +100,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public BackupsHistoryViewModel BackupsHistory { get; }
     public DefenderSettingsViewModel DefenderSettings { get; }
     public WindowsUpdateViewModel WindowsUpdate { get; }
+    public WindowsThemesViewModel WindowsThemes { get; }
     public AppearanceViewModel Appearance { get; }
 
     [ObservableProperty]
@@ -243,7 +246,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         IFirewallRuleService? firewallRules = null,
         IScheduledTaskInspectorService? taskInspector = null,
         IDriverStoreService? driverStore = null,
-        ICrashDiagnosticsService? crashDiagnostics = null)
+        ICrashDiagnosticsService? crashDiagnostics = null,
+        IWindowsThemeService? windowsThemeService = null)
     {
         _engine = engine;
         _diagnostics = diagnostics;
@@ -300,6 +304,17 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             serviceAccessor ?? new ServiceAccessor(wuReg),
             commandRunner ?? new ProcessCommandRunner(),
             ShowSnackbar);
+        if (windowsThemeService is null)
+        {
+            var owned = new WindowsThemeService(wuReg);
+            _ownedThemeService = owned;
+            windowsThemeService = owned;
+        }
+        WindowsThemes = new WindowsThemesViewModel(
+            windowsThemeService,
+            restorePoints,
+            fileDialogs,
+            ShowSnackbar);
         Appearance = new AppearanceViewModel(themeService, msg => ShowSnackbar(msg, null, null), updateChecker);
 
         InitCategorySummaries();
@@ -314,6 +329,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Toolbox.RefreshLocalizedCatalog();
         DefenderSettings.RefreshLocalizedText();
         WindowsUpdate.RefreshLocalizedText();
+        WindowsThemes.RefreshLocalizedText();
         CategorySummaries.Clear();
         InitCategorySummaries();
         UpdateCategorySummaries();
@@ -347,6 +363,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         CancelSafe(Interlocked.Exchange(ref _snackbarCts, null));
         CancelSafe(Interlocked.Exchange(ref _scanCts, null));
         Toolbox.Cleanup();
+        _ownedThemeService?.Dispose();
     }
 
     public void Dispose() => Cleanup();
@@ -622,6 +639,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (section == NavSection.Backups)
         {
             RunSafeFireAndForget(BackupsHistory.LoadAsync(), L("История", "History"));
+        }
+        else if (section == NavSection.Themes)
+        {
+            RunSafeFireAndForget(WindowsThemes.RefreshAllAsync(), L("Темы Windows", "Windows Themes"));
         }
         else if (section == NavSection.Debloat)
         {

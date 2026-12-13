@@ -138,6 +138,7 @@ public partial class App : Application
         services.AddSingleton<IDiskAnalyzerService, DiskAnalyzerService>();
         services.AddSingleton<IBatteryHealthService, BatteryHealthService>();
         services.AddSingleton<IMsiModeService, MsiModeService>();
+        services.AddSingleton<IWindowsThemeService>(sp => new WindowsThemeService(sp.GetRequiredService<IRegistryAccessor>()));
         services.AddSingleton<ISelfUpdateService>(_ => new SelfUpdateService());
         services.AddSingleton<ToolboxServices>();
         services.AddSingleton<IFileDialogService, WpfFileDialogService>();
