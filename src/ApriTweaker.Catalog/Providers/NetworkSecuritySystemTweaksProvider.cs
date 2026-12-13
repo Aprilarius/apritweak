@@ -203,7 +203,8 @@ internal static class NetworkSecuritySystemTweaksProvider
             Tags = ["драйверы", "drivers", "windows update"],
             Operations =
             [
-                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "ExcludeWUDriversInQualityUpdate", RegistryDataType.DWord, 1, null)
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "ExcludeWUDriversInQualityUpdate", RegistryDataType.DWord, 1, null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching", "SearchOrderConfig", RegistryDataType.DWord, 0, 1)
             ]
         };
 

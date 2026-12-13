@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: ApriSoftware.ApriTweaker
+PackageVersion: 5.5.0
+PackageLocale: en-US
+Publisher: ApriSoftware
+PublisherUrl: https://aprilarius.github.io/apritweak/
+PublisherSupportUrl: https://github.com/Aprilarius/apritweak/issues
+PrivacyUrl: https://aprilarius.github.io/apritweak/privacy.html
+Author: Bahadur (ApriSoftware)
+PackageName: ApriTweaker
+PackageUrl: https://aprilarius.github.io/apritweak/
+License: MIT
+LicenseUrl: https://github.com/Aprilarius/apritweak/blob/main/LICENSE
+ShortDescription: Reversible Material Design 3 Windows 10/11 system tweaker and power suite.
+Description: ApriTweaker is a safety-first Windows 10 & 11 tweaker with 260+ reversible tweaks, TCP/UDP port inspector, Firewall app blocker, Driver Store manager, BSOD diagnostics, Context Menu manager, Disk Analyzer, Battery Health, and Unified Deployment script export.
+Tags:
+  - windows-tweaker
+  - privacy
+  - optimization
+  - firewall
+  - material-design
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

@@ -1,20 +1,27 @@
 using ApriTweaker.Catalog.Providers;
 using ApriTweaker.Core.Enums;
 using ApriTweaker.Core.Models;
+using ApriTweaker.Core.Services;
 
 namespace ApriTweaker.Catalog;
 
 public static class TweakCatalog
 {
     private static readonly Lazy<IReadOnlyList<TweakDefinition>> BuiltInLazy = new(() =>
-    [
-        .. PrivacyTweaksProvider.GetTweaks(),
-        .. AiAndDebloatTweaksProvider.GetTweaks(),
-        .. InterfaceTweaksProvider.GetTweaks(),
-        .. PerformanceAndGamingTweaksProvider.GetTweaks(),
-        .. ServicesAndTasksTweaksProvider.GetTweaks(),
-        .. NetworkSecuritySystemTweaksProvider.GetTweaks()
-    ]);
+    {
+        IEnumerable<TweakDefinition> all =
+        [
+            .. PrivacyTweaksProvider.GetTweaks(),
+            .. AiAndDebloatTweaksProvider.GetTweaks(),
+            .. InterfaceTweaksProvider.GetTweaks(),
+            .. PerformanceAndGamingTweaksProvider.GetTweaks(),
+            .. ServicesAndTasksTweaksProvider.GetTweaks(),
+            .. NetworkSecuritySystemTweaksProvider.GetTweaks()
+        ];
+        return AppBuildInfo.IsStoreBuild
+            ? all.Where(t => !t.ExcludeFromStore).ToList()
+            : all.ToList();
+    });
 
     private static IReadOnlyList<string> _customWarnings = [];
     public static IReadOnlyList<string> CustomLoadWarnings => Volatile.Read(ref _customWarnings);
@@ -36,8 +43,23 @@ public static class TweakCatalog
         return [.. builtIn, .. custom];
     }
 
-    public static IReadOnlyList<TweakPreset> GetPresets(string languageCode = "ru") =>
-        PresetsLazy.Value.Select(p => CatalogLocalization.LocalizePreset(p, languageCode)).ToList();
+    public static IReadOnlyList<TweakPreset> GetPresets(string languageCode = "ru")
+    {
+        if (!AppBuildInfo.IsStoreBuild)
+        {
+            return PresetsLazy.Value.Select(p => CatalogLocalization.LocalizePreset(p, languageCode)).ToList();
+        }
+
+        var availableIds = BuiltInLazy.Value.Select(t => t.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return PresetsLazy.Value
+            .Select(p =>
+            {
+                var localized = CatalogLocalization.LocalizePreset(p, languageCode);
+                var filteredIds = localized.TweakIds.Where(id => availableIds.Contains(id)).ToList();
+                return localized with { TweakIds = filteredIds };
+            })
+            .ToList();
+    }
 
     private static readonly Lazy<IReadOnlyList<TweakPreset>> PresetsLazy = new(() =>
     [

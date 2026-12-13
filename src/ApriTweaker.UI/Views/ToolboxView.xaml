@@ -7,7 +7,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="175" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="0,0,0,12">
@@ -50,6 +50,15 @@
             <RadioButton GroupName="ToolboxTabs" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_TbEventLogs}"
                          IsChecked="{Binding ActiveTab, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:ToolboxTab.EventLogs}, Mode=OneWay}"
                          Command="{Binding SelectTabCommand}" CommandParameter="{x:Static vm:ToolboxTab.EventLogs}" Margin="0,0,8,4" />
+            <RadioButton GroupName="ToolboxTabs" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_TbContextMenu}"
+                         IsChecked="{Binding ActiveTab, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:ToolboxTab.ContextMenu}, Mode=OneWay}"
+                         Command="{Binding SelectTabCommand}" CommandParameter="{x:Static vm:ToolboxTab.ContextMenu}" Margin="0,0,8,4" />
+            <RadioButton GroupName="ToolboxTabs" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_TbDiskAnalyzer}"
+                         IsChecked="{Binding ActiveTab, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:ToolboxTab.DiskAnalyzer}, Mode=OneWay}"
+                         Command="{Binding SelectTabCommand}" CommandParameter="{x:Static vm:ToolboxTab.DiskAnalyzer}" Margin="0,0,8,4" />
+            <RadioButton GroupName="ToolboxTabs" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_TbHardware}"
+                         IsChecked="{Binding ActiveTab, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:ToolboxTab.Hardware}, Mode=OneWay}"
+                         Command="{Binding SelectTabCommand}" CommandParameter="{x:Static vm:ToolboxTab.Hardware}" Margin="0,0,8,4" />
         </WrapPanel>
 
         <!-- Tab 1: Maintenance & Toolset -->
@@ -65,6 +74,9 @@
                     <Button Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_ActFlushNet}" Command="{Binding FlushNetworkCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,8" />
                     <Button Style="{StaticResource M3OutlinedButton}" Content="SFC /scannow" Command="{Binding RunSfcScanCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,8" />
                     <Button Style="{StaticResource M3OutlinedButton}" Content="DISM RestoreHealth" Command="{Binding RunDismRestoreCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_ActWinSxSCleanup}" Command="{Binding RunWinSxSCleanupCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_ActUnlockPolicies}" Command="{Binding RunUnlockPolicyLocksCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,8" />
+                    <Button Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_ActRebuildIcons}" Command="{Binding RebuildIconCacheCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,8" />
                     <Button Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_ActBatteryReport}" Command="{Binding GenerateBatteryReportCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,8,8" />
                 </WrapPanel>
 
@@ -158,7 +170,7 @@
                                         <TextBlock Text="{Binding SizeLabel}" Style="{StaticResource M3TitleSmall}" Foreground="{DynamicResource M3PrimaryBrush}" HorizontalAlignment="Right" />
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                             <TextBlock Text="{Binding FileCount, Mode=OneWay}" Style="{StaticResource M3BodySmall}" />
-                                            <TextBlock Text="{DynamicResource S_FilesSuffix}" Style="{StaticResource M3BodySmall}" />
+                                            <TextBlock Text="{DynamicResource S_FilesSuffix}" Style="{StaticResource M3BodySmall}" Margin="3,0,0,0" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Grid>
@@ -327,8 +339,9 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <DockPanel Margin="0,0,0,10">
-                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" MaxWidth="520" Margin="12,0,0,0">
+                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" MaxWidth="620" Margin="12,0,0,0">
                     <Button Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_TbWingetCheckInstalled}" Command="{Binding RefreshInstalledWingetCommand}" Margin="0,2,6,2" />
+                    <Button Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_TbWingetCheckUpgrades}" IsEnabled="{Binding IsNotBusy}" Command="{Binding LoadWingetUpgradesCommand}" Margin="0,2,6,2" />
                     <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_TbWingetExport}" IsEnabled="{Binding IsNotBusy}" Command="{Binding ExportWingetBundleCommand}" Margin="0,2,4,2" />
                     <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_TbWingetImport}" IsEnabled="{Binding IsNotBusy}" Command="{Binding ImportWingetBundleCommand}" Margin="0,2,6,2" />
                     <Button Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_TbWingetUpgradeAll}" IsEnabled="{Binding IsNotBusy}" Command="{Binding UpgradeAllWingetCommand}" Margin="0,2,0,2" />
@@ -376,42 +389,79 @@
                 <Button Grid.Column="1" Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_TbWingetSearchOnline}" Command="{Binding SearchWingetOnlineCommand}" Margin="8,0,0,0" />
             </Grid>
 
-            <!-- Online Winget Search Results -->
-            <Border Grid.Row="3"
-                    Style="{StaticResource M3CardBorder}"
-                    Margin="0,0,0,10"
-                    Padding="12"
-                    Visibility="{Binding HasOnlineWingetResults, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
-                <StackPanel>
-                    <DockPanel Margin="0,0,0,8">
-                        <Button DockPanel.Dock="Right" Style="{StaticResource M3TextButton}" Content="{DynamicResource S_Clear}" Command="{Binding ClearOnlineWingetCommand}" />
-                        <TextBlock Text="{DynamicResource S_TbWingetOnlineResultsTitle}" Style="{StaticResource M3TitleSmall}" VerticalAlignment="Center" />
-                    </DockPanel>
-                    <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding OnlineWingetResults}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <DockPanel Margin="0,2,0,4">
-                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                            <Button Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_TbInstall}" Margin="0,0,4,0"
-                                                    Command="{Binding DataContext.InstallWingetAppCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+            <!-- Online Winget Search Results + Available Upgrades -->
+            <StackPanel Grid.Row="3">
+                <Border Style="{StaticResource M3CardBorder}"
+                        Margin="0,0,0,10"
+                        Padding="12"
+                        Visibility="{Binding HasWingetUpgrades, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,6">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource M3TextButton}" Content="{DynamicResource S_Clear}" Command="{Binding ClearWingetUpgradesCommand}" />
+                            <TextBlock Text="{DynamicResource S_TbWingetUpgradesTitle}" Style="{StaticResource M3TitleSmall}" Foreground="{DynamicResource M3PrimaryBrush}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding WingetUpgrades}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,2,0,4">
+                                            <Button DockPanel.Dock="Right"
+                                                    Style="{StaticResource M3TonalButton}"
+                                                    Content="{DynamicResource S_TbUpgradeBtn}"
+                                                    Padding="12,4" MinHeight="26"
+                                                    Command="{Binding DataContext.UpgradeSingleWingetAppCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                     CommandParameter="{Binding}" />
-                                            <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_Uninstall}"
-                                                    Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}"
-                                                    Command="{Binding DataContext.UninstallWingetAppCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                    CommandParameter="{Binding}" />
-                                        </StackPanel>
-                                        <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Name}" Style="{StaticResource M3TitleSmall}" />
-                                            <TextBlock Text="{Binding Description}" Style="{StaticResource M3BodySmall}" />
-                                        </StackPanel>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-                </StackPanel>
-            </Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource M3TitleSmall}">
+                                                    <Run Text="{Binding Name, Mode=OneWay}" />
+                                                    <Run Text=" · " Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                                    <Run Text="{Binding VersionTransition, Mode=OneWay}" FontFamily="Consolas, monospace" Foreground="{DynamicResource M3PrimaryBrush}" />
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Id}" FontFamily="Consolas, monospace" Style="{StaticResource M3BodySmall}" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource M3CardBorder}"
+                        Margin="0,0,0,10"
+                        Padding="12"
+                        Visibility="{Binding HasOnlineWingetResults, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource M3TextButton}" Content="{DynamicResource S_Clear}" Command="{Binding ClearOnlineWingetCommand}" />
+                            <TextBlock Text="{DynamicResource S_TbWingetOnlineResultsTitle}" Style="{StaticResource M3TitleSmall}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding OnlineWingetResults}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,2,0,4">
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                <Button Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_TbInstall}" Margin="0,0,4,0"
+                                                        Command="{Binding DataContext.InstallWingetAppCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_Uninstall}"
+                                                        Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}"
+                                                        Command="{Binding DataContext.UninstallWingetAppCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource M3TitleSmall}" />
+                                                <TextBlock Text="{Binding Description}" Style="{StaticResource M3BodySmall}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
 
             <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto" Padding="0,0,6,12">
                 <ItemsControl ItemsSource="{Binding FilteredWingetApps}">
@@ -707,25 +757,148 @@
             </ScrollViewer>
         </Grid>
 
-        <!-- Live Streaming Console -->
+        <!-- Tab 11: Context Menu Manager (Shell / ShellEx) -->
+        <Grid Grid.Row="2" Visibility="{Binding ActiveTab, Converter={StaticResource EqualsToVis}, ConverterParameter={x:Static vm:ToolboxTab.ContextMenu}, FallbackValue=Collapsed}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <DockPanel Margin="0,0,0,10">
+                <Button DockPanel.Dock="Right" Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_Refresh}"
+                        Command="{Binding LoadContextMenuEntriesCommand}" IsEnabled="{Binding IsNotBusy}" />
+                <TextBlock Text="{DynamicResource S_CtxHeader}" Style="{StaticResource M3TitleMedium}" VerticalAlignment="Center" />
+            </DockPanel>
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding ContextMenuEntries}" Style="{StaticResource M3VirtualizedItemsControl}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource M3CardBorder}" Padding="12,8" Margin="0,0,6,6">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_TasksToggleBtn}"
+                                        Padding="10,4" MinHeight="26"
+                                        Command="{Binding DataContext.ToggleContextMenuEntryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}" />
+                                <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource M3TitleSmall}">
+                                        <Run Text="{Binding Name, Mode=OneWay}" />
+                                        <Run Text=" · " Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                        <Run Text="{Binding Scope, Mode=OneWay}" Foreground="{DynamicResource M3PrimaryBrush}" />
+                                        <Run Text=" [" /><Run Text="{Binding Kind, Mode=OneWay}" /><Run Text="] · " />
+                                        <Run Text="{Binding StatusBadge, Mode=OneWay}" FontFamily="Consolas, monospace" Foreground="{DynamicResource M3SecondaryBrush}" />
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding RegistryPath}" FontFamily="Consolas, monospace" Style="{StaticResource M3BodySmall}" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+
+        <!-- Tab 12: Disk Space Analyzer -->
+        <Grid Grid.Row="2" Visibility="{Binding ActiveTab, Converter={StaticResource EqualsToVis}, ConverterParameter={x:Static vm:ToolboxTab.DiskAnalyzer}, FallbackValue=Collapsed}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <DockPanel Margin="0,0,0,10">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0">
+                    <Button Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_Cancel}"
+                            Visibility="{Binding IsDiskScanning, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
+                            Command="{Binding CancelDiskAnalyzeCommand}" Margin="0,0,6,0" />
+                    <Button Style="{StaticResource M3FilledButton}" Content="{DynamicResource S_DiskScanBtn}"
+                            Command="{Binding AnalyzeDiskCommand}" IsEnabled="{Binding IsNotBusy}" />
+                </StackPanel>
+                <TextBox Style="{StaticResource M3SearchTextBox}" Text="{Binding DiskAnalyzeRoot, UpdateSourceTrigger=PropertyChanged}" />
+            </DockPanel>
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding DiskFolders}" Style="{StaticResource M3VirtualizedItemsControl}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource M3CardBorder}" Padding="12,8" Margin="0,0,6,6">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                    <TextBlock Text="{Binding SizeDisplay}" FontFamily="Consolas, monospace" Style="{StaticResource M3TitleSmall}" Foreground="{DynamicResource M3PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_DiskOpenBtn}" Padding="8,4" MinHeight="26"
+                                            Command="{Binding DataContext.OpenFolderInExplorerCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding FullPath}" />
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding FullPath}" Style="{StaticResource M3TitleSmall}" TextTrimming="CharacterEllipsis" />
+                                    <ProgressBar Value="{Binding PercentOfRoot, Mode=OneWay}" Maximum="100" Height="4" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+
+        <!-- Tab 13: Battery Health & PCIe MSI-Mode -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="0,0,6,12"
+                      Visibility="{Binding ActiveTab, Converter={StaticResource EqualsToVis}, ConverterParameter={x:Static vm:ToolboxTab.Hardware}, FallbackValue=Collapsed}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,10">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource M3TonalButton}" Content="{DynamicResource S_Refresh}"
+                            Command="{Binding LoadHardwareInspectorsCommand}" IsEnabled="{Binding IsNotBusy}" />
+                    <TextBlock Text="{DynamicResource S_BatteryHeader}" Style="{StaticResource M3TitleMedium}" VerticalAlignment="Center" />
+                </DockPanel>
+                <Border Style="{StaticResource M3TonalCardBorder}" Padding="16,12" Margin="0,0,0,18">
+                    <TextBlock Text="{Binding BatterySummaryText}" Style="{StaticResource M3BodyMedium}" TextWrapping="Wrap" />
+                </Border>
+
+                <StackPanel Visibility="{Binding IsFullEdition, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{DynamicResource S_MsiHeader}" Style="{StaticResource M3TitleMedium}" Margin="0,0,0,10" />
+                    <ItemsControl ItemsSource="{Binding PciMsiDevices}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource M3CardBorder}" Padding="12,8" Margin="0,0,0,6">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource M3OutlinedButton}" Content="{DynamicResource S_MsiToggleBtn}"
+                                                Padding="10,4" MinHeight="26"
+                                                Command="{Binding DataContext.TogglePciMsiModeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}" />
+                                        <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                                            <TextBlock Style="{StaticResource M3TitleSmall}">
+                                                <Run Text="[" /><Run Text="{Binding Category, Mode=OneWay}" Foreground="{DynamicResource M3PrimaryBrush}" /><Run Text="] " />
+                                                <Run Text="{Binding DeviceName, Mode=OneWay}" />
+                                                <Run Text=" · " /><Run Text="{Binding MsiStatusLabel, Mode=OneWay}" FontFamily="Consolas, monospace" Foreground="{DynamicResource M3PrimaryBrush}" />
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding InstanceId}" FontFamily="Consolas, monospace" Style="{StaticResource M3BodySmall}" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Live Streaming Console (Collapsible) -->
         <Border Grid.Row="3"
                 Background="{DynamicResource M3SurfaceContainerLowestBrush}"
                 BorderBrush="{DynamicResource M3OutlineVariantBrush}"
                 BorderThickness="1"
                 CornerRadius="16"
-                Padding="14"
+                Padding="14,10"
                 Margin="0,8,0,0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <DockPanel Margin="0,0,0,6">
-                    <Button DockPanel.Dock="Right" Style="{StaticResource M3TextButton}" Content="{DynamicResource S_TbSaveConsoleBtn}"
-                            Command="{Binding SaveConsoleLogCommand}" Padding="8,2" MinHeight="22" />
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_TbSaveConsoleBtn}"
+                                Command="{Binding SaveConsoleLogCommand}" Padding="8,2" MinHeight="22" Margin="0,0,6,0" />
+                        <Button Style="{StaticResource M3TextButton}" Content="{DynamicResource S_TbToggleConsole}"
+                                Command="{Binding ToggleConsoleExpandedCommand}" Padding="8,2" MinHeight="22" />
+                    </StackPanel>
                     <TextBlock Text="{DynamicResource S_TbConsoleTitle}" Style="{StaticResource M3LabelSmall}" Foreground="{DynamicResource M3PrimaryBrush}" VerticalAlignment="Center" />
                 </DockPanel>
                 <TextBox Grid.Row="1"
+                         Height="128"
+                         Margin="0,6,0,0"
+                         Visibility="{Binding IsConsoleExpanded, Converter={StaticResource BoolToVis}}"
                          Text="{Binding ConsoleOutput, Mode=OneWay}"
                          TextChanged="ConsoleTextBox_TextChanged"
                          IsReadOnly="True"

@@ -1185,6 +1185,79 @@ public sealed partial class ToolboxServices
             onOutput,
             ct);
 
+    public async Task<IReadOnlyList<WingetUpgradeItem>> GetWingetUpgradesAsync(CancellationToken ct = default)
+    {
+        var (_, stdout, _) = await _runner.RunExecutableAsync(
+            "winget",
+            ["upgrade", "--include-unknown", "--accept-source-agreements"],
+            ct: ct).ConfigureAwait(false);
+        return ParseWingetUpgrades(stdout);
+    }
+
+    public static IReadOnlyList<WingetUpgradeItem> ParseWingetUpgrades(string? stdout)
+    {
+        if (string.IsNullOrWhiteSpace(stdout)) return [];
+
+        var lines = stdout.Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries);
+        var sepIndex = -1;
+        for (var i = 0; i < lines.Length; i++)
+        {
+            var trimmed = lines[i].Trim();
+            if (trimmed.Length >= 20 && trimmed.All(c => c == '-'))
+            {
+                sepIndex = i;
+                break;
+            }
+        }
+
+        if (sepIndex <= 0) return [];
+
+        var results = new List<WingetUpgradeItem>();
+        for (var i = sepIndex + 1; i < lines.Length; i++)
+        {
+            var line = lines[i].Trim();
+            if (string.IsNullOrWhiteSpace(line) || line.StartsWith('-')) continue;
+
+            // Split by 2+ spaces to reliably handle spaces inside app names across RU/EN locales
+            var cols = MultiSpaceRegex().Split(line);
+            if (cols.Length < 4) continue;
+
+            var name = cols[0].Trim();
+            var id = cols[1].Trim();
+            var currentVer = cols[2].Trim();
+            var availVer = cols[3].Trim();
+            var source = cols.Length >= 5 ? cols[4].Trim() : "winget";
+
+            if (!IsValidWingetId(id) || string.IsNullOrWhiteSpace(availVer)) continue;
+            if (string.Equals(currentVer, availVer, StringComparison.OrdinalIgnoreCase)) continue;
+
+            results.Add(new WingetUpgradeItem(id, name, currentVer, availVer, source));
+        }
+
+        return results;
+    }
+
+    [GeneratedRegex(@"\s{2,}")]
+    private static partial Regex MultiSpaceRegex();
+
+    public Task<(int ExitCode, string StdOut, string StdErr)> UpgradeAllWingetAsync(
+        Action<CommandOutputLine>? onOutput = null,
+        CancellationToken ct = default) =>
+        _runner.RunExecutableAsync(
+            "winget",
+            ["upgrade", "--all", "--silent", "--accept-package-agreements", "--accept-source-agreements"],
+            onOutput,
+            ct);
+
+    public Task<(int ExitCode, string StdOut, string StdErr)> RunWinSxSCleanupAsync(
+        Action<CommandOutputLine>? onOutput = null,
+        CancellationToken ct = default) =>
+        _runner.RunExecutableAsync(
+            "dism.exe",
+            ["/Online", "/Cleanup-Image", "/StartComponentCleanup"],
+            onOutput,
+            ct);
+
     public async Task<HashSet<string>> GetInstalledWingetIdsAsync(CancellationToken ct = default)
     {
         var tempFile = Path.Combine(Path.GetTempPath(), $"apri-winget-export-{Guid.NewGuid():N}.json");

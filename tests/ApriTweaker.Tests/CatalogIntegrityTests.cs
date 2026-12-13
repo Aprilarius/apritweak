@@ -12,7 +12,8 @@ public sealed class CatalogIntegrityTests
     public void Catalog_AllTweaksHaveUniqueIdsAndOperations()
     {
         var tweaks = TweakCatalog.GetAll();
-        Assert.True(tweaks.Count >= 236, $"Expected 236+ tweaks in catalog, got {tweaks.Count}");
+        var minExpected = ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild ? 257 : 260;
+        Assert.True(tweaks.Count >= minExpected, $"Expected {minExpected}+ tweaks in catalog, got {tweaks.Count}");
 
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var registryTargets = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

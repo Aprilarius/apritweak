@@ -153,3 +153,38 @@ public interface IUpdateCheckService
 {
     Task<AppReleaseInfo> CheckLatestReleaseAsync(string currentVersion, CancellationToken ct = default);
 }
+
+public interface ISystemRepairService
+{
+    IReadOnlyList<RegistryLockItem> InspectPolicyLocks();
+    (int UnlockedCount, string Summary) UnlockAllPolicyLocks();
+    (bool Success, string Message) UnlockPolicyLock(string lockId);
+    Task<(bool Success, string Message)> RebuildIconAndThumbnailCacheAsync(Action<CommandOutputLine>? onOutput = null, CancellationToken ct = default);
+}
+
+public interface IContextMenuService
+{
+    Task<IReadOnlyList<ContextMenuEntry>> GetEntriesAsync(CancellationToken ct = default);
+    Task<(bool Success, string Message)> SetEntryEnabledAsync(ContextMenuEntry entry, bool enabled, CancellationToken ct = default);
+}
+
+public interface IDiskAnalyzerService
+{
+    Task<IReadOnlyList<DiskFolderEntry>> AnalyzeTopFoldersAsync(string rootPath, int maxResults = 25, CancellationToken ct = default);
+}
+
+public interface IBatteryHealthService
+{
+    Task<BatteryHealthReport> GetBatteryHealthAsync(CancellationToken ct = default);
+}
+
+public interface IMsiModeService
+{
+    Task<IReadOnlyList<PciMsiDevice>> GetPciDevicesAsync(CancellationToken ct = default);
+    Task<(bool Success, string Message)> SetMsiSupportedAsync(PciMsiDevice device, bool enable, CancellationToken ct = default);
+}
+
+public interface ISelfUpdateService
+{
+    Task<(bool Success, string Message)> DownloadVerifyAndApplyAsync(string downloadUrl, string expectedSha256, CancellationToken ct = default);
+}

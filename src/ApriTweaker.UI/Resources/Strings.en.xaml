@@ -33,8 +33,8 @@
     <sys:String x:Key="S_HeroImportProfile">Import Profile</sys:String>
     <sys:String x:Key="S_HeroCopySummary">Copy PC Summary</sys:String>
     <sys:String x:Key="S_HeroHtmlReport">HTML Report</sys:String>
-    <sys:String x:Key="S_StatOf">of </sys:String>
-    <sys:String x:Key="S_StatApplied"> applied</sys:String>
+    <sys:String x:Key="S_StatOf" xml:space="preserve">of </sys:String>
+    <sys:String x:Key="S_StatApplied" xml:space="preserve"> applied</sys:String>
     <sys:String x:Key="S_SysStateHeader">System Status</sys:String>
     <sys:String x:Key="S_CardOs">OPERATING SYSTEM</sys:String>
     <sys:String x:Key="S_CardCpuGpu">PROCESSOR &amp; GRAPHICS</sys:String>
@@ -52,8 +52,8 @@
 
     <!-- Tweaks View -->
     <sys:String x:Key="S_TweaksTitle">Windows Tweak Catalog</sys:String>
-    <sys:String x:Key="S_TweaksSubtitle">Every switch backs up your baseline first. Click Details to inspect exact registry paths and commands.</sys:String>
-    <sys:String x:Key="S_ShownCount">Showing: </sys:String>
+    <sys:String x:Key="S_TweaksSubtitle">Hover any tweak for detailed technical info or click Details. Every switch backs up your baseline first.</sys:String>
+    <sys:String x:Key="S_ShownCount" xml:space="preserve">Showing: </sys:String>
     <sys:String x:Key="S_RevertFiltered">Revert Filtered</sys:String>
     <sys:String x:Key="S_ApplySafeFiltered">Apply Safe</sys:String>
     <sys:String x:Key="S_Rescan">Rescan</sys:String>
@@ -101,12 +101,12 @@
     <sys:String x:Key="S_DebloatSubtitle">Safely remove built-in AppX bloatware and uninstall classic Win32 desktop applications.</sys:String>
     <sys:String x:Key="S_DebloatTabAppX">Built-in AppX</sys:String>
     <sys:String x:Key="S_DebloatTabWin32">Programs (Win32)</sys:String>
-    <sys:String x:Key="S_NetworkTitle">Network, DNS Benchmark &amp; Hosts Editor</sys:String>
-    <sys:String x:Key="S_NetworkSubtitle">Measure live DNS latency, switch servers in 1 click, or block telemetry in hosts with backup.</sys:String>
+    <sys:String x:Key="S_NetworkTitle">Network, DNS, Ports &amp; Firewall</sys:String>
+    <sys:String x:Key="S_NetworkSubtitle">DNS benchmark, hosts editor, TCP/UDP port inspector, one-click Firewall app blocker, and network diagnostics.</sys:String>
     <sys:String x:Key="S_NetTabDns">DNS &amp; Benchmark</sys:String>
     <sys:String x:Key="S_NetTabHosts">Hosts Editor &amp; Blocking</sys:String>
     <sys:String x:Key="S_ToolboxTitle">Toolbox, Cleaner, Services &amp; Features</sys:String>
-    <sys:String x:Key="S_ToolboxSubtitle">All-in-one maintenance: cache cleaner, startup apps, services inspector, power plans, Winget, WSL/Sandbox, and PATH editor.</sys:String>
+    <sys:String x:Key="S_ToolboxSubtitle">Maintenance, cache cleaner, startup, services, Winget, tasks, drivers, BSOD, context menu, disk analyzer, and battery/MSI.</sys:String>
     <sys:String x:Key="S_BackupsTitle">Backups, Audit History &amp; Profiles</sys:String>
     <sys:String x:Key="S_BackupsSubtitle">Every modified tweak stores an exact pre-change snapshot. Revert any item or export a portable profile.</sys:String>
     <sys:String x:Key="S_AppearanceTitle">Material Design 3 Theme (Material You)</sys:String>
@@ -150,7 +150,7 @@
     <sys:String x:Key="S_TbCleaner">Cache Cleaner</sys:String>
     <sys:String x:Key="S_TbStartup">Startup</sys:String>
     <sys:String x:Key="S_TbServices">Windows Services</sys:String>
-    <sys:String x:Key="S_TbFeatures">Features (WSL/Hyper-V)</sys:String>
+    <sys:String x:Key="S_TbFeatures">Features (WSL / Hyper-V)</sys:String>
     <sys:String x:Key="S_TbWinget">Software (Winget)</sys:String>
     <sys:String x:Key="S_TbEnvPath">PATH Editor</sys:String>
     <sys:String x:Key="S_TbQuickMaint">Quick Maintenance &amp; Repair</sys:String>
@@ -237,7 +237,7 @@
     <sys:String x:Key="S_SvcManual">Manual</sys:String>
     <sys:String x:Key="S_SvcDisabled">Disable</sys:String>
     <sys:String x:Key="S_SelectAll">Select All</sys:String>
-    <sys:String x:Key="S_FilesSuffix"> files</sys:String>
+    <sys:String x:Key="S_FilesSuffix" xml:space="preserve"> files</sys:String>
     <sys:String x:Key="S_HistorySearchHint">Search audit log entries...</sys:String>
 
     <!-- v1.8 Winget 2.0 & Deep Debloat -->
@@ -270,10 +270,10 @@
     <sys:String x:Key="S_RunAsTrustedInstallerCheck">Run with TrustedInstaller service token (Expert only, no Tamper Protection bypass)</sys:String>
     <sys:String x:Key="S_CheckUpdatesBtn">Check for Updates</sys:String>
     <sys:String x:Key="S_OpenReleaseBtn">Open Release Page</sys:String>
-    <sys:String x:Key="S_UptimePrefix">Uptime: </sys:String>
-    <sys:String x:Key="S_GbFreeSuffix"> GB free</sys:String>
+    <sys:String x:Key="S_UptimePrefix" xml:space="preserve">Uptime: </sys:String>
+    <sys:String x:Key="S_GbFreeSuffix" xml:space="preserve"> GB free</sys:String>
     <sys:String x:Key="S_FavoritesTooltip">Toggle Favorite</sys:String>
-    <sys:String x:Key="S_BuildPrefix"> (Build </sys:String>
+    <sys:String x:Key="S_BuildPrefix" xml:space="preserve"> (Build </sys:String>
     <sys:String x:Key="S_RevertAllPreviewTitle">Revert All Tweaks to Baseline</sys:String>
     <sys:String x:Key="S_RevertAllPreviewDesc">All captured baseline snapshots ({0}) will be restored across registry, services, and tasks.</sys:String>
     <sys:String x:Key="S_RevertAllPreviewConfirm">Revert All</sys:String>
@@ -362,4 +362,24 @@
     <sys:String x:Key="S_PaletteTitle">Command Palette (Ctrl+K)</sys:String>
     <sys:String x:Key="S_PalettePlaceholder">Search tweaks, tools, presets, or sections...</sys:String>
     <sys:String x:Key="S_PaletteHint">↑↓ navigate · Enter open · Esc close</sys:String>
+    <sys:String x:Key="S_TooltipCommandPalette">Command Palette (Ctrl+K)</sys:String>
+    <sys:String x:Key="S_TooltipLanguage">Switch language (RU / EN)</sys:String>
+    <sys:String x:Key="S_TbToggleConsole">Collapse / Expand</sys:String>
+    <sys:String x:Key="S_DashboardClickAppliedHint">Click to view applied tweaks</sys:String>
+    <sys:String x:Key="S_HoverTargetsHeader">Affected registry keys / services / tasks</sys:String>
+    <sys:String x:Key="S_ActWinSxSCleanup">WinSxS Cleanup (DISM)</sys:String>
+    <sys:String x:Key="S_ActUnlockPolicies">Unlock TaskMgr / Regedit / CMD</sys:String>
+    <sys:String x:Key="S_ActRebuildIcons">Rebuild Icon Cache</sys:String>
+    <sys:String x:Key="S_TbWingetCheckUpgrades">Check Upgrades</sys:String>
+    <sys:String x:Key="S_TbWingetUpgradesTitle">Available App Upgrades (Winget)</sys:String>
+    <sys:String x:Key="S_TbUpgradeBtn">Upgrade</sys:String>
+    <sys:String x:Key="S_TbContextMenu">Context Menu</sys:String>
+    <sys:String x:Key="S_TbDiskAnalyzer">Disk Space</sys:String>
+    <sys:String x:Key="S_TbHardware">Battery / MSI</sys:String>
+    <sys:String x:Key="S_CtxHeader">Third-party File Explorer Context Menu Handlers (Shell / ShellEx)</sys:String>
+    <sys:String x:Key="S_DiskScanBtn">Analyze Folders</sys:String>
+    <sys:String x:Key="S_DiskOpenBtn">Open</sys:String>
+    <sys:String x:Key="S_BatteryHeader">Battery Health Report (powercfg /batteryreport)</sys:String>
+    <sys:String x:Key="S_MsiHeader">PCIe MSI-Mode (GPU / NIC / Audio · PC restart required)</sys:String>
+    <sys:String x:Key="S_MsiToggleBtn">Toggle MSI</sys:String>
 </ResourceDictionary>

@@ -18,10 +18,345 @@ public sealed partial class ToolboxViewModel
     private readonly IScheduledTaskInspectorService _taskInspector;
     private readonly IDriverStoreService _driverStore;
     private readonly ICrashDiagnosticsService _crashDiagnostics;
+    private readonly ISystemRepairService _systemRepair;
+    private readonly IContextMenuService _contextMenu;
+    private readonly IDiskAnalyzerService _diskAnalyzer;
+    private readonly IBatteryHealthService _batteryHealthService;
+    private readonly IMsiModeService _msiMode;
+
+    public bool IsFullEdition => !ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild;
+
+    // --- v4.2 US4: Context Menu Manager ---
+    public BulkObservableCollection<ContextMenuEntry> ContextMenuEntries { get; } = [];
+
+    [RelayCommand]
+    public async Task LoadContextMenuEntriesAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        try
+        {
+            var entries = await _contextMenu.GetEntriesAsync();
+            ContextMenuEntries.ReplaceAll(entries);
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex, L("Контекстное меню", "Context Menu"));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ToggleContextMenuEntryAsync(ContextMenuEntry? entry)
+    {
+        if (entry is null || IsBusy) return;
+        IsBusy = true;
+        try
+        {
+            var target = !entry.IsEnabled;
+            var (ok, msg) = await _contextMenu.SetEntryEnabledAsync(entry, target);
+            _showSnackbar(msg, null, null);
+            if (ok)
+            {
+                var entries = await _contextMenu.GetEntriesAsync();
+                ContextMenuEntries.ReplaceAll(entries);
+            }
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex, L("Контекстное меню", "Context Menu"));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    // --- v4.2 US4: Disk Space Analyzer ---
+    private CancellationTokenSource? _diskScanCts;
+
+    [ObservableProperty]
+    private string _diskAnalyzeRoot = @"C:\";
+
+    [ObservableProperty]
+    private bool _isDiskScanning;
+
+    public BulkObservableCollection<DiskFolderEntry> DiskFolders { get; } = [];
+
+    [RelayCommand]
+    private void CancelDiskAnalyze()
+    {
+        try { _diskScanCts?.Cancel(); } catch { }
+    }
+
+    [RelayCommand]
+    public async Task AnalyzeDiskAsync()
+    {
+        if (IsBusy) return;
+        var root = (DiskAnalyzeRoot ?? @"C:\").Trim();
+        if (!Directory.Exists(root))
+        {
+            _showSnackbar(L($"Папка не найдена: {root}", $"Folder not found: {root}"), null, null);
+            return;
+        }
+
+        IsBusy = true;
+        IsDiskScanning = true;
+        var cts = new CancellationTokenSource();
+        var prev = Interlocked.Exchange(ref _diskScanCts, cts);
+        try { prev?.Cancel(); prev?.Dispose(); } catch { }
+
+        AppendConsole(L($"Сканирование размера папок в {root}...", $"Scanning folder sizes in {root}..."));
+        try
+        {
+            var folders = await _diskAnalyzer.AnalyzeTopFoldersAsync(root, maxResults: 25, ct: cts.Token);
+            DiskFolders.ReplaceAll(folders);
+            AppendConsole(L($"Найдено каталогов: {folders.Count}.", $"Analyzed top {folders.Count} folders."));
+        }
+        catch (OperationCanceledException)
+        {
+            AppendConsole(L("Сканирование диска отменено.", "Disk scan cancelled."));
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex, L("Анализ диска", "Disk Analyzer"));
+        }
+        finally
+        {
+            Interlocked.CompareExchange(ref _diskScanCts, null, cts);
+            cts.Dispose();
+            IsDiskScanning = false;
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private void OpenFolderInExplorer(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path)) return;
+        try
+        {
+            using var _ = Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex);
+        }
+    }
+
+    // --- v4.2 US4: Battery Health & PCIe MSI-Mode ---
+    [ObservableProperty]
+    private BatteryHealthReport? _batteryHealth;
+
+    [ObservableProperty]
+    private string _batterySummaryText = string.Empty;
+
+    public BulkObservableCollection<PciMsiDevice> PciMsiDevices { get; } = [];
+
+    [RelayCommand]
+    public async Task LoadHardwareInspectorsAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        try
+        {
+            var report = await _batteryHealthService.GetBatteryHealthAsync();
+            BatteryHealth = report;
+            UpdateBatterySummaryText();
+
+            if (IsFullEdition)
+            {
+                var devices = await _msiMode.GetPciDevicesAsync();
+                PciMsiDevices.ReplaceAll(devices);
+            }
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex, L("Оборудование", "Hardware"));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task TogglePciMsiModeAsync(PciMsiDevice? device)
+    {
+        if (device is null || IsBusy || !IsFullEdition) return;
+        IsBusy = true;
+        try
+        {
+            var (ok, msg) = await _msiMode.SetMsiSupportedAsync(device, !device.MsiSupported);
+            AppendConsole(msg);
+            _showSnackbar(msg, null, null);
+            if (ok)
+            {
+                var devices = await _msiMode.GetPciDevicesAsync();
+                PciMsiDevices.ReplaceAll(devices);
+            }
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex, "MSI-Mode");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    // --- v4.1 US3: Winget Upgrader ---
+    public BulkObservableCollection<WingetUpgradeItem> WingetUpgrades { get; } = [];
+
+    [ObservableProperty]
+    private bool _hasWingetUpgrades;
+
+    [RelayCommand]
+    public async Task LoadWingetUpgradesAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        AppendConsole(L("Проверка доступных обновлений Winget...", "Checking available Winget upgrades..."));
+        try
+        {
+            var items = await _toolbox.GetWingetUpgradesAsync();
+            WingetUpgrades.ReplaceAll(items);
+            HasWingetUpgrades = WingetUpgrades.Count > 0;
+            var msg = HasWingetUpgrades
+                ? L($"Найдено обновлений Winget: {WingetUpgrades.Count}", $"Winget upgrades available: {WingetUpgrades.Count}")
+                : L("Все пакеты Winget актуальны.", "All Winget packages are up to date.");
+            AppendConsole(msg);
+            _showSnackbar(msg, null, null);
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex, "Winget Upgrades");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private void ClearWingetUpgrades()
+    {
+        WingetUpgrades.Clear();
+        HasWingetUpgrades = false;
+    }
+
+    [RelayCommand]
+    private async Task UpgradeSingleWingetAppAsync(WingetUpgradeItem? item)
+    {
+        if (item is null || IsBusy) return;
+        IsBusy = true;
+        AppendConsole(L($"Обновление {item.Name} ({item.VersionTransition})...", $"Upgrading {item.Name} ({item.VersionTransition})..."));
+        try
+        {
+            var (code, _, stderr) = await _toolbox.RunWingetPackageActionAsync("upgrade", item.Id, line => AppendConsole(line.Text));
+            if (code == 0)
+            {
+                WingetUpgrades.Remove(item);
+                HasWingetUpgrades = WingetUpgrades.Count > 0;
+                _showSnackbar(L($"Обновлено: {item.Name}", $"Upgraded: {item.Name}"), null, null);
+            }
+            else
+            {
+                _showSnackbar(L($"Ошибка обновления {item.Name}: {stderr}", $"Upgrade failed for {item.Name}: {stderr}"), null, null);
+            }
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex, "Winget Upgrade");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task RunUnlockPolicyLocksAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        try
+        {
+            var (_, summary) = await Task.Run(() => _systemRepair.UnlockAllPolicyLocks());
+            AppendConsole(summary);
+            _showSnackbar(summary, null, null);
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex, L("Разблокировка", "Policy Unlocker"));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task RebuildIconCacheAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        AppendConsole(L("Пересборка кэша иконок и миниатюр Проводника...", "Rebuilding Explorer icon & thumbnail cache..."));
+        try
+        {
+            var (_, msg) = await _systemRepair.RebuildIconAndThumbnailCacheAsync(line => AppendConsole(line.Text));
+            AppendConsole(msg);
+            _showSnackbar(msg, null, null);
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex, L("Кэш иконок", "Icon Cache"));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task RunWinSxSCleanupAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        AppendConsole(L("Запуск очистки WinSxS (DISM /StartComponentCleanup)...", "Running WinSxS cleanup (DISM /StartComponentCleanup)..."));
+        try
+        {
+            var (code, _, stderr) = await _toolbox.RunWinSxSCleanupAsync(line => AppendConsole(line.Text));
+            var msg = code == 0
+                ? L("Очистка хранилища компонентов WinSxS завершена.", "WinSxS component store cleanup completed.")
+                : L($"DISM завершился с кодом {code}: {stderr}", $"DISM exited with code {code}: {stderr}");
+            AppendConsole(msg);
+            _showSnackbar(msg, null, null);
+        }
+        catch (Exception ex)
+        {
+            ReportCommandError(ex, "WinSxS Cleanup");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    // --- Console collapse/expand toggle ---
+    [ObservableProperty]
+    private bool _isConsoleExpanded = true;
+
+    [RelayCommand]
+    private void ToggleConsoleExpanded() => IsConsoleExpanded = !IsConsoleExpanded;
 
     // --- US2: Ports Inspector ---
     public List<NetworkPortEntry> AllPorts { get; } = [];
-    public ObservableCollection<NetworkPortEntry> FilteredPorts { get; } = [];
+    public BulkObservableCollection<NetworkPortEntry> FilteredPorts { get; } = [];
 
     [ObservableProperty]
     private string _portSearch = string.Empty;
@@ -33,7 +368,7 @@ public sealed partial class ToolboxViewModel
     partial void OnOnlyListeningPortsChanged(bool value) => ApplyPortFilter();
 
     // --- US2: Firewall Quick Blocker ---
-    public ObservableCollection<AppFirewallRule> FirewallRules { get; } = [];
+    public BulkObservableCollection<AppFirewallRule> FirewallRules { get; } = [];
 
     // --- US2: Network Diagnostics ---
     public ObservableCollection<AdapterSummaryInfo> AdapterSummaries { get; } = [];
@@ -49,7 +384,7 @@ public sealed partial class ToolboxViewModel
 
     // --- US3: Scheduled Tasks Inspector ---
     public List<ScheduledTaskItem> AllScheduledTasks { get; } = [];
-    public ObservableCollection<ScheduledTaskItem> FilteredScheduledTasks { get; } = [];
+    public BulkObservableCollection<ScheduledTaskItem> FilteredScheduledTasks { get; } = [];
 
     [ObservableProperty]
     private string _taskSearch = string.Empty;
@@ -62,7 +397,7 @@ public sealed partial class ToolboxViewModel
 
     // --- US3: Driver Store Manager ---
     public List<DriverPackageInfo> AllDrivers { get; } = [];
-    public ObservableCollection<DriverPackageInfo> FilteredDrivers { get; } = [];
+    public BulkObservableCollection<DriverPackageInfo> FilteredDrivers { get; } = [];
 
     [ObservableProperty]
     private string _driverSearch = string.Empty;
@@ -77,8 +412,8 @@ public sealed partial class ToolboxViewModel
     partial void OnOnlyOutdatedDriversChanged(bool value) => ApplyDriverFilter();
 
     // --- US3: Crash & Event Logs ---
-    public ObservableCollection<CrashEventEntry> CrashEvents { get; } = [];
-    public ObservableCollection<MinidumpInfo> Minidumps { get; } = [];
+    public BulkObservableCollection<CrashEventEntry> CrashEvents { get; } = [];
+    public BulkObservableCollection<MinidumpInfo> Minidumps { get; } = [];
 
     [ObservableProperty]
     private string _crashSummary = string.Empty;
@@ -114,25 +449,27 @@ public sealed partial class ToolboxViewModel
         var q = (PortSearch ?? string.Empty).Trim();
         var hasQuery = !string.IsNullOrEmpty(q);
         Span<char> numBuf = stackalloc char[16];
+        var matched = new List<NetworkPortEntry>(Math.Min(AllPorts.Count, 400));
 
-        FilteredPorts.Clear();
         foreach (var p in AllPorts)
         {
             if (OnlyListeningPorts && !p.State.Equals("Listen", StringComparison.OrdinalIgnoreCase) && !p.Protocol.Equals("UDP", StringComparison.OrdinalIgnoreCase))
                 continue;
             if (hasQuery)
             {
-                var matched = p.ProcessName.Contains(q, StringComparison.OrdinalIgnoreCase)
+                var isMatch = p.ProcessName.Contains(q, StringComparison.OrdinalIgnoreCase)
                     || p.LocalAddress.Contains(q, StringComparison.OrdinalIgnoreCase)
                     || p.Protocol.Contains(q, StringComparison.OrdinalIgnoreCase)
                     || (p.LocalPort.TryFormat(numBuf, out var portLen) && numBuf[..portLen].Contains(q, StringComparison.OrdinalIgnoreCase))
                     || (p.ProcessId.TryFormat(numBuf, out var pidLen) && numBuf[..pidLen].Contains(q, StringComparison.OrdinalIgnoreCase));
-                if (!matched) continue;
+                if (!isMatch) continue;
             }
 
-            FilteredPorts.Add(p);
-            if (FilteredPorts.Count >= 400) break;
+            matched.Add(p);
+            if (matched.Count >= 400) break;
         }
+
+        FilteredPorts.ReplaceAll(matched);
     }
 
     [RelayCommand]
@@ -193,8 +530,7 @@ public sealed partial class ToolboxViewModel
     private async Task RefreshFirewallRulesCoreAsync()
     {
         var rules = await _firewallRules.GetManagedRulesAsync();
-        FirewallRules.Clear();
-        foreach (var r in rules) FirewallRules.Add(r);
+        FirewallRules.ReplaceAll(rules);
     }
 
     [RelayCommand]
@@ -419,7 +755,7 @@ public sealed partial class ToolboxViewModel
     private void ApplyTaskFilter()
     {
         var q = (TaskSearch ?? string.Empty).Trim();
-        FilteredScheduledTasks.Clear();
+        var matched = new List<ScheduledTaskItem>(Math.Min(AllScheduledTasks.Count, 300));
         foreach (var t in AllScheduledTasks)
         {
             if (OnlyTelemetryTasks && !t.IsTelemetryOrThirdParty) continue;
@@ -429,9 +765,11 @@ public sealed partial class ToolboxViewModel
                 && !t.Author.Contains(q, StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            FilteredScheduledTasks.Add(t);
-            if (FilteredScheduledTasks.Count >= 300) break;
+            matched.Add(t);
+            if (matched.Count >= 300) break;
         }
+
+        FilteredScheduledTasks.ReplaceAll(matched);
     }
 
     [RelayCommand]
@@ -478,10 +816,7 @@ public sealed partial class ToolboxViewModel
             var drivers = await _driverStore.GetThirdPartyDriversAsync();
             AllDrivers.Clear();
             AllDrivers.AddRange(drivers);
-            var dupCount = drivers.Count(d => d.IsOutdatedDuplicate);
-            DriversSummary = L(
-                $"Сторонних пакетов: {drivers.Count} | Устаревших дубликатов: {dupCount}",
-                $"Third-party packages: {drivers.Count} | Outdated duplicates: {dupCount}");
+            UpdateDriversSummary();
             ApplyDriverFilter();
         }
         catch (Exception ex)
@@ -497,7 +832,7 @@ public sealed partial class ToolboxViewModel
     private void ApplyDriverFilter()
     {
         var q = (DriverSearch ?? string.Empty).Trim();
-        FilteredDrivers.Clear();
+        var matched = new List<DriverPackageInfo>(AllDrivers.Count);
         foreach (var d in AllDrivers)
         {
             if (OnlyOutdatedDrivers && !d.IsOutdatedDuplicate) continue;
@@ -508,8 +843,10 @@ public sealed partial class ToolboxViewModel
                 && !d.ClassName.Contains(q, StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            FilteredDrivers.Add(d);
+            matched.Add(d);
         }
+
+        FilteredDrivers.ReplaceAll(matched);
     }
 
     [RelayCommand]
@@ -525,10 +862,7 @@ public sealed partial class ToolboxViewModel
             if (ok)
             {
                 AllDrivers.Remove(driver);
-                var dupCount = AllDrivers.Count(d => d.IsOutdatedDuplicate);
-                DriversSummary = L(
-                    $"Сторонних пакетов: {AllDrivers.Count} | Устаревших дубликатов: {dupCount}",
-                    $"Third-party packages: {AllDrivers.Count} | Outdated duplicates: {dupCount}");
+                UpdateDriversSummary();
                 ApplyDriverFilter();
             }
         }
@@ -581,15 +915,10 @@ public sealed partial class ToolboxViewModel
             var dumpsTask = _crashDiagnostics.GetMinidumpsAsync();
             await Task.WhenAll(eventsTask, dumpsTask);
 
-            CrashEvents.Clear();
-            foreach (var e in eventsTask.Result) CrashEvents.Add(e);
+            CrashEvents.ReplaceAll(await eventsTask);
+            Minidumps.ReplaceAll(await dumpsTask);
 
-            Minidumps.Clear();
-            foreach (var d in dumpsTask.Result) Minidumps.Add(d);
-
-            CrashSummary = L(
-                $"Событий Critical/Error: {CrashEvents.Count} | Дампов Minidump: {Minidumps.Count}",
-                $"Critical/Error events: {CrashEvents.Count} | Minidumps: {Minidumps.Count}");
+            UpdateCrashSummary();
         }
         catch (Exception ex)
         {
@@ -642,6 +971,39 @@ public sealed partial class ToolboxViewModel
     // =========================================================================
     // US5: Save Live Console Log (.txt)
     // =========================================================================
+
+    private void UpdateBatterySummaryText()
+    {
+        if (BatteryHealth is null) return;
+        var report = BatteryHealth;
+        BatterySummaryText = report.HasBattery
+            ? L(
+                $"{report.DeviceName} · Здоровье: {report.HealthPercent:F1}% (износ {report.WearPercent:F1}%) · {report.FullChargeCapacityMwh} / {report.DesignCapacityMwh} mWh · Циклов: {report.CycleCount}",
+                $"{report.DeviceName} · Health: {report.HealthPercent:F1}% (Wear {report.WearPercent:F1}%) · {report.FullChargeCapacityMwh} / {report.DesignCapacityMwh} mWh · Cycles: {report.CycleCount}")
+            : L("Аккумулятор не обнаружен (настольный ПК или нет данных ACPI).", "No battery detected (desktop PC or ACPI unavailable).");
+    }
+
+    private void UpdateDriversSummary()
+    {
+        var dupCount = AllDrivers.Count(d => d.IsOutdatedDuplicate);
+        DriversSummary = L(
+            $"Сторонних пакетов: {AllDrivers.Count} | Устаревших дубликатов: {dupCount}",
+            $"Third-party packages: {AllDrivers.Count} | Outdated duplicates: {dupCount}");
+    }
+
+    private void UpdateCrashSummary()
+    {
+        CrashSummary = L(
+            $"Событий Critical/Error: {CrashEvents.Count} | Дампов Minidump: {Minidumps.Count}",
+            $"Critical/Error events: {CrashEvents.Count} | Minidumps: {Minidumps.Count}");
+    }
+
+    private void RefreshPowerSuiteLocalizedText()
+    {
+        if (BatteryHealth is not null) UpdateBatterySummaryText();
+        if (AllDrivers.Count > 0 || !string.IsNullOrEmpty(DriversSummary)) UpdateDriversSummary();
+        if (CrashEvents.Count > 0 || Minidumps.Count > 0 || !string.IsNullOrEmpty(CrashSummary)) UpdateCrashSummary();
+    }
 
     [RelayCommand]
     private async Task SaveConsoleLogAsync()

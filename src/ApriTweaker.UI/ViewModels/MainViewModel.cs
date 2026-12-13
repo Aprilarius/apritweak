@@ -86,9 +86,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private object? _pendingRiskChoiceValue;
     private bool _isRevertPreviewMode;
     private bool _isRevertAllBackupsMode;
+    private bool _suppressFilter;
 
     public ObservableCollection<TweakItemViewModel> AllTweakItems { get; } = [];
-    public ObservableCollection<TweakItemViewModel> FilteredTweakItems { get; } = [];
+    public BulkObservableCollection<TweakItemViewModel> FilteredTweakItems { get; } = [];
     public ObservableCollection<TweakItemViewModel> DriftedTweakItems { get; } = [];
     public ObservableCollection<TweakPreset> Presets { get; } = [];
     public ObservableCollection<CategorySummaryItem> CategorySummaries { get; } = [];
@@ -103,31 +104,51 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private NavSection _activeSection = NavSection.Dashboard;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasActiveFilters))]
     private TweakCategory? _selectedCategory;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasActiveFilters))]
     private TweakRiskLevel? _selectedRiskFilter;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasActiveFilters))]
     private StateFilterMode _stateFilter = StateFilterMode.All;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasActiveFilters))]
     private TweakSortMode _sortMode = TweakSortMode.Default;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasActiveFilters))]
     private bool _onlyFavorites;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasActiveFilters))]
     private string _searchQuery = string.Empty;
 
     [ObservableProperty]
     private SystemSnapshot _systemInfo = new();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AppliedPercent))]
     private int _appliedCount;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AppliedPercent))]
     private int _totalCount;
+
+    public bool HasActiveFilters =>
+        SelectedCategory.HasValue
+        || SelectedRiskFilter.HasValue
+        || StateFilter != StateFilterMode.All
+        || SortMode != TweakSortMode.Default
+        || OnlyFavorites
+        || !string.IsNullOrWhiteSpace(SearchQuery);
+
+    public double AppliedPercent => TotalCount > 0 ? Math.Round(AppliedCount * 100.0 / TotalCount, 1) : 0;
+    public string AppVersionLabel => $"v{AppearanceViewModel.CurrentAppVersion}";
+    public string LanguageShortCode => string.Equals(Appearance.SelectedLanguage, "en", StringComparison.OrdinalIgnoreCase) ? "EN" : "RU";
 
     [ObservableProperty]
     private bool _isScanning;
@@ -301,6 +322,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             item.NotifyStateRefreshed();
         }
         OnPropertyChanged(nameof(SystemInfo));
+        OnPropertyChanged(nameof(LanguageShortCode));
         BackupsHistory.ApplyHistoryFilter();
         if (!IsPresetPreviewOpen)
         {
@@ -324,6 +346,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         CancelSafe(Interlocked.Exchange(ref _snackbarCts, null));
         CancelSafe(Interlocked.Exchange(ref _scanCts, null));
+        Toolbox.Cleanup();
     }
 
     public void Dispose() => Cleanup();
@@ -362,19 +385,28 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     partial void OnSearchQueryChanged(string value)
     {
+        if (_suppressFilter) return;
         if (!string.IsNullOrWhiteSpace(value) && ActiveSection != NavSection.Tweaks)
         {
-            ActiveSection = NavSection.Tweaks;
-            SelectedCategory = null;
+            _suppressFilter = true;
+            try
+            {
+                ActiveSection = NavSection.Tweaks;
+                SelectedCategory = null;
+            }
+            finally
+            {
+                _suppressFilter = false;
+            }
         }
         ApplyFilter();
     }
 
-    partial void OnSelectedCategoryChanged(TweakCategory? value) => ApplyFilter();
-    partial void OnSelectedRiskFilterChanged(TweakRiskLevel? value) => ApplyFilter();
-    partial void OnStateFilterChanged(StateFilterMode value) => ApplyFilter();
-    partial void OnSortModeChanged(TweakSortMode value) => ApplyFilter();
-    partial void OnOnlyFavoritesChanged(bool value) => ApplyFilter();
+    partial void OnSelectedCategoryChanged(TweakCategory? value) { if (!_suppressFilter) ApplyFilter(); }
+    partial void OnSelectedRiskFilterChanged(TweakRiskLevel? value) { if (!_suppressFilter) ApplyFilter(); }
+    partial void OnStateFilterChanged(StateFilterMode value) { if (!_suppressFilter) ApplyFilter(); }
+    partial void OnSortModeChanged(TweakSortMode value) { if (!_suppressFilter) ApplyFilter(); }
+    partial void OnOnlyFavoritesChanged(bool value) { if (!_suppressFilter) ApplyFilter(); }
 
     private void OnTweakFavoriteChanged(TweakItemViewModel _)
     {
@@ -577,9 +609,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    public bool ShowDefenderSection => !ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild;
+
     [RelayCommand]
     private void Navigate(NavSection section)
     {
+        if (ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild && section == NavSection.DefenderSettings)
+        {
+            return;
+        }
         ActiveSection = section;
         if (section == NavSection.Backups)
         {
@@ -622,6 +660,54 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void SetSortMode(TweakSortMode mode) => SortMode = mode;
+
+    [RelayCommand]
+    private void ResetFilters()
+    {
+        _suppressFilter = true;
+        try
+        {
+            SelectedCategory = null;
+            SelectedRiskFilter = null;
+            StateFilter = StateFilterMode.All;
+            SortMode = TweakSortMode.Default;
+            OnlyFavorites = false;
+            SearchQuery = string.Empty;
+        }
+        finally
+        {
+            _suppressFilter = false;
+        }
+        ApplyFilter();
+    }
+
+    [RelayCommand]
+    private void OpenAppliedTweaks()
+    {
+        _suppressFilter = true;
+        try
+        {
+            SelectedCategory = null;
+            SelectedRiskFilter = null;
+            OnlyFavorites = false;
+            SearchQuery = string.Empty;
+            StateFilter = StateFilterMode.AppliedOnly;
+            ActiveSection = NavSection.Tweaks;
+        }
+        finally
+        {
+            _suppressFilter = false;
+        }
+        ApplyFilter();
+    }
+
+    [RelayCommand]
+    private void ToggleLanguage()
+    {
+        var next = string.Equals(Appearance.SelectedLanguage, "en", StringComparison.OrdinalIgnoreCase) ? "ru" : "en";
+        Appearance.SetLanguageCommand.Execute(next);
+        OnPropertyChanged(nameof(LanguageShortCode));
+    }
 
     [RelayCommand]
     private async Task ExportPowerShellScriptAsync()
@@ -1408,30 +1494,47 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void ApplyFilter()
     {
-        IEnumerable<TweakItemViewModel> query = AllTweakItems.Where(item =>
-        {
-            if (OnlyFavorites && !item.IsFavorite) return false;
-            if (SelectedCategory.HasValue && item.Category != SelectedCategory.Value) return false;
-            if (SelectedRiskFilter.HasValue && item.RiskLevel != SelectedRiskFilter.Value) return false;
-            if (StateFilter == StateFilterMode.AppliedOnly && !item.IsApplied) return false;
-            if (StateFilter == StateFilterMode.DefaultOnly && item.State != TweakState.Default) return false;
-            if (StateFilter == StateFilterMode.CustomOnly && item.State != TweakState.Custom) return false;
-            return item.MatchesQuery(SearchQuery);
-        });
+        var matched = new List<TweakItemViewModel>(AllTweakItems.Count);
+        var onlyFav = OnlyFavorites;
+        var cat = SelectedCategory;
+        var risk = SelectedRiskFilter;
+        var state = StateFilter;
+        var query = SearchQuery;
 
-        query = SortMode switch
+        foreach (var item in AllTweakItems)
         {
-            TweakSortMode.AppliedFirst => query.OrderByDescending(t => t.IsApplied).ThenBy(t => t.Title),
-            TweakSortMode.SafeFirst => query.OrderBy(t => t.RiskLevel).ThenBy(t => t.Title),
-            TweakSortMode.Alphabetical => query.OrderBy(t => t.Title, StringComparer.OrdinalIgnoreCase),
-            _ => query
-        };
-
-        FilteredTweakItems.Clear();
-        foreach (var item in query)
-        {
-            FilteredTweakItems.Add(item);
+            if (onlyFav && !item.IsFavorite) continue;
+            if (cat.HasValue && item.Category != cat.Value) continue;
+            if (risk.HasValue && item.RiskLevel != risk.Value) continue;
+            if (state == StateFilterMode.AppliedOnly && !item.IsApplied) continue;
+            if (state == StateFilterMode.DefaultOnly && item.State != TweakState.Default) continue;
+            if (state == StateFilterMode.CustomOnly && item.State != TweakState.Custom) continue;
+            if (!item.MatchesQuery(query)) continue;
+            matched.Add(item);
         }
+
+        switch (SortMode)
+        {
+            case TweakSortMode.AppliedFirst:
+                matched.Sort(static (a, b) =>
+                {
+                    var cmp = b.IsApplied.CompareTo(a.IsApplied);
+                    return cmp != 0 ? cmp : string.Compare(a.Title, b.Title, StringComparison.CurrentCultureIgnoreCase);
+                });
+                break;
+            case TweakSortMode.SafeFirst:
+                matched.Sort(static (a, b) =>
+                {
+                    var cmp = a.RiskLevel.CompareTo(b.RiskLevel);
+                    return cmp != 0 ? cmp : string.Compare(a.Title, b.Title, StringComparison.CurrentCultureIgnoreCase);
+                });
+                break;
+            case TweakSortMode.Alphabetical:
+                matched.Sort(static (a, b) => string.Compare(a.Title, b.Title, StringComparison.OrdinalIgnoreCase));
+                break;
+        }
+
+        FilteredTweakItems.ReplaceAll(matched);
     }
 
     private void UpdateAppliedCounter()

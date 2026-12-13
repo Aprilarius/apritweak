@@ -60,7 +60,7 @@ public static class PowerShellHelper
 
     public static void AppendTweakOperations(StringBuilder sb, TweakDefinition tweak, bool isRollback)
     {
-        sb.AppendLine($"# --- {SanitizeComment(tweak.Title)} [{SanitizeComment(tweak.Id)}] ---");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"# --- {SanitizeComment(tweak.Title)} [{SanitizeComment(tweak.Id)}] ---");
         var ops = isRollback ? tweak.Operations.Reverse() : tweak.Operations;
 
         foreach (var op in ops)
@@ -101,13 +101,13 @@ public static class PowerShellHelper
 
         if (targetValue is null)
         {
-            sb.AppendLine($"if (Test-Path -LiteralPath '{path}') {{ Remove-ItemProperty -LiteralPath '{path}' -Name '{name}' -ErrorAction SilentlyContinue }}");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"if (Test-Path -LiteralPath '{path}') {{ Remove-ItemProperty -LiteralPath '{path}' -Name '{name}' -ErrorAction SilentlyContinue }}");
             return;
         }
 
-        sb.AppendLine($"if (-not (Test-Path -LiteralPath '{path}')) {{ New-Item -Path '{path}' -Force | Out-Null }}");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"if (-not (Test-Path -LiteralPath '{path}')) {{ New-Item -Path '{path}' -Force | Out-Null }}");
         var (psType, psVal) = FormatPsPropertyValue(reg.ValueType, targetValue);
-        sb.AppendLine($"Set-ItemProperty -LiteralPath '{path}' -Name '{name}' -Value {psVal} -Type {psType} -Force");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"Set-ItemProperty -LiteralPath '{path}' -Name '{name}' -Value {psVal} -Type {psType} -Force");
     }
 
     private static void AppendDotNetRegistryOperation(StringBuilder sb, RegistryOperation reg, object? targetValue)
@@ -128,20 +128,20 @@ public static class PowerShellHelper
         var subLit = EscapeSingleQuoted(resolvedSub);
         var valLit = EscapeSingleQuoted(reg.ValueName);
 
-        sb.AppendLine($"$__base = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::{hiveEnum}, [Microsoft.Win32.RegistryView]::{viewEnum})");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"$__base = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::{hiveEnum}, [Microsoft.Win32.RegistryView]::{viewEnum})");
         sb.AppendLine("$__key = $null");
         sb.AppendLine("try {");
         if (targetValue is null)
         {
-            sb.AppendLine($"    $__key = $__base.OpenSubKey('{subLit}', $true)");
-            sb.AppendLine($"    if ($null -ne $__key) {{ $__key.DeleteValue('{valLit}', $false) }}");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"    $__key = $__base.OpenSubKey('{subLit}', $true)");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"    if ($null -ne $__key) {{ $__key.DeleteValue('{valLit}', $false) }}");
         }
         else
         {
-            sb.AppendLine($"    $__key = $__base.CreateSubKey('{subLit}', $true)");
-            sb.AppendLine($"    if ($null -eq $__key) {{ throw 'Failed to open or create registry subkey: {subLit}' }}");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"    $__key = $__base.CreateSubKey('{subLit}', $true)");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"    if ($null -eq $__key) {{ throw 'Failed to open or create registry subkey: {subLit}' }}");
             var (dotNetKind, dotNetExpr) = FormatDotNetRegistryValue(reg.ValueType, targetValue);
-            sb.AppendLine($"    $__key.SetValue('{valLit}', {dotNetExpr}, [Microsoft.Win32.RegistryValueKind]::{dotNetKind})");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"    $__key.SetValue('{valLit}', {dotNetExpr}, [Microsoft.Win32.RegistryValueKind]::{dotNetKind})");
         }
         sb.AppendLine("} finally {");
         sb.AppendLine("    if ($null -ne $__key) { $__key.Dispose() }");
@@ -193,16 +193,16 @@ public static class PowerShellHelper
         var modeArg = ServiceScHelper.ToScModeArg(mode);
         var psName = EscapeSingleQuoted(safeName);
 
-        sb.AppendLine($"if (Get-Service -Name '{psName}' -ErrorAction SilentlyContinue) {{");
-        sb.AppendLine($"    sc.exe config '{psName}' start= {modeArg} | Out-Null");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"if (Get-Service -Name '{psName}' -ErrorAction SilentlyContinue) {{");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"    sc.exe config '{psName}' start= {modeArg} | Out-Null");
         sb.AppendLine($"    if ($LASTEXITCODE -ne 0) {{ throw \"sc.exe config failed with exit code $LASTEXITCODE\" }}");
         if (mode == ServiceStartModeValue.Disabled)
         {
-            sb.AppendLine($"    Stop-Service -Name '{psName}' -Force -ErrorAction SilentlyContinue");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"    Stop-Service -Name '{psName}' -Force -ErrorAction SilentlyContinue");
         }
         else if (mode == ServiceStartModeValue.Automatic)
         {
-            sb.AppendLine($"    Start-Service -Name '{psName}' -ErrorAction SilentlyContinue");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"    Start-Service -Name '{psName}' -ErrorAction SilentlyContinue");
         }
         sb.AppendLine("}");
     }
@@ -213,7 +213,7 @@ public static class PowerShellHelper
         var verb = enable ? "Enable-ScheduledTask" : "Disable-ScheduledTask";
         var tPath = EscapeSingleQuoted(task.TaskPath);
         var tName = EscapeSingleQuoted(task.TaskName);
-        sb.AppendLine($"{verb} -TaskPath '{tPath}' -TaskName '{tName}' -ErrorAction SilentlyContinue | Out-Null");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"{verb} -TaskPath '{tPath}' -TaskName '{tName}' -ErrorAction SilentlyContinue | Out-Null");
     }
 
     private static void AppendCommandOperation(StringBuilder sb, CommandOperation cmd, bool isRollback)
@@ -237,7 +237,7 @@ public static class PowerShellHelper
         }
 
         var b64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(raw));
-        sb.AppendLine($"$__cmd = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String('{b64}'))");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"$__cmd = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String('{b64}'))");
         sb.AppendLine("$__cmdExe = [System.IO.Path]::Combine([Environment]::GetFolderPath([Environment+SpecialFolder]::System), 'cmd.exe')");
         sb.AppendLine("$__psi = New-Object System.Diagnostics.ProcessStartInfo $__cmdExe, ('/d /c ' + $__cmd)");
         sb.AppendLine("$__psi.UseShellExecute = $false");

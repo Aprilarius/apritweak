@@ -17,7 +17,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\ApriTweaker.ico" />
-    <EmbeddedResource Include="Resources\Scripts\AchillesScript.cmd" />
+    <EmbeddedResource Include="Resources\Scripts\AchillesScript.cmd" Condition="'$(StoreBuild)' != 'true'" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ApriTweaker.Core\ApriTweaker.Core.csproj" />

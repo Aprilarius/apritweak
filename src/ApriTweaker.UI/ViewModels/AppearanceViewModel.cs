@@ -26,7 +26,8 @@ public sealed partial class SeedPresetViewModel : ObservableObject
 
 public sealed partial class AppearanceViewModel : ObservableObject
 {
-    public const string CurrentAppVersion = "2.1.0";
+    public static readonly string CurrentAppVersion =
+        typeof(AppearanceViewModel).Assembly.GetName().Version?.ToString(3) ?? "5.5.0";
 
     private readonly M3ThemeService _themeService;
     private readonly Action<string> _notify;
@@ -188,6 +189,14 @@ public sealed partial class AppearanceViewModel : ObservableObject
     {
         if (IsCheckingUpdates) return;
         var isEn = AppLocalization.CurrentLanguage == "en";
+
+        if (ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild)
+        {
+            UpdateStatusText = isEn
+                ? $"Updates are managed automatically by Microsoft Store (v{CurrentAppVersion})."
+                : $"Обновления управляются автоматически через Microsoft Store (v{CurrentAppVersion}).";
+            return;
+        }
 
         if (_updateChecker is null)
         {

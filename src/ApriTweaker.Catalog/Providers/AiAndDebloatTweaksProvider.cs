@@ -368,5 +368,71 @@ internal static class AiAndDebloatTweaksProvider
                 new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\Explorer", "NoUseStoreOpenWith", RegistryDataType.DWord, 1, null)
             ]
         };
+
+        yield return new TweakDefinition
+        {
+            Id = "ai-disable-gaming-copilot",
+            Title = "Отключить Gaming Copilot и фоновые панели Xbox Game Bar",
+            Description = "Отключает интеграцию Gaming Copilot / Nexus и стартовую панель Xbox Game Bar для снижения микрофризов в играх.",
+            Category = TweakCategory.AiAndDebloat,
+            Subcategory = "AI и Copilot",
+            RiskLevel = TweakRiskLevel.Safe,
+            Tags = ["gaming copilot", "game bar", "ai", "игры", "25h2"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\GameBar", "UseNexusForGameBarEnabled", RegistryDataType.DWord, 0, 1),
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\GameBar", "ShowStartupPanel", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "ai-disable-windows-backup-app",
+            Title = "Отключить навязчивые баннеры «Архивация Windows» (Windows Backup)",
+            Description = "Отключает политику запуска встроенного мастера резервного копирования в облако и сетевого бэкапа.",
+            Category = TweakCategory.AiAndDebloat,
+            Subcategory = "Очистка системы",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["backup", "архивация", "onedrive", "24h2"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\Backup\Client", "DisableBackupLauncher", RegistryDataType.DWord, 1, null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\Backup\Client", "DisableBackupToNetwork", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "ai-disable-edge-copilot-context",
+            Title = "Запретить Copilot в Edge читать содержимое открытых страниц",
+            Description = "Отключает политику CopilotPageContext в Microsoft Edge, запрещая передачу контекста веб-страниц в ИИ-ассистент.",
+            Category = TweakCategory.AiAndDebloat,
+            Subcategory = "AI и Copilot",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["edge", "copilot", "ai", "приватность"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Edge", "CopilotPageContext", RegistryDataType.DWord, 0, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "debloat-disable-edge-startup-boost",
+            Title = "Отключить фоновый режим Edge и ленту новой вкладки",
+            Description = "Запрещает Microsoft Edge работать в фоне после закрытия окна и скрывает рекламные блоки на новой вкладке.",
+            Category = TweakCategory.AiAndDebloat,
+            Subcategory = "Очистка системы",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["edge", "фон", "ram", "новая вкладка"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Edge", "EdgeCollectionsEnabled", RegistryDataType.DWord, 0, null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\Edge", "EdgeWorkspacesEnabled", RegistryDataType.DWord, 0, null)
+            ]
+        };
     }
 }

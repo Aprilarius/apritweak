@@ -31,7 +31,7 @@ public sealed class FullSafetyAuditTests : IDisposable
     public void Catalog_AllTweaks_HaveValidUniqueIds_Operations_And_DataTypes()
     {
         var tweaks = TweakCatalog.GetBuiltIn();
-        Assert.Equal(236, tweaks.Count);
+        Assert.Equal(ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild ? 257 : 260, tweaks.Count);
 
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var t in tweaks)
@@ -124,8 +124,11 @@ public sealed class FullSafetyAuditTests : IDisposable
         var hide3d = byId["ui-explorer-hide-3d-objects"];
         Assert.Equal(19045, hide3d.MaxWindowsBuild);
 
-        var zoneInfo = byId["privacy-disable-save-zone-info"];
-        Assert.Equal(TweakRiskLevel.Advanced, zoneInfo.RiskLevel);
+        if (!ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild)
+        {
+            var zoneInfo = byId["privacy-disable-save-zone-info"];
+            Assert.Equal(TweakRiskLevel.Advanced, zoneInfo.RiskLevel);
+        }
 
         var clickToDo = byId["ai-disable-click-to-do"];
         Assert.Equal(@"Software\Microsoft\Windows\Shell\ClickToDo", Assert.IsType<RegistryOperation>(clickToDo.Operations[0]).SubKey);

@@ -15,7 +15,7 @@
         <DockPanel Grid.Row="0" Margin="0,0,0,12">
             <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" MaxWidth="460" Margin="12,0,0,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,4,12,4">
-                    <TextBlock Text="{DynamicResource S_ShownCount}" Style="{StaticResource M3LabelMedium}" />
+                    <TextBlock Text="{DynamicResource S_ShownCount}" Style="{StaticResource M3LabelMedium}" Margin="0,0,3,0" />
                     <TextBlock Text="{Binding FilteredTweakItems.Count, Mode=OneWay}" Style="{StaticResource M3LabelMedium}" />
                 </StackPanel>
                 <Button Style="{StaticResource M3TextButton}"
@@ -96,7 +96,9 @@
                          Command="{Binding SetStateFilterCommand}" CommandParameter="{x:Static vm:StateFilterMode.DefaultOnly}" Margin="0,0,6,4" />
             <RadioButton GroupName="StateFilter" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_StateCustom}"
                          IsChecked="{Binding StateFilter, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:StateFilterMode.CustomOnly}, Mode=OneWay}"
-                         Command="{Binding SetStateFilterCommand}" CommandParameter="{x:Static vm:StateFilterMode.CustomOnly}" Margin="0,0,18,4" />
+                         Command="{Binding SetStateFilterCommand}" CommandParameter="{x:Static vm:StateFilterMode.CustomOnly}" Margin="0,0,10,4" />
+
+            <Border Width="1" Height="20" Background="{DynamicResource M3OutlineVariantBrush}" Margin="2,0,12,4" VerticalAlignment="Center" />
 
             <RadioButton GroupName="RiskFilter" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_RiskAll}"
                          IsChecked="{Binding SelectedRiskFilter, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Null}, Mode=OneWay}"
@@ -112,7 +114,9 @@
                          Command="{Binding SetRiskFilterCommand}" CommandParameter="{x:Static enums:TweakRiskLevel.Advanced}" Margin="0,0,6,4" />
             <RadioButton GroupName="RiskFilter" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_RiskExpert}"
                          IsChecked="{Binding SelectedRiskFilter, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static enums:TweakRiskLevel.Expert}, Mode=OneWay}"
-                         Command="{Binding SetRiskFilterCommand}" CommandParameter="{x:Static enums:TweakRiskLevel.Expert}" Margin="0,0,18,4" />
+                         Command="{Binding SetRiskFilterCommand}" CommandParameter="{x:Static enums:TweakRiskLevel.Expert}" Margin="0,0,10,4" />
+
+            <Border Width="1" Height="20" Background="{DynamicResource M3OutlineVariantBrush}" Margin="2,0,12,4" VerticalAlignment="Center" />
 
             <RadioButton GroupName="SortFilter" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_SortDefault}"
                          IsChecked="{Binding SortMode, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:TweakSortMode.Default}, Mode=OneWay}"
@@ -125,13 +129,23 @@
                          Command="{Binding SetSortModeCommand}" CommandParameter="{x:Static vm:TweakSortMode.SafeFirst}" Margin="0,0,6,4" />
             <RadioButton GroupName="SortFilter" Style="{StaticResource M3FilterChip}" Content="{DynamicResource S_SortAlpha}"
                          IsChecked="{Binding SortMode, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:TweakSortMode.Alphabetical}, Mode=OneWay}"
-                         Command="{Binding SetSortModeCommand}" CommandParameter="{x:Static vm:TweakSortMode.Alphabetical}" Margin="0,0,18,4" />
+                         Command="{Binding SetSortModeCommand}" CommandParameter="{x:Static vm:TweakSortMode.Alphabetical}" Margin="0,0,10,4" />
+
+            <Border Width="1" Height="20" Background="{DynamicResource M3OutlineVariantBrush}" Margin="2,0,12,4" VerticalAlignment="Center" />
 
             <ToggleButton Style="{StaticResource M3FilterToggleChip}"
-                          Margin="0,0,6,4"
+                          Margin="0,0,8,4"
                           IsChecked="{Binding OnlyFavorites, Mode=TwoWay}">
                 <TextBlock Text="{DynamicResource S_FavoritesChip}" />
             </ToggleButton>
+
+            <Button Style="{StaticResource M3TextButton}"
+                    Content="{DynamicResource S_ResetFilters}"
+                    Command="{Binding ResetFiltersCommand}"
+                    Visibility="{Binding HasActiveFilters, Converter={StaticResource BoolToVis}}"
+                    Padding="10,4"
+                    MinHeight="28"
+                    Margin="0,0,0,4" />
         </WrapPanel>
 
         <!-- Tweak Cards List + Empty State -->
@@ -141,14 +155,92 @@
                           Padding="0,0,6,16">
                 <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border>
+                            <Border ToolTipService.InitialShowDelay="260"
+                                    ToolTipService.ShowDuration="25000"
+                                    ToolTipService.BetweenShowDelay="80">
+                                <Border.ToolTip>
+                                    <ToolTip Padding="0" Background="Transparent" BorderThickness="0" HasDropShadow="True">
+                                        <Border Background="{DynamicResource M3SurfaceContainerHighBrush}"
+                                                BorderBrush="{DynamicResource M3OutlineBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="14"
+                                                Padding="14,12"
+                                                MaxWidth="440">
+                                            <StackPanel>
+                                                <DockPanel Margin="0,0,0,6">
+                                                    <Border DockPanel.Dock="Right"
+                                                            Background="{DynamicResource M3SurfaceContainerHighestBrush}"
+                                                            CornerRadius="6" Padding="7,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding RiskLevel, Converter={StaticResource RiskToLabel}}"
+                                                                   Style="{StaticResource M3RiskLabelStyle}" />
+                                                    </Border>
+                                                    <TextBlock Style="{StaticResource M3LabelSmall}"
+                                                               Foreground="{DynamicResource M3PrimaryBrush}"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               VerticalAlignment="Center">
+                                                        <Run Text="{Binding Subcategory, Mode=OneWay}" />
+                                                        <Run Text=" · " />
+                                                        <Run Text="{Binding Id, Mode=OneWay}" FontFamily="Consolas, monospace" />
+                                                    </TextBlock>
+                                                </DockPanel>
+
+                                                <TextBlock Text="{Binding Title}"
+                                                           Style="{StaticResource M3TitleSmall}"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Description}"
+                                                           Style="{StaticResource M3BodySmall}"
+                                                           Foreground="{DynamicResource M3OnSurfaceVariantBrush}"
+                                                           TextWrapping="Wrap"
+                                                           Margin="0,4,0,0" />
+
+                                                <Border Visibility="{Binding HasDetails, Converter={StaticResource BoolToVis}}"
+                                                        Background="{DynamicResource M3TertiaryContainerBrush}"
+                                                        CornerRadius="8" Padding="9,6" Margin="0,8,0,0">
+                                                    <TextBlock Text="{Binding DetailsText}"
+                                                               Style="{StaticResource M3BodySmall}"
+                                                               Foreground="{DynamicResource M3OnTertiaryContainerBrush}"
+                                                               TextWrapping="Wrap" />
+                                                </Border>
+
+                                                <TextBlock Text="{Binding HoverRiskExplanation}"
+                                                           Style="{StaticResource M3BodySmall}"
+                                                           Foreground="{DynamicResource M3OnSurfaceVariantBrush}"
+                                                           TextWrapping="Wrap"
+                                                           Margin="0,8,0,0" />
+                                                <TextBlock Text="{Binding HoverImpactSummary}"
+                                                           Style="{StaticResource M3LabelSmall}"
+                                                           Foreground="{DynamicResource M3SecondaryBrush}"
+                                                           TextWrapping="Wrap"
+                                                           Margin="0,4,0,0" />
+
+                                                <TextBlock Text="{DynamicResource S_HoverTargetsHeader}"
+                                                           Style="{StaticResource M3LabelSmall}"
+                                                           Foreground="{DynamicResource M3OnSurfaceVariantBrush}"
+                                                           Margin="0,8,0,4" />
+                                                <Border Background="{DynamicResource M3SurfaceContainerLowestBrush}"
+                                                        CornerRadius="8" Padding="9,6">
+                                                    <TextBlock Text="{Binding HoverTargetsText}"
+                                                               FontFamily="Consolas, Cascadia Mono, monospace"
+                                                               FontSize="10.8"
+                                                               Foreground="{DynamicResource M3OnSurfaceVariantBrush}"
+                                                               TextWrapping="Wrap" />
+                                                </Border>
+                                            </StackPanel>
+                                        </Border>
+                                    </ToolTip>
+                                </Border.ToolTip>
                                 <Border.Style>
                                     <Style TargetType="Border" BasedOn="{StaticResource M3CardBorder}">
-                                        <Setter Property="Margin" Value="0,0,0,10" />
+                                        <Setter Property="Padding" Value="14,9" />
+                                        <Setter Property="CornerRadius" Value="14" />
+                                        <Setter Property="Margin" Value="0,0,0,6" />
                                         <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource M3PrimaryBrush}" />
+                                            </Trigger>
                                             <DataTrigger Binding="{Binding DataContext.Appearance.CompactCards, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
-                                                <Setter Property="Padding" Value="14,10" />
-                                                <Setter Property="Margin" Value="0,0,0,6" />
+                                                <Setter Property="Padding" Value="12,6" />
+                                                <Setter Property="Margin" Value="0,0,0,4" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -160,35 +252,40 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
 
-                                        <StackPanel Margin="0,0,16,0">
-                                            <!-- Badges row -->
-                                            <WrapPanel Margin="0,0,0,6">
-                                                <Border Background="{DynamicResource M3SurfaceContainerHighBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,6,0">
-                                                    <TextBlock Text="{Binding Category, Converter={StaticResource CategoryToLabel}}" Style="{StaticResource M3LabelSmall}" />
-                                                </Border>
-                                                <Border Background="{DynamicResource M3SurfaceContainerHighBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,6,0">
+                                        <StackPanel Margin="0,0,14,0" VerticalAlignment="Center">
+                                            <!-- Compact Line 1: Title + Inline Risk/State/Impact Pills -->
+                                            <WrapPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}"
+                                                           Style="{StaticResource M3TitleSmall}"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0,0,8,2" />
+                                                <Border Background="{DynamicResource M3SurfaceContainerHighBrush}" CornerRadius="5" Padding="6,1" Margin="0,0,5,2" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding RiskLevel, Converter={StaticResource RiskToLabel}}"
-                                                               Style="{StaticResource M3RiskLabelStyle}" />
+                                                               Style="{StaticResource M3RiskLabelStyle}" FontSize="10.5" />
                                                 </Border>
-                                                <Border Background="{DynamicResource M3SurfaceContainerHighestBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,6,0">
-                                                    <TextBlock Text="{Binding State, Converter={StaticResource StateToLabel}}" Style="{StaticResource M3LabelSmall}" />
+                                                <Border Background="{DynamicResource M3SurfaceContainerHighestBrush}" CornerRadius="5" Padding="6,1" Margin="0,0,5,2" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding State, Converter={StaticResource StateToLabel}}" Style="{StaticResource M3LabelSmall}" FontSize="10.5" />
                                                 </Border>
                                                 <Border Visibility="{Binding RequiresAdmin, Converter={StaticResource BoolToVis}}"
-                                                        Background="{DynamicResource M3TertiaryContainerBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,6,0">
-                                                    <TextBlock Text="Admin" Foreground="{DynamicResource M3OnTertiaryContainerBrush}" Style="{StaticResource M3LabelSmall}" />
+                                                        Background="{DynamicResource M3TertiaryContainerBrush}" CornerRadius="5" Padding="6,1" Margin="0,0,5,2" VerticalAlignment="Center">
+                                                    <TextBlock Text="Admin" Foreground="{DynamicResource M3OnTertiaryContainerBrush}" Style="{StaticResource M3LabelSmall}" FontSize="10.5" />
                                                 </Border>
                                                 <Border Visibility="{Binding RequiresRestart, Converter={StaticResource BoolToVis}}"
-                                                        Background="{DynamicResource M3SecondaryContainerBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,6,0">
-                                                    <TextBlock Text="{DynamicResource S_RestartPcBadge}" Foreground="{DynamicResource M3OnSecondaryContainerBrush}" Style="{StaticResource M3LabelSmall}" />
+                                                        Background="{DynamicResource M3SecondaryContainerBrush}" CornerRadius="5" Padding="6,1" Margin="0,0,5,2" VerticalAlignment="Center">
+                                                    <TextBlock Text="{DynamicResource S_RestartPcBadge}" Foreground="{DynamicResource M3OnSecondaryContainerBrush}" Style="{StaticResource M3LabelSmall}" FontSize="10.5" />
                                                 </Border>
                                                 <Border Visibility="{Binding RequiresExplorerRestart, Converter={StaticResource BoolToVis}}"
-                                                        Background="{DynamicResource M3SecondaryContainerBrush}" CornerRadius="6" Padding="8,3">
-                                                    <TextBlock Text="{DynamicResource S_RestartExplorerBadge}" Foreground="{DynamicResource M3OnSecondaryContainerBrush}" Style="{StaticResource M3LabelSmall}" />
+                                                        Background="{DynamicResource M3SecondaryContainerBrush}" CornerRadius="5" Padding="6,1" Margin="0,0,5,2" VerticalAlignment="Center">
+                                                    <TextBlock Text="{DynamicResource S_RestartExplorerBadge}" Foreground="{DynamicResource M3OnSecondaryContainerBrush}" Style="{StaticResource M3LabelSmall}" FontSize="10.5" />
                                                 </Border>
                                             </WrapPanel>
 
-                                            <TextBlock Text="{Binding Title}" Style="{StaticResource M3TitleMedium}" />
-                                            <TextBlock Text="{Binding Description}" Style="{StaticResource M3BodyMedium}" Margin="0,4,0,0" />
+                                            <!-- Compact Line 2: Scannable Single-Line Description (Full info on hover) -->
+                                            <TextBlock Text="{Binding Description}"
+                                                       Style="{StaticResource M3BodySmall}"
+                                                       Foreground="{DynamicResource M3OnSurfaceVariantBrush}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Margin="0,2,0,0" />
                                         </StackPanel>
 
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal">
@@ -197,13 +294,13 @@
                                                       SelectedItem="{Binding SelectedChoice, Mode=TwoWay}"
                                                       DisplayMemberPath="Label"
                                                       IsEnabled="{Binding CanToggle}"
-                                                      MinWidth="175"
-                                                      Margin="0,0,8,0"
+                                                      MinWidth="165"
+                                                      Margin="0,0,6,0"
                                                       VerticalAlignment="Center" />
                                             <Button Content="{Binding FavoriteGlyph}"
                                                     ToolTip="{DynamicResource S_FavoritesTooltip}"
                                                     Command="{Binding ToggleFavoriteCommand}"
-                                                    Margin="0,0,4,0">
+                                                    Margin="0,0,2,0">
                                                 <Button.Style>
                                                     <Style TargetType="Button" BasedOn="{StaticResource M3IconButton}">
                                                         <Style.Triggers>
@@ -219,11 +316,13 @@
                                                     Visibility="{Binding CanRevert, Converter={StaticResource BoolToVis}}"
                                                     IsEnabled="{Binding CanToggle}"
                                                     Command="{Binding RevertCommand}"
-                                                    Margin="0,0,8,0" />
+                                                    Padding="8,4"
+                                                    Margin="0,0,4,0" />
                                             <Button Style="{StaticResource M3TextButton}"
                                                     Content="{DynamicResource S_BtnDetails}"
                                                     Command="{Binding ToggleDetailsCommand}"
-                                                    Margin="0,0,10,0" />
+                                                    Padding="8,4"
+                                                    Margin="0,0,8,0" />
                                             <ToggleButton Style="{StaticResource M3SwitchStyle}"
                                                           IsChecked="{Binding IsApplied, Mode=OneWay}"
                                                           IsEnabled="{Binding CanToggle}"
@@ -236,11 +335,11 @@
                                     <Border Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}"
                                             Background="{DynamicResource M3SurfaceContainerLowestBrush}"
                                             CornerRadius="10"
-                                            Padding="12"
-                                            Margin="0,12,0,0">
+                                            Padding="10,8"
+                                            Margin="0,8,0,0">
                                         <TextBlock Text="{Binding TechnicalTargetsSummary}"
                                                    FontFamily="Consolas, Cascadia Mono, monospace"
-                                                   FontSize="11.5"
+                                                   FontSize="11"
                                                    Foreground="{DynamicResource M3OnSurfaceVariantBrush}"
                                                    TextWrapping="Wrap" />
                                     </Border>

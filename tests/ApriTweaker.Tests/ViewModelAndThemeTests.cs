@@ -371,6 +371,10 @@ public sealed class ViewModelAndThemeTests : IDisposable
         {
             foreach (var section in Enum.GetValues<NavSection>())
             {
+                if (ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild && section == NavSection.DefenderSettings)
+                {
+                    continue;
+                }
                 vm.NavigateCommand.Execute(section);
                 Assert.Equal(section, vm.ActiveSection);
             }
@@ -1177,6 +1181,8 @@ public sealed class ViewModelAndThemeTests : IDisposable
     [Fact]
     public async Task GitHubUpdateCheckService_ParsesReleaseJson_Handles404_AndDetectsNewerVersionAsync()
     {
+        if (ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild) return;
+
         var handler = new StubHttpMessageHandler(url =>
         {
             if (url.Contains("missing", StringComparison.OrdinalIgnoreCase))
@@ -1250,9 +1256,17 @@ public sealed class ViewModelAndThemeTests : IDisposable
 
         await vm.InitializeAsync();
         await vm.Appearance.CheckUpdatesCommand.ExecuteAsync(null);
-        Assert.True(vm.Appearance.HasUpdateReleaseUrl);
-        Assert.True(vm.Appearance.HasUpdateReleaseNotes);
-        Assert.Contains("2.2.0", vm.Appearance.UpdateStatusText);
+        if (ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild)
+        {
+            Assert.False(vm.Appearance.HasUpdateReleaseUrl);
+            Assert.Contains("Microsoft Store", vm.Appearance.UpdateStatusText);
+        }
+        else
+        {
+            Assert.True(vm.Appearance.HasUpdateReleaseUrl);
+            Assert.True(vm.Appearance.HasUpdateReleaseNotes);
+            Assert.Contains("2.2.0", vm.Appearance.UpdateStatusText);
+        }
 
         var expertItem = vm.AllTweakItems.First(t => t.RiskLevel == TweakRiskLevel.Expert);
         await expertItem.ToggleCommand.ExecuteAsync(true);
@@ -1477,14 +1491,17 @@ public sealed class ViewModelAndThemeTests : IDisposable
             AppLocalization.ApplyLanguage(prevLang);
         }
 
-        var maliciousHandler = new StubHttpMessageHandler(_ => new System.Net.Http.HttpResponseMessage(System.Net.HttpStatusCode.OK)
+        if (!ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild)
         {
-            Content = new System.Net.Http.StringContent("""{"tag_name":"v9.9.9","html_url":"https://evil.example/payload","body":"notes"}""")
-        });
-        using var updater = new GitHubUpdateCheckService(maliciousHandler, "https://api.github.com/repos/Aprilarius/apritweak/releases/latest");
-        var rel = await updater.CheckLatestReleaseAsync("2.0.0");
-        Assert.True(rel.IsUpdateAvailable);
-        Assert.Equal(string.Empty, rel.ReleaseUrl);
+            var maliciousHandler = new StubHttpMessageHandler(_ => new System.Net.Http.HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new System.Net.Http.StringContent("""{"tag_name":"v9.9.9","html_url":"https://evil.example/payload","body":"notes"}""")
+            });
+            using var updater = new GitHubUpdateCheckService(maliciousHandler, "https://api.github.com/repos/Aprilarius/apritweak/releases/latest");
+            var rel = await updater.CheckLatestReleaseAsync("2.0.0");
+            Assert.True(rel.IsUpdateAvailable);
+            Assert.Equal(string.Empty, rel.ReleaseUrl);
+        }
 
         var customDir = Path.Combine(_tempRoot, "CustomAutoDetectCheck");
         Directory.CreateDirectory(customDir);

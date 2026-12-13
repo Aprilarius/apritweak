@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace ApriTweaker.Core.Models;
 
 public sealed record NetworkPortEntry(
@@ -54,7 +56,7 @@ public sealed record DriverPackageInfo(
     DateOnly? DriverDate,
     bool IsOutdatedDuplicate)
 {
-    public string DateDisplay => DriverDate?.ToString("yyyy-MM-dd") ?? "—";
+    public string DateDisplay => DriverDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "—";
 }
 
 public sealed record CrashEventEntry(
@@ -65,7 +67,7 @@ public sealed record CrashEventEntry(
     string ProviderName,
     string Message)
 {
-    public string TimestampDisplay => Timestamp.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+    public string TimestampDisplay => Timestamp.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
 }
 
 public sealed record MinidumpInfo(
@@ -74,8 +76,74 @@ public sealed record MinidumpInfo(
     DateTimeOffset CreatedAt,
     long SizeBytes)
 {
-    public string CreatedDisplay => CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+    public string CreatedDisplay => CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
     public string SizeDisplay => SizeBytes >= 1024 * 1024
         ? $"{SizeBytes / (1024d * 1024d):F2} MB"
         : $"{Math.Max(1, SizeBytes / 1024d):F0} KB";
+}
+
+public sealed record WingetUpgradeItem(
+    string Id,
+    string Name,
+    string CurrentVersion,
+    string AvailableVersion,
+    string Source = "winget")
+{
+    public string VersionTransition => $"{CurrentVersion} → {AvailableVersion}";
+}
+
+public sealed record RegistryLockItem(
+    string Id,
+    string TitleRu,
+    string TitleEn,
+    ApriTweaker.Core.Enums.RegistryHiveKind Hive,
+    string SubKey,
+    string ValueName,
+    bool IsLocked);
+
+public sealed record ContextMenuEntry(
+    string Name,
+    string Scope,
+    string Kind,
+    ApriTweaker.Core.Enums.RegistryHiveKind Hive,
+    string RegistryPath,
+    string ClsidOrCommand,
+    bool IsEnabled)
+{
+    public string StatusBadge => IsEnabled ? "ON" : "OFF";
+}
+
+public sealed record DiskFolderEntry(
+    string FullPath,
+    string Name,
+    long SizeBytes,
+    double PercentOfRoot,
+    int FileCount)
+{
+    public string SizeDisplay => SizeBytes >= 1024L * 1024 * 1024
+        ? $"{SizeBytes / (1024d * 1024 * 1024):F2} GB"
+        : SizeBytes >= 1024L * 1024
+            ? $"{SizeBytes / (1024d * 1024):F1} MB"
+            : $"{Math.Max(1, SizeBytes / 1024d):F0} KB";
+}
+
+public sealed record BatteryHealthReport(
+    bool HasBattery,
+    string DeviceName,
+    int DesignCapacityMwh,
+    int FullChargeCapacityMwh,
+    double WearPercent,
+    int CycleCount)
+{
+    public double HealthPercent => HasBattery ? Math.Clamp(100d - WearPercent, 0d, 100d) : 0d;
+}
+
+public sealed record PciMsiDevice(
+    string DeviceName,
+    string Category,
+    string InstanceId,
+    string RegistrySubKey,
+    bool MsiSupported)
+{
+    public string MsiStatusLabel => MsiSupported ? "MSI: ON" : "MSI: OFF";
 }

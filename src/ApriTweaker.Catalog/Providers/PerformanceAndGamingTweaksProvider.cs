@@ -589,5 +589,77 @@ internal static class PerformanceAndGamingTweaksProvider
                 new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters", "EnableSuperfetch", RegistryDataType.DWord, 0, null)
             ]
         };
+
+        yield return new TweakDefinition
+        {
+            Id = "perf-enable-windowed-games-opt",
+            Title = "Включить оптимизацию для игр в окне (Flip Model / Auto HDR)",
+            Description = "Активирует SwapEffectUpgradeEnable=1 для снижения задержки ввода и улучшения фреймтайма в DirectX 10/11 играх в оконном режиме без рамки.",
+            Category = TweakCategory.Performance,
+            Subcategory = "Игры и графика",
+            RiskLevel = TweakRiskLevel.Safe,
+            MinWindowsBuild = 22621,
+            Tags = ["игры", "flip model", "windowed", "directx", "latency"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\DirectX\UserGpuPreferences", "DirectXUserGlobalSettings", RegistryDataType.String, "SwapEffectUpgradeEnable=1;", null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "perf-disable-gameinput-telemetry",
+            Title = "Отключить фоновый хук GameBar PresenceWriter",
+            Description = "Отключает активацию компонента PresenceWriter, который периодически запускается в фоне при старте игр.",
+            Category = TweakCategory.Performance,
+            Subcategory = "Игры и графика",
+            RiskLevel = TweakRiskLevel.Advanced,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["gamebar", "presencewriter", "игры", "задержка"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\WindowsRuntime\ActivatableClassId\Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter", "ActivationType", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "perf-disable-gpu-preemption",
+            Title = "Отключить энергосберегающее вытеснение GPU (EnablePreemption = 0)",
+            Description = "Отключает принудительное вытеснение задач видеокарты планировщиком Windows для более ровного 1% Low FPS.",
+            Details = "Продвинутый твик: на некоторых ноутбуках и старых драйверах может вызывать микролаги рабочего стола; при необходимости легко откатывается.",
+            Category = TweakCategory.Performance,
+            Subcategory = "Игры и графика",
+            RiskLevel = TweakRiskLevel.Advanced,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresRestart,
+            Tags = ["gpu", "preemption", "fps", "игры", "видеокарта"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler", "EnablePreemption", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "perf-disable-dynamic-tick",
+            Title = "Отключить Dynamic Tick ядра Windows (bcdedit)",
+            Description = "Фиксирует системный таймер ядра (disabledynamictick yes) для более стабильного фреймтайма в соревновательных играх.",
+            Details = "Экспертный твик для настольных игровых ПК: слегка повышает энергопотребление в простое, не рекомендуется для ноутбуков от батареи.",
+            Category = TweakCategory.Performance,
+            Subcategory = "Игры и графика",
+            RiskLevel = TweakRiskLevel.Expert,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresRestart,
+            ExcludeFromStore = true,
+            Tags = ["bcdedit", "dynamic tick", "таймер", "игры", "latency"],
+            Operations =
+            [
+                new CommandOperation(
+                    ApplyCommand: "bcdedit /set disabledynamictick yes",
+                    RevertCommand: "bcdedit /deletevalue disabledynamictick",
+                    DetectCommand: "bcdedit /enum {current}",
+                    ExpectedAppliedOutput: "disabledynamictick",
+                    UsePowerShell: false)
+            ]
+        };
     }
 }

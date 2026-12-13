@@ -415,11 +415,14 @@ public sealed class Round4HardeningTests : IDisposable
 
         Assert.Equal(["1", "2", "3", "4"], vm.VisibleActions.Select(a => a.KeyCode).ToArray());
 
-        var defaultScript = vm.BuildConfiguredScript(enableViewBlock: false);
-        Assert.Contains("::Set ViewBlock=1", defaultScript);
+        if (!ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild)
+        {
+            var defaultScript = vm.BuildConfiguredScript(enableViewBlock: false);
+            Assert.Contains("::Set ViewBlock=1", defaultScript);
 
-        var fullScript = vm.BuildConfiguredScript(enableViewBlock: true);
-        Assert.Contains("\r\nset ViewBlock=1\r\n", fullScript);
+            var fullScript = vm.BuildConfiguredScript(enableViewBlock: true);
+            Assert.Contains("\r\nset ViewBlock=1\r\n", fullScript);
+        }
 
         vm.DefendnotAvName = "Custom AV";
         vm.DefendnotSilent = true;
@@ -451,7 +454,9 @@ public sealed class Round4HardeningTests : IDisposable
         var runner = new QueueCommandRunner();
 
         var wu = new WindowsUpdateViewModel(registry, services, runner, (_, _, _) => { });
-        Assert.Equal(6, wu.Policies.Count);
+        Assert.Equal(7, wu.Policies.Count);
+        Assert.Contains(wu.Policies, p => p.Id == "exclude-drivers");
+        Assert.Contains(wu.Policies, p => p.Id == "disable-driver-auto-search");
 
         await wu.PauseUpdatesDaysCommand.ExecuteAsync("365");
         var expiry = registry.ReadValue(RegistryHiveKind.LocalMachine, RegistryBitness.Registry64, @"SOFTWARE\Microsoft\WindowsUpdate\UX\Settings", "PauseUpdatesExpiryTime");
@@ -460,13 +465,16 @@ public sealed class Round4HardeningTests : IDisposable
         await wu.ClearPauseCommand.ExecuteAsync(null);
         Assert.False(registry.ReadValue(RegistryHiveKind.LocalMachine, RegistryBitness.Registry64, @"SOFTWARE\Microsoft\WindowsUpdate\UX\Settings", "PauseUpdatesExpiryTime").Exists);
 
-        await wu.DisableUpdatesCompletelyCommand.ExecuteAsync(null);
-        Assert.Equal(ServiceStartModeValue.Disabled, services.GetStartMode("wuauserv"));
-        Assert.Equal(1, registry.ReadValue(RegistryHiveKind.LocalMachine, RegistryBitness.Registry64, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoUpdate").Value);
+        if (!ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild)
+        {
+            await wu.DisableUpdatesCompletelyCommand.ExecuteAsync(null);
+            Assert.Equal(ServiceStartModeValue.Disabled, services.GetStartMode("wuauserv"));
+            Assert.Equal(1, registry.ReadValue(RegistryHiveKind.LocalMachine, RegistryBitness.Registry64, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoUpdate").Value);
 
-        await wu.EnableUpdatesDefaultCommand.ExecuteAsync(null);
-        Assert.Equal(ServiceStartModeValue.Manual, services.GetStartMode("wuauserv"));
-        Assert.False(registry.ReadValue(RegistryHiveKind.LocalMachine, RegistryBitness.Registry64, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoUpdate").Exists);
+            await wu.EnableUpdatesDefaultCommand.ExecuteAsync(null);
+            Assert.Equal(ServiceStartModeValue.Manual, services.GetStartMode("wuauserv"));
+            Assert.False(registry.ReadValue(RegistryHiveKind.LocalMachine, RegistryBitness.Registry64, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoUpdate").Exists);
+        }
     }
 
     [Fact]
@@ -526,7 +534,7 @@ public sealed class Round4HardeningTests : IDisposable
         var wu = new WindowsUpdateViewModel(registry, services, runner, (msg, _, _) => lastSnackbar = msg);
         await wu.StopUpdateServicesCommand.ExecuteAsync(null);
         Assert.NotNull(lastSnackbar);
-        Assert.Contains("Access is denied", lastSnackbar);
+        Assert.Contains(ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild ? "Store" : "Access is denied", lastSnackbar);
 
         // 3. CustomTweakLoader supports Base64 Binary values
         var b64Dir = Path.Combine(_tempRoot, "custom-b64");

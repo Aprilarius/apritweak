@@ -62,24 +62,44 @@
                         </WrapPanel>
                     </StackPanel>
 
-                    <Border Grid.Column="1"
-                            Background="{DynamicResource M3SurfaceContainerLowestBrush}"
-                            CornerRadius="20"
-                            Padding="20,16"
+                    <Button Grid.Column="1"
+                            Command="{Binding OpenAppliedTweaksCommand}"
+                            ToolTip="{DynamicResource S_DashboardClickAppliedHint}"
+                            Cursor="Hand"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="0"
                             VerticalAlignment="Center"
                             Margin="20,0,0,0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{DynamicResource M3SurfaceContainerLowestBrush}"
+                                        BorderBrush="{DynamicResource M3OutlineVariantBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="20"
+                                        Padding="22,16"
+                                        MinWidth="148">
+                                    <ContentPresenter />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
                         <StackPanel HorizontalAlignment="Center">
                             <TextBlock Text="{Binding AppliedCount}"
                                        Style="{StaticResource M3DisplaySmall}"
                                        Foreground="{DynamicResource M3PrimaryBrush}"
                                        HorizontalAlignment="Center" />
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                <TextBlock Text="{DynamicResource S_StatOf}" Style="{StaticResource M3LabelMedium}" />
+                                <TextBlock Text="{DynamicResource S_StatOf}" Style="{StaticResource M3LabelMedium}" Margin="0,0,3,0" />
                                 <TextBlock Text="{Binding TotalCount, Mode=OneWay}" Style="{StaticResource M3LabelMedium}" />
-                                <TextBlock Text="{DynamicResource S_StatApplied}" Style="{StaticResource M3LabelMedium}" />
+                                <TextBlock Text="{DynamicResource S_StatApplied}" Style="{StaticResource M3LabelMedium}" Margin="3,0,0,0" />
                             </StackPanel>
+                            <ProgressBar Value="{Binding AppliedPercent, Mode=OneWay}"
+                                         Maximum="100"
+                                         Height="4"
+                                         Width="104"
+                                         Margin="0,10,0,0" />
                         </StackPanel>
-                    </Border>
+                    </Button>
                 </Grid>
             </Border>
 
@@ -131,7 +151,7 @@
                             <Run Text=")" />
                         </TextBlock>
                         <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Opacity="0.85">
-                            <TextBlock Text="{DynamicResource S_UptimePrefix}" Style="{StaticResource M3BodySmall}" />
+                            <TextBlock Text="{DynamicResource S_UptimePrefix}" Style="{StaticResource M3BodySmall}" Margin="0,0,3,0" />
                             <TextBlock Text="{Binding SystemInfo.UptimeDisplay, Mode=OneWay, Converter={StaticResource SystemLabelConv}}" Style="{StaticResource M3BodySmall}" />
                         </StackPanel>
                     </StackPanel>
@@ -150,9 +170,9 @@
                         <TextBlock Text="{DynamicResource S_CardMemDisk}" Style="{StaticResource M3LabelSmall}" Foreground="{DynamicResource M3TertiaryBrush}" />
                         <StackPanel Orientation="Horizontal" Margin="0,6,0,4">
                             <TextBlock Text="{Binding SystemInfo.AvailableRamGb, Mode=OneWay}" Style="{StaticResource M3TitleSmall}" />
-                            <TextBlock Text=" / " Style="{StaticResource M3TitleSmall}" />
+                            <TextBlock Text="/" Style="{StaticResource M3TitleSmall}" Margin="4,0" />
                             <TextBlock Text="{Binding SystemInfo.TotalRamGb, Mode=OneWay}" Style="{StaticResource M3TitleSmall}" />
-                            <TextBlock Text="{DynamicResource S_GbFreeSuffix}" Style="{StaticResource M3TitleSmall}" />
+                            <TextBlock Text="{DynamicResource S_GbFreeSuffix}" Style="{StaticResource M3TitleSmall}" Margin="4,0,0,0" />
                         </StackPanel>
                         <ProgressBar Value="{Binding SystemInfo.RamUsagePercent, Mode=OneWay}" Maximum="100" Height="4" Margin="0,0,0,8" />
                         <TextBlock Text="{Binding SystemInfo.SystemDriveSummary, Converter={StaticResource SystemLabelConv}}" Style="{StaticResource M3BodySmall}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SystemInfo.SystemDriveSummary, Converter={StaticResource SystemLabelConv}}" Margin="0,0,0,4" />

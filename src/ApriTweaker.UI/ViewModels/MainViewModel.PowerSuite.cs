@@ -366,7 +366,7 @@ public sealed partial class MainViewModel
     [ObservableProperty]
     private CommandPaletteItem? _selectedPaletteItem;
 
-    public ObservableCollection<CommandPaletteItem> FilteredPaletteItems { get; } = [];
+    public BulkObservableCollection<CommandPaletteItem> FilteredPaletteItems { get; } = [];
     private List<CommandPaletteItem> _allPaletteItems = [];
     private (string Lang, int TweakCount, int PresetCount) _paletteCacheKey;
 
@@ -429,7 +429,10 @@ public sealed partial class MainViewModel
         AddNav("Сеть и DNS", "Network & DNS", "dns hosts ports firewall ping", NavSection.NetworkDns);
         AddNav("Утилиты", "Toolbox", "sfc dism cleaner startup services tasks drivers bsod", NavSection.Toolbox);
         AddNav("Бэкапы и история", "Backups & History", "restore revert audit", NavSection.Backups);
-        AddNav("Защитник Windows", "Windows Defender", "achilles defendnot defender", NavSection.DefenderSettings);
+        if (!AppBuildInfo.IsStoreBuild)
+        {
+            AddNav("Защитник Windows", "Windows Defender", "achilles defendnot defender", NavSection.DefenderSettings);
+        }
         AddNav("Обновления Windows", "Windows Update", "wu pause wuauserv", NavSection.WindowsUpdate);
         AddNav("Тема M3", "Appearance", "theme dark light accent language", NavSection.Appearance);
 
@@ -448,6 +451,9 @@ public sealed partial class MainViewModel
         AddTool("Планировщик задач", "Scheduled Tasks Inspector", "tasks scheduler telemetry", () => { NavigateCommand.Execute(NavSection.Toolbox); Toolbox.SelectTabCommand.Execute(ToolboxTab.ScheduledTasks); });
         AddTool("Менеджер и бэкап драйверов", "Driver Store Manager & Backup", "pnputil drivers oem inf backup", () => { NavigateCommand.Execute(NavSection.Toolbox); Toolbox.SelectTabCommand.Execute(ToolboxTab.Drivers); });
         AddTool("Сбои и дампы BSOD", "Crash Events & Minidump Viewer", "bsod crash event log minidump", () => { NavigateCommand.Execute(NavSection.Toolbox); Toolbox.SelectTabCommand.Execute(ToolboxTab.EventLogs); });
+        AddTool("Менеджер контекстного меню ПКМ", "Context Menu Manager (Shell/ShellEx)", "context menu shell shellex right click", () => { NavigateCommand.Execute(NavSection.Toolbox); Toolbox.SelectTabCommand.Execute(ToolboxTab.ContextMenu); });
+        AddTool("Анализатор места на диске", "Disk Space Analyzer", "disk space folders size storage", () => { NavigateCommand.Execute(NavSection.Toolbox); Toolbox.SelectTabCommand.Execute(ToolboxTab.DiskAnalyzer); });
+        AddTool("Здоровье батареи и PCIe MSI-Mode", "Battery Health & PCIe MSI-Mode", "battery wear cycle msi mode gpu pci", () => { NavigateCommand.Execute(NavSection.Toolbox); Toolbox.SelectTabCommand.Execute(ToolboxTab.Hardware); });
         AddTool("Конструктор кастомных твиков", "Custom Tweak Studio", "create custom json tweak builder", () => { NavigateCommand.Execute(NavSection.Tweaks); OpenCustomTweakStudioCommand.Execute(null); });
         AddTool("Экспорт Deployment-скрипта (Твики + Winget)", "Export Deployment Script (Tweaks + Winget)", "deploy ps1 winget export", () => _ = ExportDeploymentScriptAsync());
 
@@ -487,7 +493,6 @@ public sealed partial class MainViewModel
     public void FilterCommandPalette()
     {
         var q = (CommandPaletteQuery ?? string.Empty).Trim();
-        FilteredPaletteItems.Clear();
 
         IEnumerable<CommandPaletteItem> matches = string.IsNullOrEmpty(q)
             ? _allPaletteItems.Where(i => i.Kind != CommandPaletteItemKind.Tweak).Take(20)
@@ -495,11 +500,7 @@ public sealed partial class MainViewModel
                 i.Title.Contains(q, StringComparison.OrdinalIgnoreCase)
                 || i.SearchKeywords.Contains(q, StringComparison.OrdinalIgnoreCase)).Take(30);
 
-        foreach (var m in matches)
-        {
-            FilteredPaletteItems.Add(m);
-        }
-
+        FilteredPaletteItems.ReplaceAll(matches);
         SelectedPaletteItem = FilteredPaletteItems.FirstOrDefault();
     }
 }

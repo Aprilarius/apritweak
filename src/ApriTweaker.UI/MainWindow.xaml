@@ -62,7 +62,16 @@
                                    VerticalAlignment="Center" />
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="ApriTweaker" Style="{StaticResource M3TitleMedium}" />
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="ApriTweaker" Style="{StaticResource M3TitleMedium}" />
+                            <Border Background="{DynamicResource M3SurfaceContainerHighBrush}"
+                                    CornerRadius="8" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding AppVersionLabel, Mode=OneWay}"
+                                           FontFamily="Consolas, monospace"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                            </Border>
+                        </StackPanel>
                         <TextBlock Text="{DynamicResource S_AppSubtitle}" Style="{StaticResource M3LabelSmall}" />
                     </StackPanel>
 
@@ -129,17 +138,38 @@
                                      FontSize="13.5"
                                      VerticalContentAlignment="Center" />
                         </Grid>
-                        <Button Grid.Column="2"
-                                Style="{StaticResource M3IconButton}"
-                                Width="28" Height="28"
-                                Content="&#xE711;"
-                                Visibility="{Binding SearchQuery, Converter={StaticResource StringToVis}}"
-                                Command="{Binding ClearSearchCommand}" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource M3TextButton}"
+                                    Content="Ctrl+K"
+                                    ToolTip="{DynamicResource S_TooltipCommandPalette}"
+                                    Command="{Binding OpenCommandPaletteCommand}"
+                                    Visibility="{Binding SearchQuery, Converter={StaticResource StringToVis}, ConverterParameter=invert, FallbackValue=Visible}"
+                                    FontFamily="Consolas, monospace"
+                                    FontSize="11"
+                                    Padding="8,2"
+                                    MinHeight="24"
+                                    Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                            <Button Style="{StaticResource M3IconButton}"
+                                    Width="28" Height="28"
+                                    Content="&#xE711;"
+                                    Visibility="{Binding SearchQuery, Converter={StaticResource StringToVis}}"
+                                    Command="{Binding ClearSearchCommand}" />
+                        </StackPanel>
                     </Grid>
                 </Border>
 
                 <!-- Right Actions & Window Chrome Buttons -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource M3TextButton}"
+                            ToolTip="{DynamicResource S_TooltipLanguage}"
+                            Content="{Binding LanguageShortCode}"
+                            Command="{Binding ToggleLanguageCommand}"
+                            FontFamily="Consolas, monospace"
+                            FontWeight="SemiBold"
+                            FontSize="12"
+                            Padding="10,4"
+                            MinHeight="30"
+                            Margin="0,0,4,0" />
                     <Button Style="{StaticResource M3IconButton}"
                             ToolTip="{DynamicResource S_TooltipTheme}"
                             Content="&#xE793;"
@@ -185,6 +215,7 @@
                                      IsChecked="{Binding ActiveSection, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:NavSection.Backups}, Mode=OneWay}"
                                      Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavSection.Backups}" />
                         <RadioButton Style="{StaticResource M3NavRailItem}" Tag="&#xE83D;" Content="{DynamicResource S_NavDefenderSettings}"
+                                     Visibility="{Binding ShowDefenderSection, Converter={StaticResource BoolToVis}}"
                                      IsChecked="{Binding ActiveSection, Converter={StaticResource EqualsToBool}, ConverterParameter={x:Static vm:NavSection.DefenderSettings}, Mode=OneWay}"
                                      Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavSection.DefenderSettings}" />
                         <RadioButton Style="{StaticResource M3NavRailItem}" Tag="&#xE777;" Content="{DynamicResource S_NavWindowsUpdate}"

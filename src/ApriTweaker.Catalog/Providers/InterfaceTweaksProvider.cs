@@ -1104,5 +1104,105 @@ internal static class InterfaceTweaksProvider
                 new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows Photo Viewer\Capabilities\FileAssociations", ".jfif", RegistryDataType.String, "PhotoViewer.FileAssoc.Tiff", null)
             ]
         };
+
+        yield return new TweakDefinition
+        {
+            Id = "ui-context-add-take-ownership",
+            Title = "Добавить «Стать владельцем (Admin)» в контекстное меню файлов",
+            Description = "Добавляет удобный пункт ПКМ для быстрого получения прав владельца на защищённые файлы через takeown и icacls.",
+            Details = "Продвинутый админ-инструмент: не применяйте на системные каталоги C:\\Windows или C:\\Program Files\\WindowsApps.",
+            Category = TweakCategory.Interface,
+            Subcategory = "Контекстное меню",
+            RiskLevel = TweakRiskLevel.Advanced,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresExplorerRestart,
+            ExcludeFromStore = true,
+            Tags = ["take ownership", "владелец", "пкм", "контекстное меню", "админ"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Classes\*\shell\ApriTakeOwnership", "MUIVerb", RegistryDataType.String, "Стать владельцем (Admin)", null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Classes\*\shell\ApriTakeOwnership", "HasLUAShield", RegistryDataType.String, "", null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Classes\*\shell\ApriTakeOwnership\command", "", RegistryDataType.String, "cmd.exe /c takeown /f \"%1\" && icacls \"%1\" /grant *S-1-5-32-544:F", null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "ui-explorer-show-enc-colors",
+            Title = "Подсвечивать сжатые и зашифрованные файлы NTFS цветом",
+            Description = "Отображает сжатые файлы NTFS синим цветом, а зашифрованные EFS — зелёным прямо в Проводнике.",
+            Category = TweakCategory.Interface,
+            Subcategory = "Проводник",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["ntfs", "проводник", "цвета", "сжатие"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowCompColor", RegistryDataType.DWord, 1, 0)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "ui-disable-low-disk-warning",
+            Title = "Отключить уведомления «Недостаточно места на диске»",
+            Description = "Убирает повторяющиеся системные предупреждения о заполнении диска в Проводнике.",
+            Category = TweakCategory.Interface,
+            Subcategory = "Уведомления и рабочий стол",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["диск", "уведомления", "место", "проводник"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", "NoLowDiskSpaceChecks", RegistryDataType.DWord, 1, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "ui-enable-classic-volume-mixer",
+            Title = "Включить классический регулятор громкости в трее",
+            Description = "Возвращает вертикальный классический ползунок громкости Windows (EnableMtcUvc = 0).",
+            Category = TweakCategory.Interface,
+            Subcategory = "Панель задач",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin | TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["звук", "громкость", "микшер", "классика"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\MTCUVC", "EnableMtcUvc", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "ui-disable-aero-peek",
+            Title = "Отключить предпросмотр рабочего стола Aero Peek",
+            Description = "Отключает прозрачный предпросмотр рабочего стола при наведении на правый угол панели задач.",
+            Category = TweakCategory.Interface,
+            Subcategory = "Панель задач",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["aero peek", "dwm", "панель задач", "анимации"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\DWM", "EnableAeroPeek", RegistryDataType.DWord, 0, 1)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "ui-explorer-disable-recent-docs-history",
+            Title = "Не сохранять историю недавно открытых документов",
+            Description = "Запрещает Windows вести журнал недавно открытых файлов и документов (NoRecentDocsHistory = 1).",
+            Category = TweakCategory.Interface,
+            Subcategory = "Проводник",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            Tags = ["история", "документы", "приватность", "проводник"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", "NoRecentDocsHistory", RegistryDataType.DWord, 1, null)
+            ]
+        };
     }
 }

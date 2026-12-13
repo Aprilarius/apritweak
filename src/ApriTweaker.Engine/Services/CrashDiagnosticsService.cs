@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using ApriTweaker.Core.Interfaces;
@@ -114,11 +115,11 @@ public sealed class CrashDiagnosticsService : ICrashDiagnosticsService
     {
         var sb = new StringBuilder();
         sb.AppendLine("=== ApriTweaker Crash & Event Diagnostic Report ===");
-        sb.AppendLine($"Generated: {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"Generated: {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}");
         sb.AppendLine();
 
         var dumpList = dumps.ToList();
-        sb.AppendLine($"--- Minidump Files ({dumpList.Count}) ---");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"--- Minidump Files ({dumpList.Count}) ---");
         if (dumpList.Count == 0)
         {
             sb.AppendLine("No .dmp files found.");
@@ -127,19 +128,19 @@ public sealed class CrashDiagnosticsService : ICrashDiagnosticsService
         {
             foreach (var d in dumpList)
             {
-                sb.AppendLine($"[{d.CreatedDisplay}] {d.FileName} ({d.SizeDisplay}) — {d.FullPath}");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"[{d.CreatedDisplay}] {d.FileName} ({d.SizeDisplay}) — {d.FullPath}");
             }
         }
 
         sb.AppendLine();
         var eventList = events.ToList();
-        sb.AppendLine($"--- Recent Critical & Error Events ({eventList.Count}) ---");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"--- Recent Critical & Error Events ({eventList.Count}) ---");
         foreach (var e in eventList)
         {
-            sb.AppendLine($"[{e.TimestampDisplay}] [{e.LogName}/{e.Level}] EventID={e.EventId} Source={e.ProviderName}");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"[{e.TimestampDisplay}] [{e.LogName}/{e.Level}] EventID={e.EventId} Source={e.ProviderName}");
             if (!string.IsNullOrWhiteSpace(e.Message))
             {
-                sb.AppendLine($"    {e.Message}");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"    {e.Message}");
             }
         }
 

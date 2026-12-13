@@ -1,3 +1,4 @@
+using System.Globalization;
 using ApriTweaker.Core.Enums;
 
 namespace ApriTweaker.Core.Models;
@@ -30,7 +31,7 @@ public sealed class TweakBackupRecord
     public List<BackupEntry> Entries { get; set; } = [];
 
     [System.Text.Json.Serialization.JsonIgnore]
-    public string CapturedLocalDisplay => CapturedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm");
+    public string CapturedLocalDisplay => CapturedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture);
 }
 
 public sealed class AuditLogEntry
@@ -39,7 +40,7 @@ public sealed class AuditLogEntry
     public DateTimeOffset TimestampUtc { get; set; } = DateTimeOffset.UtcNow;
 
     [System.Text.Json.Serialization.JsonIgnore]
-    public string LocalTimeDisplay => TimestampUtc.ToLocalTime().ToString("dd.MM HH:mm:ss");
+    public string LocalTimeDisplay => TimestampUtc.ToLocalTime().ToString("dd.MM HH:mm:ss", CultureInfo.InvariantCulture);
     public string TweakId { get; set; } = string.Empty;
     public string TweakTitle { get; set; } = string.Empty;
     public AuditAction Action { get; set; }

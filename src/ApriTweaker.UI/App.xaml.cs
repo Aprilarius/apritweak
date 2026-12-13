@@ -133,6 +133,12 @@ public partial class App : Application
         services.AddSingleton<IScheduledTaskInspectorService, ScheduledTaskInspectorService>();
         services.AddSingleton<IDriverStoreService, DriverStoreService>();
         services.AddSingleton<ICrashDiagnosticsService, CrashDiagnosticsService>();
+        services.AddSingleton<ISystemRepairService, SystemRepairService>();
+        services.AddSingleton<IContextMenuService, ContextMenuService>();
+        services.AddSingleton<IDiskAnalyzerService, DiskAnalyzerService>();
+        services.AddSingleton<IBatteryHealthService, BatteryHealthService>();
+        services.AddSingleton<IMsiModeService, MsiModeService>();
+        services.AddSingleton<ISelfUpdateService>(_ => new SelfUpdateService());
         services.AddSingleton<ToolboxServices>();
         services.AddSingleton<IFileDialogService, WpfFileDialogService>();
         services.AddSingleton<M3ThemeService>();

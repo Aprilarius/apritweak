@@ -29,6 +29,7 @@ public sealed partial class WindowsUpdatePolicyItemViewModel : ObservableObject
     private bool _isBusy;
 
     public bool IsNotBusy => !IsBusy;
+    public bool IsFullEdition => !ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild;
     public string Title => AppLocalization.Pick(TitleRu, TitleEn);
     public string Hint => AppLocalization.Pick(HintRu, HintEn);
 
@@ -86,6 +87,7 @@ public sealed partial class WindowsUpdateViewModel : ObservableObject
         bool NoAutoUpdate,
         bool NoAutoReboot,
         bool ExcludeDrivers,
+        bool DisableDriverAutoSearch,
         bool DeferFeature,
         bool DeferQuality,
         bool DisableP2P);
@@ -94,6 +96,8 @@ public sealed partial class WindowsUpdateViewModel : ObservableObject
     private const string WuAuPolicyKey = @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU";
     private const string DoPolicyKey = @"SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization";
     private const string UxSettingsKey = @"SOFTWARE\Microsoft\WindowsUpdate\UX\Settings";
+    private const string DriverSearchingKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching";
+    private const string DeviceMetadataKey = @"SOFTWARE\Policies\Microsoft\Windows\Device Metadata";
 
     private static readonly string[] UpdateServices = ["wuauserv", "UsoSvc", "BITS", "WaaSMedicSvc"];
 
@@ -108,6 +112,7 @@ public sealed partial class WindowsUpdateViewModel : ObservableObject
     private bool _isBusy;
 
     public bool IsNotBusy => !IsBusy;
+    public bool IsFullEdition => !ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild;
 
     [ObservableProperty]
     private string _serviceStatusSummary = "—";
@@ -167,6 +172,15 @@ public sealed partial class WindowsUpdateViewModel : ObservableObject
             "Запрещает Windows Update перезаписывать ваши драйверы GPU, чипсета и устройств.",
             "Prevents Windows Update from overwriting your GPU, chipset, or device drivers.",
             @"HKLM\...\WindowsUpdate\ExcludeWUDriversInQualityUpdate",
+            ApplyPolicyToggleAsync));
+
+        Policies.Add(new(
+            "disable-driver-auto-search",
+            "Отключить автопоиск и автоустановку драйверов устройств (Home/Pro)",
+            "Disable automatic device driver search & install (Home/Pro)",
+            "Отключает автоматическую загрузку драйверов и метаданных устройств из Windows Update (работает на Windows Home и Pro).",
+            "Disables automatic device driver and metadata downloads from Windows Update (works on Windows Home & Pro).",
+            @"HKLM\...\DriverSearching\SearchOrderConfig = 0",
             ApplyPolicyToggleAsync));
 
         Policies.Add(new(
@@ -258,6 +272,7 @@ public sealed partial class WindowsUpdateViewModel : ObservableObject
             ReadDword(WuAuPolicyKey, "NoAutoUpdate") == 1,
             ReadDword(WuAuPolicyKey, "NoAutoRebootWithLoggedOnUsers") == 1,
             ReadDword(WuPolicyKey, "ExcludeWUDriversInQualityUpdate") == 1,
+            ReadDword(DriverSearchingKey, "SearchOrderConfig") == 0,
             ReadDword(WuPolicyKey, "DeferFeatureUpdates") == 1 && ReadDword(WuPolicyKey, "DeferFeatureUpdatesPeriodInDays") > 0,
             ReadDword(WuPolicyKey, "DeferQualityUpdates") == 1 && ReadDword(WuPolicyKey, "DeferQualityUpdatesPeriodInDays") > 0,
             ReadDword(DoPolicyKey, "DODownloadMode") == 0);
@@ -276,6 +291,7 @@ public sealed partial class WindowsUpdateViewModel : ObservableObject
         SetPolicySilent("no-auto-update", snap.NoAutoUpdate);
         SetPolicySilent("no-auto-reboot", snap.NoAutoReboot);
         SetPolicySilent("exclude-drivers", snap.ExcludeDrivers);
+        SetPolicySilent("disable-driver-auto-search", snap.DisableDriverAutoSearch);
         SetPolicySilent("defer-feature", snap.DeferFeature);
         SetPolicySilent("defer-quality", snap.DeferQuality);
         SetPolicySilent("disable-p2p-do", snap.DisableP2P);
@@ -324,6 +340,10 @@ public sealed partial class WindowsUpdateViewModel : ObservableObject
                         break;
                     case "exclude-drivers":
                         SetOrDeleteDword(WuPolicyKey, "ExcludeWUDriversInQualityUpdate", enable ? 1 : null);
+                        break;
+                    case "disable-driver-auto-search":
+                        SetOrDeleteDword(DriverSearchingKey, "SearchOrderConfig", enable ? 0 : 1);
+                        SetOrDeleteDword(DeviceMetadataKey, "PreventDeviceMetadataFromNetwork", enable ? 1 : null);
                         break;
                     case "defer-feature":
                         SetOrDeleteDword(WuPolicyKey, "DeferFeatureUpdates", enable ? 1 : null);
@@ -448,6 +468,11 @@ public sealed partial class WindowsUpdateViewModel : ObservableObject
     [RelayCommand]
     private Task StopUpdateServicesAsync() => RunBusyAsync(async () =>
     {
+        if (ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild)
+        {
+            _showSnackbar(AppLocalization.Pick("Недоступно в Microsoft Store Edition.", "Unavailable in Microsoft Store Edition."), null, null);
+            return;
+        }
         foreach (var svc in new[] { "wuauserv", "UsoSvc", "BITS" })
         {
             var (code, stdout, stderr) = await _commands.RunExecutableAsync("sc.exe", ["stop", svc]);
@@ -469,6 +494,11 @@ public sealed partial class WindowsUpdateViewModel : ObservableObject
     [RelayCommand]
     private Task DisableUpdatesCompletelyAsync() => RunBusyAsync(async () =>
     {
+        if (ApriTweaker.Core.Services.AppBuildInfo.IsStoreBuild)
+        {
+            _showSnackbar(AppLocalization.Pick("Недоступно в Microsoft Store Edition.", "Unavailable in Microsoft Store Edition."), null, null);
+            return;
+        }
         var protectedWarnings = new List<string>();
         foreach (var svc in UpdateServices)
         {

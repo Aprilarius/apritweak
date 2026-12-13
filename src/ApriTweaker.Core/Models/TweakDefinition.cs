@@ -19,6 +19,7 @@ public sealed record TweakDefinition
     public TweakImpactFlags ImpactFlags { get; init; } = TweakImpactFlags.None;
     public int MinWindowsBuild { get; init; } = 19041;
     public int? MaxWindowsBuild { get; init; }
+    public bool ExcludeFromStore { get; init; }
     public IReadOnlyList<string> Tags { get; init; } = [];
     public IReadOnlyList<TweakChoiceOption> Choices { get; init; } = [];
     public required IReadOnlyList<TweakOperation> Operations { get; init; }

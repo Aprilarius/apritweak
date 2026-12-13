@@ -69,7 +69,10 @@ public enum ToolboxTab
     EnvPath,
     ScheduledTasks,
     Drivers,
-    EventLogs
+    EventLogs,
+    ContextMenu,
+    DiskAnalyzer,
+    Hardware
 }
 
 public sealed partial class ServiceInspectorItemViewModel : ObservableObject
@@ -342,7 +345,12 @@ public sealed partial class ToolboxViewModel : ObservableObject
         IFirewallRuleService? firewallRules = null,
         IScheduledTaskInspectorService? taskInspector = null,
         IDriverStoreService? driverStore = null,
-        ICrashDiagnosticsService? crashDiagnostics = null)
+        ICrashDiagnosticsService? crashDiagnostics = null,
+        ISystemRepairService? systemRepair = null,
+        IContextMenuService? contextMenu = null,
+        IDiskAnalyzerService? diskAnalyzer = null,
+        IBatteryHealthService? batteryHealth = null,
+        IMsiModeService? msiMode = null)
     {
         _toolbox = toolbox;
         _cleaner = cleaner ?? new SystemCleanerService();
@@ -353,11 +361,17 @@ public sealed partial class ToolboxViewModel : ObservableObject
         _fileDialogs = fileDialogs;
         _onRestorePointCreated = onRestorePointCreated;
         var fallbackRunner = new ApriTweaker.Engine.Operations.ProcessCommandRunner();
+        var fallbackRegistry = new ApriTweaker.Engine.Registry.WindowsRegistryAccessor();
         _networkInspector = networkInspector ?? new NetworkInspectorService(fallbackRunner);
         _firewallRules = firewallRules ?? new FirewallRuleService(fallbackRunner);
         _taskInspector = taskInspector ?? new ScheduledTaskInspectorService(fallbackRunner);
         _driverStore = driverStore ?? new DriverStoreService(fallbackRunner);
         _crashDiagnostics = crashDiagnostics ?? new CrashDiagnosticsService(fallbackRunner);
+        _systemRepair = systemRepair ?? new SystemRepairService(fallbackRegistry, fallbackRunner);
+        _contextMenu = contextMenu ?? new ContextMenuService(fallbackRegistry);
+        _diskAnalyzer = diskAnalyzer ?? new DiskAnalyzerService();
+        _batteryHealthService = batteryHealth ?? new BatteryHealthService(fallbackRunner);
+        _msiMode = msiMode ?? new MsiModeService(fallbackRegistry);
 
         _consoleOutput = L("Консоль обслуживания готова к работе.\n", "Maintenance console is ready.\n");
         RefreshLocalizedCatalog();
@@ -463,6 +477,18 @@ public sealed partial class ToolboxViewModel : ObservableObject
         else
         {
             TotalReclaimableText = L("Нажмите «Сканировать» для анализа размера кэшей", "Click \"Scan\" to analyze cache sizes");
+        }
+
+        RefreshPowerSuiteLocalizedText();
+    }
+
+    public void Cleanup()
+    {
+        var cts = Interlocked.Exchange(ref _diskScanCts, null);
+        if (cts is not null)
+        {
+            try { cts.Cancel(); } catch { }
+            try { cts.Dispose(); } catch { }
         }
     }
 
@@ -825,6 +851,14 @@ public sealed partial class ToolboxViewModel : ObservableObject
         else if (tab == ToolboxTab.EventLogs && CrashEvents.Count == 0 && Minidumps.Count == 0)
         {
             RunSafe(LoadCrashDiagnosticsAsync(), L("Сбои и журналы", "Crash & Event Logs"));
+        }
+        else if (tab == ToolboxTab.ContextMenu && ContextMenuEntries.Count == 0)
+        {
+            RunSafe(LoadContextMenuEntriesAsync(), L("Контекстное меню", "Context Menu"));
+        }
+        else if (tab == ToolboxTab.Hardware && BatteryHealth is null && PciMsiDevices.Count == 0)
+        {
+            RunSafe(LoadHardwareInspectorsAsync(), L("Батарея и MSI-Mode", "Battery & MSI-Mode"));
         }
     }
 

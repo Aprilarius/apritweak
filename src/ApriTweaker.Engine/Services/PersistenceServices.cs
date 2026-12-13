@@ -42,8 +42,12 @@ public static class AppDataPaths
                 ? AppContext.BaseDirectory
                 : baseDirectoryOverride;
 
-            var wantPortable = forcePortable
-                || (!string.IsNullOrWhiteSpace(baseDir) && File.Exists(Path.Combine(baseDir, "portable.flag")));
+            // MSIX packages live in read-only WindowsApps; route directly to LocalAppData without fallback warning.
+            var isPackagedReadOnly = string.IsNullOrWhiteSpace(baseDirectoryOverride) && AppBuildInfo.IsPackagedApp;
+
+            var wantPortable = !isPackagedReadOnly
+                && (forcePortable
+                    || (!string.IsNullOrWhiteSpace(baseDir) && File.Exists(Path.Combine(baseDir, "portable.flag"))));
 
             _portableFallbackOccurred = false;
             if (wantPortable && !string.IsNullOrWhiteSpace(baseDir))

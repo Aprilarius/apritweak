@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
@@ -127,7 +128,7 @@ public sealed class NetworkInspectorService : INetworkInspectorService
 
                 var macBytes = nic.GetPhysicalAddress().GetAddressBytes();
                 var mac = macBytes.Length > 0
-                    ? string.Join("-", macBytes.Select(b => b.ToString("X2")))
+                    ? string.Join("-", macBytes.Select(b => b.ToString("X2", CultureInfo.InvariantCulture)))
                     : "—";
 
                 result.Add(new AdapterSummaryInfo(
@@ -218,7 +219,7 @@ public sealed class NetworkInspectorService : INetworkInspectorService
             if (code != 0)
             {
                 var detail = !string.IsNullOrWhiteSpace(stderr) ? stderr : stdout;
-                errors.AppendLine($"{exe}: {detail}");
+                errors.AppendLine(CultureInfo.InvariantCulture, $"{exe}: {detail}");
             }
         }
 

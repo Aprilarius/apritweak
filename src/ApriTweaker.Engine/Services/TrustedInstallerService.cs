@@ -56,13 +56,18 @@ public static class TrustedInstallerGuard
 
 public sealed class WindowsTrustedInstallerRunner : ITrustedInstallerRunner
 {
-    public bool IsAvailable => ElevationHelper.IsElevated();
+    public bool IsAvailable => !AppBuildInfo.IsStoreBuild && ElevationHelper.IsElevated();
 
     public Task<(int ExitCode, string StdOut, string StdErr)> RunCommandAsync(
         string command,
         bool usePowerShell = true,
         CancellationToken ct = default)
     {
+        if (AppBuildInfo.IsStoreBuild)
+        {
+            return Task.FromResult((-1, string.Empty, "Операции TrustedInstaller отключены в Microsoft Store Edition."));
+        }
+
         if (!ElevationHelper.IsElevated())
         {
             return Task.FromResult((-1, string.Empty, "Требуются права администратора (Administrator) для запуска операций TrustedInstaller."));

@@ -51,11 +51,13 @@
                             Content="{DynamicResource S_WuStopServicesBtn}"
                             Command="{Binding StopUpdateServicesCommand}"
                             IsEnabled="{Binding IsNotBusy}"
+                            Visibility="{Binding IsFullEdition, Converter={StaticResource BoolToVis}}"
                             Margin="0,0,8,8" />
                     <Button Style="{StaticResource M3OutlinedButton}"
                             Content="{DynamicResource S_WuDisableAllBtn}"
                             Command="{Binding DisableUpdatesCompletelyCommand}"
                             IsEnabled="{Binding IsNotBusy}"
+                            Visibility="{Binding IsFullEdition, Converter={StaticResource BoolToVis}}"
                             Margin="0,0,8,8" />
                 </WrapPanel>
 
@@ -79,6 +81,7 @@
                             Command="{Binding PauseUpdatesDaysCommand}"
                             CommandParameter="365"
                             IsEnabled="{Binding IsNotBusy}"
+                            Visibility="{Binding IsFullEdition, Converter={StaticResource BoolToVis}}"
                             Margin="0,0,8,8" />
                     <Button Style="{StaticResource M3OutlinedButton}"
                             Content="{DynamicResource S_WuClearPauseBtn}"

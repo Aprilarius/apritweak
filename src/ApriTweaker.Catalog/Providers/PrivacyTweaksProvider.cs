@@ -276,6 +276,7 @@ internal static class PrivacyTweaksProvider
             Subcategory = "Доступ к данным",
             RiskLevel = TweakRiskLevel.Advanced,
             ImpactFlags = TweakImpactFlags.RequiresExplorerRestart,
+            ExcludeFromStore = true,
             Tags = ["zone", "smartscreen", "блокировка файлов"],
             Operations =
             [
@@ -620,6 +621,169 @@ internal static class PrivacyTweaksProvider
             [
                 new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Environment", "DOTNET_CLI_TELEMETRY_OPTOUT", RegistryDataType.String, "1", null),
                 new RegistryOperation(RegistryHiveKind.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Environment", "POWERSHELL_TELEMETRY_OPTOUT", RegistryDataType.String, "1", null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-consent-deny-camera",
+            Title = "Запретить приложениям доступ к веб-камере (ConsentStore)",
+            Description = "Глобально блокирует доступ UWP/Store-приложений к камере через политику CapabilityAccessManager.",
+            Details = "Внимание: после включения приложения видеосвязи из Microsoft Store не смогут использовать камеру до отката твика.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Moderate,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["камера", "camera", "webcam", "приватность", "consentstore"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam", "Value", RegistryDataType.String, "Deny", "Allow")
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-consent-deny-microphone",
+            Title = "Запретить приложениям доступ к микрофону (ConsentStore)",
+            Description = "Глобально блокирует доступ UWP/Store-приложений к микрофону через политику CapabilityAccessManager.",
+            Details = "Внимание: приложения голосовой связи из Microsoft Store потеряют доступ к микрофону до отката твика.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Moderate,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["микрофон", "microphone", "приватность", "consentstore"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone", "Value", RegistryDataType.String, "Deny", "Allow")
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-consent-deny-contacts",
+            Title = "Запретить приложениям доступ к контактам",
+            Description = "Запрещает приложениям Windows читать адресную книгу и контакты пользователя.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["контакты", "contacts", "приватность", "consentstore"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\contacts", "Value", RegistryDataType.String, "Deny", "Allow")
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-consent-deny-call-history",
+            Title = "Запретить приложениям доступ к истории звонков",
+            Description = "Запрещает приложениям Windows читать журнал звонков (Phone Link / UWP).",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["звонки", "call history", "приватность", "consentstore"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\phoneCallHistory", "Value", RegistryDataType.String, "Deny", "Allow")
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-consent-deny-notifications",
+            Title = "Запретить приложениям читать чужие уведомления",
+            Description = "Отключает доступ UWP-приложений к системному прослушивателю уведомлений (userNotificationListener).",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["уведомления", "notifications", "приватность", "consentstore"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userNotificationListener", "Value", RegistryDataType.String, "Deny", "Allow")
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-consent-deny-app-diagnostics",
+            Title = "Запретить приложениям собирать диагностику других программ",
+            Description = "Блокирует доступ UWP-приложений к диагностической информации о других запущенных приложениях.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["диагностика", "appDiagnostics", "приватность", "consentstore"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\appDiagnostics", "Value", RegistryDataType.String, "Deny", "Allow")
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-consent-deny-account-info",
+            Title = "Запретить приложениям доступ к имени и фото учётной записи",
+            Description = "Запрещает приложениям Windows получать имя, аватар и данные профиля пользователя (userAccountInformation).",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["аккаунт", "профиль", "приватность", "consentstore"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userAccountInformation", "Value", RegistryDataType.String, "Deny", "Allow")
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-consent-deny-radios",
+            Title = "Запретить приложениям управлять Bluetooth и радиомодулями",
+            Description = "Не позволяет UWP-приложениям самостоятельно включать или отключать Bluetooth и беспроводные адаптеры.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Доступ к данным",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["bluetooth", "radios", "приватность", "consentstore"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\radios", "Value", RegistryDataType.String, "Deny", "Allow")
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-vs-telemetry",
+            Title = "Отключить телеметрию Visual Studio (SQM / Telemetry)",
+            Description = "Выключает сбор диагностических данных Visual Studio и программу улучшения качества SQM.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Телеметрия и диагностика",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["visual studio", "sqm", "разработка", "телеметрия"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.CurrentUser, @"Software\Microsoft\VisualStudio\Telemetry", "TurnOffSwitch", RegistryDataType.DWord, 1, null),
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Microsoft\VisualStudio\SQM", "OptIn", RegistryDataType.DWord, 0, null)
+            ]
+        };
+
+        yield return new TweakDefinition
+        {
+            Id = "privacy-disable-adobe-telemetry",
+            Title = "Отключить телеметрию Adobe Acrobat / Reader DC",
+            Description = "Отключает отправку статистики использования Adobe Acrobat/Reader DC через политику bUsageMeasurement = 0.",
+            Category = TweakCategory.Privacy,
+            Subcategory = "Телеметрия и диагностика",
+            RiskLevel = TweakRiskLevel.Safe,
+            ImpactFlags = TweakImpactFlags.RequiresAdmin,
+            Tags = ["adobe", "acrobat", "pdf", "телеметрия"],
+            Operations =
+            [
+                new RegistryOperation(RegistryHiveKind.LocalMachine, @"SOFTWARE\Policies\Adobe\Adobe Acrobat\DC\FeatureLockDown", "bUsageMeasurement", RegistryDataType.DWord, 0, null)
             ]
         };
     }

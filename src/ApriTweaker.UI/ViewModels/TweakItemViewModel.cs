@@ -33,6 +33,7 @@ public partial class TweakItemViewModel : ObservableObject
     private readonly Action<TweakItemViewModel>? _onFavoriteChanged;
     private readonly Func<TweakItemViewModel, object, Task>? _onChoiceRequested;
     private readonly string _targetsJoined;
+    private readonly string _hoverTargetsPreview;
     private bool _suppressChoiceCallback;
 
     public TweakDefinition Definition { get; }
@@ -100,13 +101,64 @@ public partial class TweakItemViewModel : ObservableObject
         }
     }
 
-    public string TechnicalTargetsSummary
+    public string DetailsText
     {
         get
         {
             var loc = CatalogLocalization.GetTweakText(Definition, AppLocalization.CurrentLanguage);
+            return !string.IsNullOrWhiteSpace(loc.Details) ? loc.Details : (Definition.Details ?? string.Empty);
+        }
+    }
+
+    public bool HasDetails => !string.IsNullOrWhiteSpace(DetailsText);
+
+    public string HoverTargetsText => _hoverTargetsPreview;
+
+    public string HoverRiskExplanation => RiskLevel switch
+    {
+        TweakRiskLevel.Safe => AppLocalization.Pick(
+            "Безопасный твик: не затрагивает стабильность ОС и полностью обратим.",
+            "Safe tweak: does not affect OS stability and is 100% reversible."),
+        TweakRiskLevel.Moderate => AppLocalization.Pick(
+            "Умеренный риск: меняет системные политики или службы; рекомендуется проверить перед применением.",
+            "Moderate risk: modifies system policies or services; review before applying."),
+        TweakRiskLevel.Advanced => AppLocalization.Pick(
+            "Продвинутый уровень: влияет на системное поведение или защитные политики.",
+            "Advanced level: affects system behavior or security policies."),
+        TweakRiskLevel.Expert => AppLocalization.Pick(
+            "Экспертный уровень: глубокие изменения ядра/безопасности — используйте осознанно.",
+            "Expert level: deep kernel/security changes — apply with caution."),
+        _ => string.Empty
+    };
+
+    public string HoverImpactSummary
+    {
+        get
+        {
+            var parts = new List<string>(4)
+            {
+                RequiresAdmin
+                    ? AppLocalization.Pick("Требуются права Admin", "Admin required")
+                    : AppLocalization.Pick("Без прав Admin", "Standard user")
+            };
+            if (RequiresRestart)
+                parts.Add(AppLocalization.Pick("Перезагрузка ПК", "PC restart required"));
+            else if (RequiresExplorerRestart)
+                parts.Add(AppLocalization.Pick("Перезапуск Проводника", "Explorer restart"));
+            else
+                parts.Add(AppLocalization.Pick("Применяется сразу", "Instant effect"));
+
+            parts.Add(AppLocalization.Pick("Обратимо (JSON-бэкап)", "Reversible (JSON backup)"));
+            return string.Join(" · ", parts);
+        }
+    }
+
+    public string TechnicalTargetsSummary
+    {
+        get
+        {
             var prefix = AppLocalization.Pick("Операции:", "Operations:");
-            var details = string.IsNullOrWhiteSpace(loc.Details) ? Definition.Details : loc.Details;
+            var details = DetailsText;
             var extra = string.IsNullOrWhiteSpace(details) ? string.Empty : $"{details}\n";
             return $"{extra}{prefix}\n• {_targetsJoined}";
         }
@@ -148,6 +200,10 @@ public partial class TweakItemViewModel : ObservableObject
         OnPropertyChanged(nameof(Category));
         OnPropertyChanged(nameof(RiskLevel));
         OnPropertyChanged(nameof(State));
+        OnPropertyChanged(nameof(DetailsText));
+        OnPropertyChanged(nameof(HasDetails));
+        OnPropertyChanged(nameof(HoverRiskExplanation));
+        OnPropertyChanged(nameof(HoverImpactSummary));
         OnPropertyChanged(nameof(TechnicalTargetsSummary));
         foreach (var ch in ChoiceOptions) ch.RefreshLabel();
         OnPropertyChanged(nameof(IsApplied));
@@ -192,7 +248,11 @@ public partial class TweakItemViewModel : ObservableObject
         _onChoiceRequested = onChoiceRequested;
         ChoiceOptions = definition.Choices.Select(c => new TweakChoiceOptionViewModel(c)).ToList();
 
-        _targetsJoined = string.Join("\n• ", definition.Operations.Select(op => op.DescribeTarget()));
+        var targets = definition.Operations.Select(op => op.DescribeTarget()).ToList();
+        _targetsJoined = string.Join("\n• ", targets);
+        _hoverTargetsPreview = targets.Count <= 5
+            ? "• " + _targetsJoined
+            : "• " + string.Join("\n• ", targets.Take(5)) + $"\n… (+{targets.Count - 5})";
     }
 
     public bool MatchesQuery(string query)
@@ -204,7 +264,8 @@ public partial class TweakItemViewModel : ObservableObject
             || Definition.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
             || Definition.Description.Contains(query, StringComparison.OrdinalIgnoreCase)
             || Id.Contains(query, StringComparison.OrdinalIgnoreCase)
-            || TechnicalTargetsSummary.Contains(query, StringComparison.OrdinalIgnoreCase)
+            || _targetsJoined.Contains(query, StringComparison.OrdinalIgnoreCase)
+            || DetailsText.Contains(query, StringComparison.OrdinalIgnoreCase)
             || Definition.Tags.Any(t => t.Contains(query, StringComparison.OrdinalIgnoreCase));
     }
 

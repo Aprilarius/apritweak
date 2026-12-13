@@ -1184,6 +1184,131 @@
       "Subcategory": "Usability",
       "Title": "Disable Windows Startup Sound",
       "Description": "Mutes the Windows boot chime on system startup (DisableStartupSound = 1)."
+    },
+    "ai-disable-gaming-copilot": {
+      "Subcategory": "AI & Copilot",
+      "Title": "Disable Gaming Copilot & Xbox Game Bar Startup Panel",
+      "Description": "Disables Gaming Copilot / Nexus integration and the Xbox Game Bar startup panel to reduce gaming micro-stutters."
+    },
+    "ai-disable-windows-backup-app": {
+      "Subcategory": "System Cleanup",
+      "Title": "Disable Windows Backup App Prompts & Launcher",
+      "Description": "Disables the built-in cloud backup launcher and network backup prompts via Windows policy."
+    },
+    "ai-disable-edge-copilot-context": {
+      "Subcategory": "AI & Copilot",
+      "Title": "Block Microsoft Edge Copilot from Reading Web Pages",
+      "Description": "Sets CopilotPageContext = 0 in Microsoft Edge policies so webpage content is not shared with Copilot."
+    },
+    "debloat-disable-edge-startup-boost": {
+      "Subcategory": "System Cleanup",
+      "Title": "Disable Microsoft Edge Startup Boost & Background Mode",
+      "Description": "Prevents Microsoft Edge from pre-launching at boot or staying resident in memory after closing."
+    },
+    "privacy-consent-deny-camera": {
+      "Subcategory": "Data Access",
+      "Title": "Deny UWP App Access to Camera (ConsentStore)",
+      "Description": "Globally blocks Microsoft Store/UWP apps from accessing the webcam via CapabilityAccessManager.",
+      "Details": "Note: Store video-calling apps will not be able to use the camera until reverted."
+    },
+    "privacy-consent-deny-microphone": {
+      "Subcategory": "Data Access",
+      "Title": "Deny UWP App Access to Microphone (ConsentStore)",
+      "Description": "Globally blocks Microsoft Store/UWP apps from accessing the microphone via CapabilityAccessManager.",
+      "Details": "Note: Store voice apps will lose microphone access until reverted."
+    },
+    "privacy-consent-deny-contacts": {
+      "Subcategory": "Data Access",
+      "Title": "Deny App Access to Contacts",
+      "Description": "Blocks Windows apps from reading the user's contacts and address book."
+    },
+    "privacy-consent-deny-call-history": {
+      "Subcategory": "Data Access",
+      "Title": "Deny App Access to Call History",
+      "Description": "Blocks Windows apps (Phone Link / UWP) from reading call logs."
+    },
+    "privacy-consent-deny-notifications": {
+      "Subcategory": "Data Access",
+      "Title": "Deny App Access to User Notifications",
+      "Description": "Blocks UWP apps from reading notifications from other apps (userNotificationListener)."
+    },
+    "privacy-consent-deny-app-diagnostics": {
+      "Subcategory": "Data Access",
+      "Title": "Deny App Access to Other Apps' Diagnostics",
+      "Description": "Blocks UWP apps from collecting diagnostic information about other running apps."
+    },
+    "privacy-consent-deny-account-info": {
+      "Subcategory": "Data Access",
+      "Title": "Deny App Access to Account Name & Picture",
+      "Description": "Prevents Windows apps from reading user account profile details (userAccountInformation)."
+    },
+    "privacy-consent-deny-radios": {
+      "Subcategory": "Data Access",
+      "Title": "Deny App Control Over Bluetooth & Radios",
+      "Description": "Prevents UWP apps from toggling Bluetooth and wireless radios automatically."
+    },
+    "privacy-disable-vs-telemetry": {
+      "Subcategory": "Telemetry & Diagnostics",
+      "Title": "Disable Visual Studio Telemetry (SQM)",
+      "Description": "Disables Visual Studio diagnostic data collection and SQM opt-in."
+    },
+    "privacy-disable-adobe-telemetry": {
+      "Subcategory": "Telemetry & Diagnostics",
+      "Title": "Disable Adobe Acrobat / Reader DC Telemetry",
+      "Description": "Disables Adobe Acrobat/Reader usage telemetry via policy (bUsageMeasurement = 0)."
+    },
+    "perf-enable-windowed-games-opt": {
+      "Subcategory": "Gaming & Graphics",
+      "Title": "Enable Optimizations for Windowed Games (Flip Model)",
+      "Description": "Enables SwapEffectUpgradeEnable=1 for lower input latency and smoother frame pacing in DirectX 10/11 borderless windowed games."
+    },
+    "perf-disable-gameinput-telemetry": {
+      "Subcategory": "Gaming & Graphics",
+      "Title": "Disable GameBar PresenceWriter Background Hook",
+      "Description": "Disables activation of PresenceWriter, which runs in the background whenever games launch."
+    },
+    "perf-disable-gpu-preemption": {
+      "Subcategory": "Gaming & Graphics",
+      "Title": "Disable GPU Power-Saving Preemption (EnablePreemption = 0)",
+      "Description": "Disables Windows GPU scheduler preemption throttling for steadier 1% low FPS.",
+      "Details": "Advanced tweak: may cause minor desktop stutter on some laptops or older drivers; fully reversible."
+    },
+    "perf-disable-dynamic-tick": {
+      "Subcategory": "Gaming & Graphics",
+      "Title": "Disable Windows Kernel Dynamic Tick (bcdedit)",
+      "Description": "Locks the kernel system timer (disabledynamictick yes) for consistent frame pacing in competitive gaming.",
+      "Details": "Expert tweak for desktop gaming PCs: slightly increases idle power draw; not recommended for laptops on battery."
+    },
+    "ui-context-add-take-ownership": {
+      "Subcategory": "Context Menu",
+      "Title": "Add \"Take Ownership (Admin)\" to File Context Menu",
+      "Description": "Adds a convenient right-click action to take file ownership via takeown and icacls.",
+      "Details": "Advanced admin tool: never run on system folders like C:\\Windows or C:\\Program Files\\WindowsApps."
+    },
+    "ui-explorer-show-enc-colors": {
+      "Subcategory": "File Explorer",
+      "Title": "Show Compressed & Encrypted NTFS Files in Color",
+      "Description": "Highlights NTFS-compressed files in blue and EFS-encrypted files in green inside File Explorer."
+    },
+    "ui-disable-low-disk-warning": {
+      "Subcategory": "Notifications & Desktop",
+      "Title": "Disable \"Low Disk Space\" Notifications",
+      "Description": "Suppresses repeated File Explorer warnings when drive free space is low."
+    },
+    "ui-enable-classic-volume-mixer": {
+      "Subcategory": "Taskbar",
+      "Title": "Enable Classic Tray Volume Control",
+      "Description": "Restores the classic vertical Windows volume slider in the system tray (EnableMtcUvc = 0)."
+    },
+    "ui-disable-aero-peek": {
+      "Subcategory": "Taskbar",
+      "Title": "Disable Desktop Aero Peek Preview",
+      "Description": "Disables transparent desktop preview when hovering over the bottom-right corner of the taskbar."
+    },
+    "ui-explorer-disable-recent-docs-history": {
+      "Subcategory": "File Explorer",
+      "Title": "Disable Recently Opened Documents History",
+      "Description": "Stops Windows from recording a history of recently opened files and documents (NoRecentDocsHistory = 1)."
     }
   },
   "Presets": {

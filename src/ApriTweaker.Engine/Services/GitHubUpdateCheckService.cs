@@ -26,7 +26,7 @@ public sealed class GitHubUpdateCheckService : IUpdateCheckService, IDisposable
         _httpClient.MaxResponseContentBufferSize = 2 * 1024 * 1024;
         var assemblyVersion = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3)
             ?? typeof(GitHubUpdateCheckService).Assembly.GetName().Version?.ToString(3)
-            ?? "2.1.0";
+            ?? "5.5.0";
         _httpClient.DefaultRequestHeaders.UserAgent.Clear();
         _httpClient.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("ApriTweaker", assemblyVersion));
         _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
@@ -35,6 +35,16 @@ public sealed class GitHubUpdateCheckService : IUpdateCheckService, IDisposable
     public async Task<AppReleaseInfo> CheckLatestReleaseAsync(string currentVersion, CancellationToken ct = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+
+        if (AppBuildInfo.IsStoreBuild)
+        {
+            return new AppReleaseInfo(
+                LatestVersion: NormalizeVersionString(currentVersion),
+                IsUpdateAvailable: false,
+                ReleaseUrl: string.Empty,
+                ReleaseNotes: "Updates are managed automatically by Microsoft Store.",
+                PublishedAt: null);
+        }
 
         using var response = await _httpClient.GetAsync(_apiUrl, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
         if (response.StatusCode == HttpStatusCode.NotFound)

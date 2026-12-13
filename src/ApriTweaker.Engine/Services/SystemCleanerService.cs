@@ -21,6 +21,8 @@ public sealed class SystemCleanerService
             new("nvidia-dxcache", "Кэш шейдеров NVIDIA (DXCache / GLCache)", "Шейдерный кэш видеодрайвера NVIDIA (безопасно пересобирается при запуске игр).", Path.Combine(localAppData, "NVIDIA", "DXCache")),
             new("nvidia-glcache", "OpenGL/Vulkan кэш NVIDIA (GLCache)", "Локальный кэш скомпилированных OpenGL/Vulkan программ NVIDIA.", Path.Combine(localAppData, "NVIDIA", "GLCache")),
             new("amd-dxcache", "Кэш шейдеров AMD (DxCache)", "Шейдерный кэш видеодрайвера AMD Radeon.", Path.Combine(localAppData, "AMD", "DxCache")),
+            new("intel-shadercache", "Кэш шейдеров Intel (ShaderCache)", "Шейдерный кэш интегрированной и дискретной графики Intel.", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "LocalLow", "Intel", "ShaderCache")),
+            new("crash-dumps", "Локальные дампы сбоев приложений (CrashDumps)", "Крупные .dmp-файлы упавших программ в LocalAppData\\CrashDumps.", Path.Combine(localAppData, "CrashDumps")),
             new("wu-download", "Кэш загрузок Windows Update", "Уже установленные пакеты в SoftwareDistribution\\Download.", Path.Combine(winDir, "SoftwareDistribution", "Download")),
             new("wer-reports", "Отчёты о сбоях Windows (WER)", "Архивы дампов и отчётов об ошибках.", Path.Combine(programData, "Microsoft", "Windows", "WER", "ReportArchive"))
         ];

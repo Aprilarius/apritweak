@@ -33,8 +33,8 @@
     <sys:String x:Key="S_HeroImportProfile">Импорт профиля</sys:String>
     <sys:String x:Key="S_HeroCopySummary">Копировать сводку ПК</sys:String>
     <sys:String x:Key="S_HeroHtmlReport">Отчёт HTML</sys:String>
-    <sys:String x:Key="S_StatOf">из </sys:String>
-    <sys:String x:Key="S_StatApplied"> применено</sys:String>
+    <sys:String x:Key="S_StatOf" xml:space="preserve">из </sys:String>
+    <sys:String x:Key="S_StatApplied" xml:space="preserve"> применено</sys:String>
     <sys:String x:Key="S_SysStateHeader">Состояние системы</sys:String>
     <sys:String x:Key="S_CardOs">ОПЕРАЦИОННАЯ СИСТЕМА</sys:String>
     <sys:String x:Key="S_CardCpuGpu">ПРОЦЕССОР И ГРАФИКА</sys:String>
@@ -52,8 +52,8 @@
 
     <!-- Tweaks View -->
     <sys:String x:Key="S_TweaksTitle">Каталог твиков Windows</sys:String>
-    <sys:String x:Key="S_TweaksSubtitle">Каждый переключатель сначала делает бэкап исходного значения. Нажмите «Детали», чтобы увидеть ключи реестра и команды.</sys:String>
-    <sys:String x:Key="S_ShownCount">Показано: </sys:String>
+    <sys:String x:Key="S_TweaksSubtitle">Наведите курсор на твик для подробной информации или нажмите «Детали». Каждый переключатель сначала делает бэкап.</sys:String>
+    <sys:String x:Key="S_ShownCount" xml:space="preserve">Показано: </sys:String>
     <sys:String x:Key="S_RevertFiltered">Откатить выборку</sys:String>
     <sys:String x:Key="S_ApplySafeFiltered">Применить безопасные</sys:String>
     <sys:String x:Key="S_Rescan">Пересканировать</sys:String>
@@ -101,12 +101,12 @@
     <sys:String x:Key="S_DebloatSubtitle">Безопасная очистка встроенного bloatware (AppX) и деинсталляция классических программ Windows.</sys:String>
     <sys:String x:Key="S_DebloatTabAppX">Встроенные AppX</sys:String>
     <sys:String x:Key="S_DebloatTabWin32">Программы (Win32)</sys:String>
-    <sys:String x:Key="S_NetworkTitle">Сеть, DNS-бенчмарк и файл hosts</sys:String>
-    <sys:String x:Key="S_NetworkSubtitle">Измерьте реальную задержку DNS, переключите серверы в 1 клик или заблокируйте телеметрию через hosts с бэкапом.</sys:String>
+    <sys:String x:Key="S_NetworkTitle">Сеть, DNS, Порты и Брандмауэр</sys:String>
+    <sys:String x:Key="S_NetworkSubtitle">DNS-бенчмарк, редактор hosts, инспектор TCP/UDP портов, блокировка программ в Брандмауэре и сетевая диагностика.</sys:String>
     <sys:String x:Key="S_NetTabDns">DNS и Бенчмарк</sys:String>
     <sys:String x:Key="S_NetTabHosts">Редактор hosts и блокировка</sys:String>
     <sys:String x:Key="S_ToolboxTitle">Утилиты, Очистка, Службы и Компоненты</sys:String>
-    <sys:String x:Key="S_ToolboxSubtitle">Комплексное обслуживание: очистка кэшей, автозагрузка, инспектор служб, схемы питания, Winget, WSL/Sandbox и переменная PATH.</sys:String>
+    <sys:String x:Key="S_ToolboxSubtitle">Обслуживание, очистка кэшей, автозагрузка, службы, Winget, планировщик, драйверы, BSOD, меню ПКМ, анализ диска и батарея.</sys:String>
     <sys:String x:Key="S_BackupsTitle">Бэкапы, История и Профили</sys:String>
     <sys:String x:Key="S_BackupsSubtitle">Каждый изменённый твик хранит точный снимок состояния до первого изменения. Вы можете откатить любой пункт или экспортировать профиль.</sys:String>
     <sys:String x:Key="S_AppearanceTitle">Оформление Material Design 3 (Material You)</sys:String>
@@ -150,7 +150,7 @@
     <sys:String x:Key="S_TbCleaner">Очистка кэшей</sys:String>
     <sys:String x:Key="S_TbStartup">Автозагрузка</sys:String>
     <sys:String x:Key="S_TbServices">Службы Windows</sys:String>
-    <sys:String x:Key="S_TbFeatures">Компоненты (WSL/Hyper-V)</sys:String>
+    <sys:String x:Key="S_TbFeatures">Компоненты (WSL / Hyper-V)</sys:String>
     <sys:String x:Key="S_TbWinget">Софт (Winget)</sys:String>
     <sys:String x:Key="S_TbEnvPath">Переменные PATH</sys:String>
     <sys:String x:Key="S_TbQuickMaint">Быстрое обслуживание и восстановление</sys:String>
@@ -237,7 +237,7 @@
     <sys:String x:Key="S_SvcManual">Вручную</sys:String>
     <sys:String x:Key="S_SvcDisabled">Откл.</sys:String>
     <sys:String x:Key="S_SelectAll">Выбрать все</sys:String>
-    <sys:String x:Key="S_FilesSuffix"> файлов</sys:String>
+    <sys:String x:Key="S_FilesSuffix" xml:space="preserve"> файлов</sys:String>
     <sys:String x:Key="S_HistorySearchHint">Поиск по журналу аудита...</sys:String>
 
     <!-- v1.8 Winget 2.0 & Deep Debloat -->
@@ -270,10 +270,10 @@
     <sys:String x:Key="S_RunAsTrustedInstallerCheck">Выполнить с повышенным токеном TrustedInstaller (только для Expert, без обхода Tamper Protection)</sys:String>
     <sys:String x:Key="S_CheckUpdatesBtn">Проверить обновления</sys:String>
     <sys:String x:Key="S_OpenReleaseBtn">Открыть страницу релиза</sys:String>
-    <sys:String x:Key="S_UptimePrefix">Аптайм: </sys:String>
-    <sys:String x:Key="S_GbFreeSuffix"> ГБ свободно</sys:String>
+    <sys:String x:Key="S_UptimePrefix" xml:space="preserve">Аптайм: </sys:String>
+    <sys:String x:Key="S_GbFreeSuffix" xml:space="preserve"> ГБ свободно</sys:String>
     <sys:String x:Key="S_FavoritesTooltip">Добавить в избранное</sys:String>
-    <sys:String x:Key="S_BuildPrefix"> (сборка </sys:String>
+    <sys:String x:Key="S_BuildPrefix" xml:space="preserve"> (сборка </sys:String>
     <sys:String x:Key="S_RevertAllPreviewTitle">Откатить все твики к исходному состоянию</sys:String>
     <sys:String x:Key="S_RevertAllPreviewDesc">Все сохранённые базовые снимки ({0}) будут восстановлены в реестре и службах Windows.</sys:String>
     <sys:String x:Key="S_RevertAllPreviewConfirm">Откатить всё</sys:String>
@@ -331,7 +331,7 @@
     <sys:String x:Key="S_PortsKillBtn">Завершить</sys:String>
     <sys:String x:Key="S_FwAddBlockBtn">Заблокировать .exe</sys:String>
     <sys:String x:Key="S_FwDesc">Быстрая блокировка выхода программ в интернет через Брандмауэр Windows (правила с префиксом ApriTweaker_Block_).</sys:String>
-    <sys:String x:Key="S_FwToggleBtn">Вкл/Выкл</sys:String>
+    <sys:String x:Key="S_FwToggleBtn">Вкл / Выкл</sys:String>
     <sys:String x:Key="S_DiagHostLabel">Хост / IP:</sys:String>
     <sys:String x:Key="S_DiagPortLabel">Порт:</sys:String>
     <sys:String x:Key="S_DiagPingBtn">Ping</sys:String>
@@ -344,7 +344,7 @@
     <sys:String x:Key="S_TbEventLogs">Сбои и BSOD</sys:String>
     <sys:String x:Key="S_TasksSearchPlaceholder">Поиск задачи по имени или пути...</sys:String>
     <sys:String x:Key="S_TasksOnlyTelemetry">Только телеметрия и сторонние</sys:String>
-    <sys:String x:Key="S_TasksToggleBtn">Вкл/Выкл</sys:String>
+    <sys:String x:Key="S_TasksToggleBtn">Вкл / Выкл</sys:String>
     <sys:String x:Key="S_DriversSearchPlaceholder">Поиск драйвера (oem*.inf, поставщик, класс)...</sys:String>
     <sys:String x:Key="S_DriversOnlyOutdated">Только устаревшие дубликаты</sys:String>
     <sys:String x:Key="S_DriversExportAllBtn">Бэкап всех драйверов</sys:String>
@@ -362,4 +362,24 @@
     <sys:String x:Key="S_PaletteTitle">Быстрый переход (Ctrl+K)</sys:String>
     <sys:String x:Key="S_PalettePlaceholder">Введите название твика, утилиты, пресета или раздела...</sys:String>
     <sys:String x:Key="S_PaletteHint">↑↓ навигация · Enter открыть · Esc закрыть</sys:String>
+    <sys:String x:Key="S_TooltipCommandPalette">Быстрый переход и команды (Ctrl+K)</sys:String>
+    <sys:String x:Key="S_TooltipLanguage">Переключить язык (RU / EN)</sys:String>
+    <sys:String x:Key="S_TbToggleConsole">Свернуть / Развернуть</sys:String>
+    <sys:String x:Key="S_DashboardClickAppliedHint">Нажмите, чтобы показать применённые твики</sys:String>
+    <sys:String x:Key="S_HoverTargetsHeader">Затрагиваемые ключи / службы / задачи</sys:String>
+    <sys:String x:Key="S_ActWinSxSCleanup">Очистка WinSxS (DISM)</sys:String>
+    <sys:String x:Key="S_ActUnlockPolicies">Разблокировать TaskMgr / Regedit / CMD</sys:String>
+    <sys:String x:Key="S_ActRebuildIcons">Сбросить кэш иконок</sys:String>
+    <sys:String x:Key="S_TbWingetCheckUpgrades">Проверить обновления</sys:String>
+    <sys:String x:Key="S_TbWingetUpgradesTitle">Доступные обновления программ (Winget)</sys:String>
+    <sys:String x:Key="S_TbUpgradeBtn">Обновить</sys:String>
+    <sys:String x:Key="S_TbContextMenu">Меню ПКМ</sys:String>
+    <sys:String x:Key="S_TbDiskAnalyzer">Анализ диска</sys:String>
+    <sys:String x:Key="S_TbHardware">Батарея / MSI</sys:String>
+    <sys:String x:Key="S_CtxHeader">Сторонние пункты контекстного меню Проводника (Shell / ShellEx)</sys:String>
+    <sys:String x:Key="S_DiskScanBtn">Анализировать папки</sys:String>
+    <sys:String x:Key="S_DiskOpenBtn">Открыть</sys:String>
+    <sys:String x:Key="S_BatteryHeader">Здоровье аккумулятора (powercfg /batteryreport)</sys:String>
+    <sys:String x:Key="S_MsiHeader">PCIe MSI-Mode (GPU / Сеть / Аудио · требуется перезагрузка)</sys:String>
+    <sys:String x:Key="S_MsiToggleBtn">Переключить MSI</sys:String>
 </ResourceDictionary>

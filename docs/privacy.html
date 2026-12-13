@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — ApriTweaker</title>
+  <meta name="description" content="Политика конфиденциальности ApriTweaker (Microsoft Store & Standalone): нулевая телеметрия, все данные хранятся локально на вашем ПК." />
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .policy-wrap { padding: 56px 0 84px; }
+    .policy-card {
+      max-width: 820px;
+      margin-inline: auto;
+      background: var(--surface-1);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-lg);
+      padding: clamp(24px, 4vw, 44px);
+      box-shadow: var(--shadow-lg);
+    }
+    .policy-card h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3vw, 2.3rem); letter-spacing: -0.025em; }
+    .policy-updated { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-subtle); margin-bottom: 28px; }
+    .policy-card h2 { margin: 28px 0 10px; font-size: 1.12rem; color: var(--primary); }
+    .policy-card p, .policy-card li { color: var(--text-muted); font-size: 0.96rem; }
+    .policy-card ul { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+    .policy-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: var(--radius-pill);
+      background: var(--safe-bg); color: var(--safe);
+      font-size: 0.8rem; font-weight: 700; margin-bottom: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <header class="site-header">
+    <nav class="nav-container">
+      <a class="brand" href="index.html">
+        <span class="brand-text">← ApriTweaker</span>
+      </a>
+      <div class="nav-actions">
+        <button class="icon-btn" id="p-lang" type="button">EN</button>
+        <button class="icon-btn" id="p-theme" type="button" aria-label="Toggle theme">◐</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="policy-wrap">
+    <div class="container">
+      <article class="policy-card" id="lang-ru">
+        <span class="policy-badge">0% телеметрии · 100% локально</span>
+        <h1>Политика конфиденциальности ApriTweaker</h1>
+        <div class="policy-updated">Последнее обновление: 5 декабря 2026 г. · Разработчик: ApriSoftware (Bahadur)</div>
+
+        <p><strong>ApriTweaker</strong> разработан с принципом максимальной приватности. Приложение не собирает, не хранит на внешних серверах, не продаёт и не передаёт третьим лицам никакие персональные или диагностические данные.</p>
+
+        <h2>1. Какие данные собираются</h2>
+        <p><strong>Никакие.</strong> ApriTweaker не использует аналитику, рекламные SDK, трекеры сбоев или скрытую фоновую телеметрию.</p>
+
+        <h2>2. Локальное хранение данных</h2>
+        <ul>
+          <li>Резервные копии изменяемых параметров реестра, служб и задач, журнал аудита, настройки темы и пользовательские JSON-твики хранятся <strong>исключительно локально</strong> на вашем устройстве в папке <code>%LocalAppData%\ApriTweaker\</code> (или в папке <code>Data\</code> в Portable-режиме).</li>
+          <li>Вы можете в любой момент просмотреть, экспортировать или полностью удалить эти локальные файлы.</li>
+        </ul>
+
+        <h2>3. Сетевые запросы</h2>
+        <ul>
+          <li><strong>Microsoft Store Edition:</strong> приложение не выполняет автоматических запросов к сторонним серверам. Сетевые функции (Ping, Traceroute, проверка TCP-порта, Winget) выполняются исключительно по явному действию пользователя.</li>
+          <li><strong>GitHub Standalone Edition:</strong> при нажатии кнопки «Проверить обновления» выполняется один анонимный запрос к публичному GitHub Releases API репозитория <code>Aprilarius/apritweak</code>.</li>
+        </ul>
+
+        <h2>4. Системные разрешения</h2>
+        <p>Для применения системных настроек Windows, правил Брандмауэра и управления драйверами приложение может запрашивать права администратора (UAC). Все изменения прозрачны, отображаются пользователю до выполнения и сопровождаются резервной копией.</p>
+
+        <h2>5. Контакты</h2>
+        <p>По вопросам конфиденциальности и безопасности обращайтесь через <a href="https://github.com/Aprilarius/apritweak/issues" target="_blank" rel="noopener" style="color:var(--primary)">GitHub Issues</a>.</p>
+      </article>
+
+      <article class="policy-card" id="lang-en" hidden>
+        <span class="policy-badge">Zero Telemetry · 100% Local</span>
+        <h1>ApriTweaker Privacy Policy</h1>
+        <div class="policy-updated">Last updated: December 5, 2026 · Publisher: ApriSoftware (Bahadur)</div>
+
+        <p><strong>ApriTweaker</strong> is built with privacy first. The application does not collect, transmit, sell, or share any personal, usage, or diagnostic data with external servers or third parties.</p>
+
+        <h2>1. Data Collection</h2>
+        <p><strong>None.</strong> ApriTweaker contains no analytics, advertising SDKs, crash trackers, or background telemetry.</p>
+
+        <h2>2. Local Data Storage</h2>
+        <ul>
+          <li>Configuration backups, undo history, audit logs, theme preferences, and custom JSON tweaks are stored <strong>strictly locally</strong> on your machine in <code>%LocalAppData%\ApriTweaker\</code> (or <code>Data\</code> in Portable mode).</li>
+          <li>You may inspect, export, or delete these local files at any time.</li>
+        </ul>
+
+        <h2>3. Network Access</h2>
+        <ul>
+          <li><strong>Microsoft Store Edition:</strong> makes zero automatic background network requests. Diagnostic utilities (Ping, Traceroute, TCP Port Check, Winget) run only when explicitly initiated by the user.</li>
+          <li><strong>GitHub Standalone Edition:</strong> clicking "Check for Updates" sends a single anonymous read request to the public GitHub Releases API for <code>Aprilarius/apritweak</code>.</li>
+        </ul>
+
+        <h2>4. System Permissions</h2>
+        <p>Modifying machine-wide Windows settings, Firewall rules, and Driver Store packages requires standard Windows UAC elevation. All operations are transparent and backed up locally before execution.</p>
+
+        <h2>5. Contact</h2>
+        <p>For privacy or security inquiries, please open an issue at <a href="https://github.com/Aprilarius/apritweak/issues" target="_blank" rel="noopener" style="color:var(--primary)">GitHub Issues</a>.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const html = document.documentElement;
+      const ru = document.getElementById('lang-ru');
+      const en = document.getElementById('lang-en');
+      const langBtn = document.getElementById('p-lang');
+      const themeBtn = document.getElementById('p-theme');
+
+      let lang = localStorage.getItem('apri_lang') || (navigator.language?.startsWith('ru') ? 'ru' : 'en');
+      let theme = localStorage.getItem('apri_theme') || 'dark';
+
+      function sync() {
+        html.setAttribute('data-theme', theme);
+        html.lang = lang;
+        ru.hidden = lang !== 'ru';
+        en.hidden = lang !== 'en';
+        langBtn.textContent = lang === 'ru' ? 'EN' : 'RU';
+      }
+
+      langBtn.addEventListener('click', () => {
+        lang = lang === 'ru' ? 'en' : 'ru';
+        localStorage.setItem('apri_lang', lang);
+        sync();
+      });
+      themeBtn.addEventListener('click', () => {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('apri_theme', theme);
+        sync();
+      });
+      sync();
+    })();
+  </script>
+</body>
+</html>
