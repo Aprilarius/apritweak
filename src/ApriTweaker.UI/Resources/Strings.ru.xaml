@@ -412,4 +412,15 @@
     <sys:String x:Key="S_ThemesDelete">Удалить</sys:String>
     <sys:String x:Key="S_ThemesBrowse">Обзор...</sys:String>
     <sys:String x:Key="S_ThemesRefresh">Обновить</sys:String>
+    <!-- FLBTWEAKS -->
+    <sys:String x:Key="S_FlbSubtitle">Коллекция твиков FLB (panther) с разбивкой по разделам и полной обратимостью через бэкап</sys:String>
+    <sys:String x:Key="S_FlbApplySafe">Применить безопасные</sys:String>
+    <sys:String x:Key="S_FlbRevertVisible">Откатить раздел</sys:String>
+    <sys:String x:Key="S_FlbSubAll">Все</sys:String>
+    <sys:String x:Key="S_FlbSubPrivacy">Приватность и телеметрия</sys:String>
+    <sys:String x:Key="S_FlbSubExplorer">Проводник и интерфейс</sys:String>
+    <sys:String x:Key="S_FlbSubContextMenu">Контекстное меню</sys:String>
+    <sys:String x:Key="S_FlbSubPerformance">Производительность</sys:String>
+    <sys:String x:Key="S_FlbSubSystem">Система и службы</sys:String>
+    <sys:String x:Key="S_FlbSubSecurity">Безопасность и приложения</sys:String>
 </ResourceDictionary>

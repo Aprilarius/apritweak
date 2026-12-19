@@ -412,4 +412,15 @@
     <sys:String x:Key="S_ThemesDelete">Delete</sys:String>
     <sys:String x:Key="S_ThemesBrowse">Browse...</sys:String>
     <sys:String x:Key="S_ThemesRefresh">Refresh</sys:String>
+    <!-- FLBTWEAKS -->
+    <sys:String x:Key="S_FlbSubtitle">FLB (panther) tweak collection organized by subsections with full backup &amp; rollback</sys:String>
+    <sys:String x:Key="S_FlbApplySafe">Apply Safe</sys:String>
+    <sys:String x:Key="S_FlbRevertVisible">Revert Section</sys:String>
+    <sys:String x:Key="S_FlbSubAll">All</sys:String>
+    <sys:String x:Key="S_FlbSubPrivacy">Privacy &amp; Telemetry</sys:String>
+    <sys:String x:Key="S_FlbSubExplorer">Explorer &amp; UI</sys:String>
+    <sys:String x:Key="S_FlbSubContextMenu">Context Menu</sys:String>
+    <sys:String x:Key="S_FlbSubPerformance">Performance &amp; Power</sys:String>
+    <sys:String x:Key="S_FlbSubSystem">System &amp; Services</sys:String>
+    <sys:String x:Key="S_FlbSubSecurity">Security &amp; Apps</sys:String>
 </ResourceDictionary>

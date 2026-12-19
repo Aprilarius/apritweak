@@ -18,3 +18,4 @@ public partial class ToolboxView : UserControl
 public partial class BackupsHistoryView : UserControl { public BackupsHistoryView() => InitializeComponent(); }
 public partial class AppearanceView : UserControl { public AppearanceView() => InitializeComponent(); }
 public partial class WindowsThemesView : UserControl { public WindowsThemesView() => InitializeComponent(); }
+public partial class FlbTweaksView : UserControl { public FlbTweaksView() => InitializeComponent(); }

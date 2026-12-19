@@ -125,7 +125,7 @@ public sealed partial class MainViewModel
             var (loaded, warnings) = CustomTweakLoader.LoadFromDirectory(tempVerifyDir, reservedIds);
             if (loaded.Count == 0)
             {
-                StudioError = warnings.FirstOrDefault() ?? L("Твик не прошёл проверку безопасности.", "Tweak failed safety validation.");
+                StudioError = warnings.Count > 0 ? warnings[0] : L("Твик не прошёл проверку безопасности.", "Tweak failed safety validation.");
                 return;
             }
 
@@ -308,7 +308,7 @@ public sealed partial class MainViewModel
         var sb = new StringBuilder();
         sb.AppendLine("# =============================================================================");
         sb.AppendLine("# ApriTweaker Unified Windows Deployment Script (Tweaks + Winget Apps)");
-        sb.AppendLine($"# Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        sb.AppendLine(System.Globalization.CultureInfo.InvariantCulture, $"# Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         sb.AppendLine("# =============================================================================");
         if (tweakList.Any(t => t.RequiresAdmin))
         {
@@ -434,6 +434,8 @@ public sealed partial class MainViewModel
             AddNav("Защитник Windows", "Windows Defender", "achilles defendnot defender", NavSection.DefenderSettings);
         }
         AddNav("Обновления Windows", "Windows Update", "wu pause wuauserv", NavSection.WindowsUpdate);
+        AddNav("Темы Windows", "Windows Themes", "themes secureuxtheme msstyles studio wallpaper", NavSection.Themes);
+        AddNav("FLBTWEAKS", "FLBTWEAKS", "flb panther flibustier telemetry uac pagefile menu", NavSection.FlbTweaks);
         AddNav("Тема M3", "Appearance", "theme dark light accent language", NavSection.Appearance);
 
         void AddTool(string titleRu, string titleEn, string keywords, Action action) =>

@@ -26,6 +26,7 @@ public enum NavSection
     DefenderSettings,
     WindowsUpdate,
     Themes,
+    FlbTweaks,
     Appearance
 }
 
@@ -101,6 +102,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public DefenderSettingsViewModel DefenderSettings { get; }
     public WindowsUpdateViewModel WindowsUpdate { get; }
     public WindowsThemesViewModel WindowsThemes { get; }
+    public FlbTweaksViewModel FlbTweaks { get; }
     public AppearanceViewModel Appearance { get; }
 
     [ObservableProperty]
@@ -315,6 +317,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             restorePoints,
             fileDialogs,
             ShowSnackbar);
+        FlbTweaks = new FlbTweaksViewModel(
+            engine,
+            _componentRestart,
+            ShowSnackbar,
+            () => NeedsRestart = true);
         Appearance = new AppearanceViewModel(themeService, msg => ShowSnackbar(msg, null, null), updateChecker);
 
         InitCategorySummaries();
@@ -330,6 +337,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         DefenderSettings.RefreshLocalizedText();
         WindowsUpdate.RefreshLocalizedText();
         WindowsThemes.RefreshLocalizedText();
+        FlbTweaks.RefreshLocalizedText();
         CategorySummaries.Clear();
         InitCategorySummaries();
         UpdateCategorySummaries();
@@ -644,6 +652,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             RunSafeFireAndForget(WindowsThemes.RefreshAllAsync(), L("Темы Windows", "Windows Themes"));
         }
+        else if (section == NavSection.FlbTweaks)
+        {
+            RunSafeFireAndForget(FlbTweaks.RefreshStatesAsync(), "FLBTWEAKS");
+        }
         else if (section == NavSection.Debloat)
         {
             if (Toolbox.ActiveDebloatTab == DebloatTab.AppX && Toolbox.AppXPackages.Count == 0)
@@ -794,7 +806,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var sb = new System.Text.StringBuilder();
         sb.AppendLine("# ApriTweaker Standalone PowerShell Script");
         sb.AppendLine(isRollback ? "# Mode: Rollback / Restore Defaults" : "# Mode: Apply Tweaks");
-        sb.AppendLine($"# Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        sb.AppendLine(System.Globalization.CultureInfo.InvariantCulture, $"# Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         if (list.Any(t => t.RequiresAdmin))
         {
             sb.AppendLine("#Requires -RunAsAdministrator");
