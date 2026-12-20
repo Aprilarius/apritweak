@@ -436,6 +436,7 @@ public sealed partial class MainViewModel
         AddNav("Обновления Windows", "Windows Update", "wu pause wuauserv", NavSection.WindowsUpdate);
         AddNav("Темы Windows", "Windows Themes", "themes secureuxtheme msstyles studio wallpaper", NavSection.Themes);
         AddNav("FLBTWEAKS", "FLBTWEAKS", "flb panther flibustier telemetry uac pagefile menu", NavSection.FlbTweaks);
+        AddNav("О системе", "System Info", "hwinfo crystaldiskinfo cpu ram gpu smart disk bios motherboard sensors", NavSection.SystemInfo);
         AddNav("Тема M3", "Appearance", "theme dark light accent language", NavSection.Appearance);
 
         void AddTool(string titleRu, string titleEn, string keywords, Action action) =>

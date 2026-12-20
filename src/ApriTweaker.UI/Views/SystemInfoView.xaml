@@ -1,0 +1,443 @@
+<UserControl x:Class="ApriTweaker.UI.Views.SystemInfoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="{DynamicResource S_SysInfoTitle}" FontSize="22" FontWeight="SemiBold"
+                           Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                <TextBlock Text="{DynamicResource S_SysInfoSubtitle}" FontSize="12.5"
+                           Foreground="{DynamicResource M3OnSurfaceVariantBrush}" Margin="0,3,0,0" />
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="{DynamicResource S_SysInfoExportTxt}" Style="{StaticResource M3OutlinedButton}"
+                        Command="{Binding ExportTextReportCommand}" IsEnabled="{Binding HasReport}" Margin="0,0,8,0" />
+                <Button Content="{DynamicResource S_SysInfoExportJson}" Style="{StaticResource M3OutlinedButton}"
+                        Command="{Binding ExportJsonReportCommand}" IsEnabled="{Binding HasReport}" Margin="0,0,8,0" />
+                <Button Content="{DynamicResource S_ThemesRefresh}" Style="{StaticResource M3FilledButton}"
+                        Command="{Binding RefreshAllCommand}" IsEnabled="{Binding IsNotBusy}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- 8 Subsections Navigation Bar -->
+        <WrapPanel Grid.Row="1" Margin="0,0,0,12">
+            <Button Content="{DynamicResource S_SysTabOverview}" Style="{StaticResource M3TonalButton}" Command="{Binding SelectTabCommand}" CommandParameter="Overview" Margin="0,0,6,6" Padding="12,5" />
+            <Button Content="{DynamicResource S_SysTabCpu}" Style="{StaticResource M3TonalButton}" Command="{Binding SelectTabCommand}" CommandParameter="Cpu" Margin="0,0,6,6" Padding="12,5" />
+            <Button Content="{DynamicResource S_SysTabRam}" Style="{StaticResource M3TonalButton}" Command="{Binding SelectTabCommand}" CommandParameter="Ram" Margin="0,0,6,6" Padding="12,5" />
+            <Button Content="{DynamicResource S_SysTabGpu}" Style="{StaticResource M3TonalButton}" Command="{Binding SelectTabCommand}" CommandParameter="Gpu" Margin="0,0,6,6" Padding="12,5" />
+            <Button Content="{DynamicResource S_SysTabStorage}" Style="{StaticResource M3TonalButton}" Command="{Binding SelectTabCommand}" CommandParameter="Storage" Margin="0,0,6,6" Padding="12,5" />
+            <Button Content="{DynamicResource S_SysTabBoard}" Style="{StaticResource M3TonalButton}" Command="{Binding SelectTabCommand}" CommandParameter="Motherboard" Margin="0,0,6,6" Padding="12,5" />
+            <Button Content="{DynamicResource S_SysTabDevices}" Style="{StaticResource M3TonalButton}" Command="{Binding SelectTabCommand}" CommandParameter="Devices" Margin="0,0,6,6" Padding="12,5" />
+            <Button Content="{DynamicResource S_SysTabSensors}" Style="{StaticResource M3TonalButton}" Command="{Binding SelectTabCommand}" CommandParameter="Sensors" Margin="0,0,0,6" Padding="12,5" />
+        </WrapPanel>
+
+        <!-- Content Area -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+            <StackPanel Margin="0,0,0,20">
+                <!-- 1. OVERVIEW -->
+                <StackPanel Visibility="{Binding IsOverviewTab, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource M3CardBorder}" Padding="16" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource S_SysOverviewOs}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,0,0,10" />
+                            <UniformGrid Columns="2">
+                                <StackPanel Margin="0,0,12,8">
+                                    <TextBlock Text="{DynamicResource S_SysLblOsBuild}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                    <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}">
+                                        <Run Text="{Binding Report.Os.OsName, Mode=OneWay}" />
+                                        <Run Text=" (" /><Run Text="{Binding Report.Os.Version, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Report.Os.BuildFull, Mode=OneWay}" /><Run Text=")" />
+                                    </TextBlock>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,8">
+                                    <TextBlock Text="{DynamicResource S_SysLblHostUser}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                    <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}">
+                                        <Run Text="{Binding Report.Os.ComputerName, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Report.Os.UserName, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Report.Os.SystemEnclosure, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,12,8">
+                                    <TextBlock Text="{DynamicResource S_SysLblBootSec}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                    <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}">
+                                        <Run Text="{Binding Report.Os.BootMode, Mode=OneWay}" /><Run Text=" · Secure Boot: " /><Run Text="{Binding Report.Os.SecureBootStatus, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Report.Os.TpmStatus, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,8">
+                                    <TextBlock Text="{DynamicResource S_SysLblInstallUptime}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                    <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}">
+                                        <Run Text="{Binding Report.Os.InstallDate, Mode=OneWay}" /><Run Text=" · Uptime: " /><Run Text="{Binding Report.Os.Uptime, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource M3CardBorder}" Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource S_SysOverviewHw}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,0,0,10" />
+                            <UniformGrid Columns="2">
+                                <StackPanel Margin="0,0,12,8">
+                                    <TextBlock Text="CPU" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                    <TextBlock Text="{Binding Report.Cpu.Name}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,8">
+                                    <TextBlock Text="RAM" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                    <TextBlock Text="{Binding Report.Ram.SummaryDisplay}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,12,8">
+                                    <TextBlock Text="{DynamicResource S_SysLblBoard}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                    <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" TextWrapping="Wrap">
+                                        <Run Text="{Binding Report.Motherboard.BoardManufacturer, Mode=OneWay}" /><Run Text=" " /><Run Text="{Binding Report.Motherboard.BoardProduct, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,8">
+                                    <TextBlock Text="BIOS" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                    <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}">
+                                        <Run Text="{Binding Report.Motherboard.BiosVendor, Mode=OneWay}" /><Run Text=" " /><Run Text="{Binding Report.Motherboard.BiosVersion, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding Report.Motherboard.BiosReleaseDate, Mode=OneWay}" /><Run Text=")" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- 2. CPU -->
+                <Border Style="{StaticResource M3CardBorder}" Padding="16" Visibility="{Binding IsCpuTab, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Report.Cpu.Name}" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,0,0,12" />
+                        <UniformGrid Columns="3">
+                            <StackPanel Margin="0,0,12,12">
+                                <TextBlock Text="{DynamicResource S_SysLblCores}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                <TextBlock Text="{Binding Report.Cpu.CoresDisplay}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,12">
+                                <TextBlock Text="{DynamicResource S_SysLblClock}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                <TextBlock Text="{Binding Report.Cpu.ClockDisplay}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,12">
+                                <TextBlock Text="{DynamicResource S_SysLblSocket}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}">
+                                    <Run Text="{Binding Report.Cpu.Socket, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Report.Cpu.Manufacturer, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,8">
+                                <TextBlock Text="{DynamicResource S_SysLblCache}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                <TextBlock Text="{Binding Report.Cpu.CacheDisplay}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,8">
+                                <TextBlock Text="{DynamicResource S_SysLblVirt}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                <TextBlock Text="{Binding Report.Cpu.VirtualizationEnabled}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,8">
+                                <TextBlock Text="ACPI Thermal Zone" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                <TextBlock Text="{Binding Report.Cpu.TempDisplay}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                            </StackPanel>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. RAM / SPD -->
+                <StackPanel Visibility="{Binding IsRamTab, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource M3CardBorder}" Padding="16" Margin="0,0,0,12">
+                        <UniformGrid Columns="2">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource S_SysLblRamUsage}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                <TextBlock Text="{Binding Report.Ram.SummaryDisplay}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource S_SysLblDimmSlots}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                <TextBlock Text="{Binding Report.Ram.SlotsDisplay}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                            </StackPanel>
+                        </UniformGrid>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding RamModules}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource M3CardBorder}" Padding="14,10" Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding Slot}" FontWeight="Bold" FontSize="13.5" Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                                            <TextBlock Text="{Binding FormFactor}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}">
+                                                <Run Text="{Binding CapacityDisplay, Mode=OneWay}" /><Run Text=" " /><Run Text="{Binding MemoryType, Mode=OneWay}" /><Run Text=" @ " /><Run Text="{Binding SpeedDisplay, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource M3OnSurfaceVariantBrush}">
+                                                <Run Text="{Binding Manufacturer, Mode=OneWay}" /><Run Text=" · Part: " /><Run Text="{Binding PartNumber, Mode=OneWay}" /><Run Text=" · SN: " /><Run Text="{Binding SerialNumber, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <Border Grid.Column="2" CornerRadius="8" Padding="8,3" VerticalAlignment="Center"
+                                                Background="{DynamicResource M3PrimaryContainerBrush}">
+                                            <TextBlock Text="{Binding VoltageDisplay}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource M3OnPrimaryContainerBrush}" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- 4. GPU & MONITORS -->
+                <StackPanel Visibility="{Binding IsGpuTab, Converter={StaticResource BoolToVis}}">
+                    <ItemsControl ItemsSource="{Binding Gpus}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource M3CardBorder}" Padding="14,12" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,6">
+                                            <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}" DockPanel.Dock="Left" />
+                                            <Border CornerRadius="8" Padding="8,2" Background="{DynamicResource M3PrimaryContainerBrush}" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                                                <TextBlock Text="{Binding VramDisplay}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource M3OnPrimaryContainerBrush}" />
+                                            </Border>
+                                        </DockPanel>
+                                        <TextBlock FontSize="12" Foreground="{DynamicResource M3OnSurfaceVariantBrush}">
+                                            <Run Text="Driver: " /><Run Text="{Binding DriverVersion, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding DriverDate, Mode=OneWay}" /><Run Text=") · Mode: " /><Run Text="{Binding ModeDisplay, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="{DynamicResource S_SysMonitorsHeading}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,6,0,8" />
+                    <ItemsControl ItemsSource="{Binding Monitors}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource M3CardBorder}" Padding="12,9" Margin="0,0,0,8">
+                                    <DockPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource M3OnSurfaceBrush}" DockPanel.Dock="Left" />
+                                        <TextBlock FontSize="12" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" HorizontalAlignment="Right">
+                                            <Run Text="{Binding Manufacturer, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding ManufactureYear, Mode=OneWay}" /><Run Text=" · SN: " /><Run Text="{Binding SerialNumber, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- 5. STORAGE & S.M.A.R.T. (CrystalDiskInfo style) -->
+                <StackPanel Visibility="{Binding IsStorageTab, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{DynamicResource S_SysDisksHeading}" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding PhysicalDisks}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource M3CardBorder}" Padding="14,12" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,6">
+                                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                                                <TextBlock Text="{Binding Model}" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}" VerticalAlignment="Center" />
+                                                <Border CornerRadius="8" Padding="7,2" Margin="8,0,0,0" Background="{DynamicResource M3PrimaryContainerBrush}" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding HealthStatus}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource M3OnPrimaryContainerBrush}" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding SizeDisplay}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}" HorizontalAlignment="Right" />
+                                        </DockPanel>
+                                        <UniformGrid Columns="5" Margin="0,4,0,4">
+                                            <StackPanel>
+                                                <TextBlock Text="{DynamicResource S_SysLblInterface}" FontSize="10.5" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                                <TextBlock Text="{Binding InterfaceDisplay}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock Text="{DynamicResource S_SysLblTemp}" FontSize="10.5" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                                <TextBlock Text="{Binding TempDisplay}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock Text="{DynamicResource S_SysLblSsdLife}" FontSize="10.5" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                                <TextBlock Text="{Binding WearDisplay}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock Text="{DynamicResource S_SysLblPowerOn}" FontSize="10.5" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                                <TextBlock Text="{Binding HoursDisplay}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock Text="{DynamicResource S_SysLblRwErrors}" FontSize="10.5" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                                <TextBlock Text="{Binding ErrorsDisplay}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                                            </StackPanel>
+                                        </UniformGrid>
+                                        <TextBlock FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" Opacity="0.85">
+                                            <Run Text="Firmware: " /><Run Text="{Binding FirmwareVersion, Mode=OneWay}" /><Run Text=" · SN: " /><Run Text="{Binding SerialNumber, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="{DynamicResource S_SysVolumesHeading}" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,6,0,8" />
+                    <ItemsControl ItemsSource="{Binding Volumes}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource M3CardBorder}" Padding="12,10" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" DockPanel.Dock="Left">
+                                                <Run Text="{Binding DriveLetter, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Label, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding FileSystem, Mode=OneWay}" /><Run Text=")" />
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding SpaceDisplay}" FontSize="12" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" HorizontalAlignment="Right" />
+                                        </DockPanel>
+                                        <ProgressBar Value="{Binding UsedPercent, Mode=OneWay}" Maximum="100" Height="6" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- 6. MOTHERBOARD, BIOS & BATTERY -->
+                <StackPanel Visibility="{Binding IsMotherboardTab, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource M3CardBorder}" Padding="16" Margin="0,0,0,12">
+                        <UniformGrid Columns="2">
+                            <StackPanel Margin="0,0,12,10">
+                                <TextBlock Text="Motherboard" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                <TextBlock FontSize="14" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}">
+                                    <Run Text="{Binding Report.Motherboard.BoardManufacturer, Mode=OneWay}" /><Run Text=" " /><Run Text="{Binding Report.Motherboard.BoardProduct, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="Revision / Serial" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                <TextBlock FontSize="13.5" Foreground="{DynamicResource M3OnSurfaceBrush}">
+                                    <Run Text="{Binding Report.Motherboard.BoardVersion, Mode=OneWay}" /><Run Text=" · SN: " /><Run Text="{Binding Report.Motherboard.BoardSerial, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,6">
+                                <TextBlock Text="BIOS / UEFI Version" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                <TextBlock FontSize="14" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}">
+                                    <Run Text="{Binding Report.Motherboard.BiosVendor, Mode=OneWay}" /><Run Text=" " /><Run Text="{Binding Report.Motherboard.BiosVersion, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,6">
+                                <TextBlock Text="BIOS Date / SMBIOS" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                <TextBlock FontSize="13.5" Foreground="{DynamicResource M3OnSurfaceBrush}">
+                                    <Run Text="{Binding Report.Motherboard.BiosReleaseDate, Mode=OneWay}" /><Run Text=" · SMBIOS " /><Run Text="{Binding Report.Motherboard.SmbiosVersion, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </UniformGrid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3CardBorder}" Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="Battery / Power" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,0,0,4" />
+                            <TextBlock Text="{Binding BatterySummaryText}" FontSize="13" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- 7. NETWORK, AUDIO & PROBLEM DEVICES -->
+                <StackPanel Visibility="{Binding IsDevicesTab, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource M3CardBorder}" Padding="14,10" Margin="0,0,0,12"
+                            Visibility="{Binding HasProblemDevices, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource S_SysProblemDevices}" FontSize="14" FontWeight="Bold" Foreground="#D32F2F" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding ProblemDevices}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,2">
+                                            <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" DockPanel.Dock="Left" />
+                                            <TextBlock Text="{Binding StatusBadge}" FontSize="11.5" FontWeight="Bold" Foreground="#D32F2F" HorizontalAlignment="Right" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{DynamicResource S_SysLblNetAdapters}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding NetworkAdapters}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource M3CardBorder}" Padding="12,9" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource M3OnSurfaceBrush}" DockPanel.Dock="Left" />
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" HorizontalAlignment="Right">
+                                                <Run Text="{Binding Status, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding LinkSpeed, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </DockPanel>
+                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" Margin="0,2,0,0">
+                                            <Run Text="IPv4: " /><Run Text="{Binding Ipv4, Mode=OneWay}" /><Run Text=" · MAC: " /><Run Text="{Binding MacAddress, Mode=OneWay}" /><Run Text=" · DNS: " /><Run Text="{Binding DnsServers, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="{DynamicResource S_SysLblAudioDevices}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,8,0,8" />
+                    <ItemsControl ItemsSource="{Binding AudioDevices}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource M3CardBorder}" Padding="12,8" Margin="0,0,0,6">
+                                    <DockPanel>
+                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" DockPanel.Dock="Left" />
+                                        <TextBlock Text="{Binding Manufacturer}" FontSize="11.5" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" HorizontalAlignment="Right" />
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- 8. LIVE SENSORS -->
+                <StackPanel Visibility="{Binding IsSensorsTab, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource M3CardBorder}" Padding="16" Margin="0,0,0,12">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Left">
+                                <TextBlock Text="{DynamicResource S_SysSensorsHeading}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" />
+                                <TextBlock Text="{DynamicResource S_SysSensorsHint}" FontSize="12" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <Button Content="{Binding LiveToggleLabel}" Style="{StaticResource M3FilledButton}"
+                                    Command="{Binding ToggleLiveMonitoringCommand}" DockPanel.Dock="Right" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource M3CardBorder}" Padding="16" Margin="0,0,0,10">
+                        <UniformGrid Columns="3">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource S_SysLblCpuLoad}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                <TextBlock FontSize="22" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}">
+                                    <Run Text="{Binding LiveSensors.CpuLoadPercent, Mode=OneWay, FallbackValue=0}" /><Run Text="%" />
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource S_SysLblRamUsage}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                <TextBlock Text="{Binding LiveSensors.RamDisplay, FallbackValue='—'}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="ACPI Thermal / Updated" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                                <TextBlock FontSize="15" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,4,0,0">
+                                    <Run Text="{Binding LiveSensors.AcpiTempDisplay, Mode=OneWay, FallbackValue='—'}" /><Run Text=" · " /><Run Text="{Binding LiveSensors.TimeDisplay, Mode=OneWay, FallbackValue='--:--:--'}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </UniformGrid>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding LiveDiskTemps}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource M3CardBorder}" Padding="12,8" Margin="0,0,0,6">
+                                    <DockPanel>
+                                        <TextBlock Text="{Binding DiskName}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" DockPanel.Dock="Left" />
+                                        <TextBlock Text="{Binding TempDisplay}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}" HorizontalAlignment="Right" />
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

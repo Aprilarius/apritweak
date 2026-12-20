@@ -137,6 +137,7 @@ public partial class App : Application
         services.AddSingleton<IContextMenuService, ContextMenuService>();
         services.AddSingleton<IDiskAnalyzerService, DiskAnalyzerService>();
         services.AddSingleton<IBatteryHealthService, BatteryHealthService>();
+        services.AddSingleton<ISystemInfoService, SystemInfoService>();
         services.AddSingleton<IMsiModeService, MsiModeService>();
         services.AddSingleton<IWindowsThemeService>(sp => new WindowsThemeService(sp.GetRequiredService<IRegistryAccessor>()));
         services.AddSingleton<ISelfUpdateService>(_ => new SelfUpdateService());

@@ -2,6 +2,21 @@
 
 All notable changes to **ApriTweaker** by **ApriSoftware** are documented in this file.
 
+## [6.2.2] - 2026-12-20
+### Added
+- **System Info & Hardware Inspector (`О системе` — HWiNFO + CrystalDiskInfo style):**
+  - **8 Subsections:** Overview, CPU, RAM (per-slot SPD), GPU & Monitors (EDID), Drives & S.M.A.R.T., Motherboard/BIOS & Battery, Network/Audio & Problem Device Detector, and Live Sensors (2-second refresh with automatic stop on leave).
+  - **100% Driver-Free Native APIs:** Zero kernel drivers (anti-cheat & Microsoft Store safe).
+  - **Export:** Full PC diagnostics passport export to `.txt` and `.json`.
+  - **Command Palette (`Ctrl+K`)** integration and full RU / EN localization.
+  - **Unit Tests:** Added `SystemInfoServiceTests` (103/103 tests passing in both Release and StoreBuild modes).
+
+### Fixed
+- Fixed S.M.A.R.T. disk temperature, SSD wear %, and power-on hours retrieval by querying `MSFT_StorageReliabilityCounter` via `GetRelated()` on `MSFT_PhysicalDisk`.
+- Added 64-bit Registry `HardwareInformation.qwMemorySize` / `MemorySize` support for accurate >4 GB GPU VRAM detection (bypassing 32-bit WMI cap).
+- Fixed 1 TB drive display threshold (`1024^4` binary TiB so 1 TB drives display as `931 GB` instead of `0.91 TB`).
+- Added EDID monitor manufacturer decoding (`AUS → ASUS`, `GSM → LG`, `SAM → Samsung`, etc.) and live initial sensor snapshot on tab open.
+
 ## [6.1.1] - 2026-12-19
 ### Added
 - **FLBTWEAKS Section (`NavSection.FlbTweaks`):** Dedicated section with **37 reversible tweaks** (34 in Microsoft Store Edition) sourced from `flbfiles/panther`, organized into 6 internal subsections:

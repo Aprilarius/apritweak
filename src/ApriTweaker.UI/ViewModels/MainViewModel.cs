@@ -27,6 +27,7 @@ public enum NavSection
     WindowsUpdate,
     Themes,
     FlbTweaks,
+    SystemInfo,
     Appearance
 }
 
@@ -103,6 +104,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public WindowsUpdateViewModel WindowsUpdate { get; }
     public WindowsThemesViewModel WindowsThemes { get; }
     public FlbTweaksViewModel FlbTweaks { get; }
+    public SystemInfoViewModel HardwareInfo { get; }
     public AppearanceViewModel Appearance { get; }
 
     [ObservableProperty]
@@ -249,7 +251,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         IScheduledTaskInspectorService? taskInspector = null,
         IDriverStoreService? driverStore = null,
         ICrashDiagnosticsService? crashDiagnostics = null,
-        IWindowsThemeService? windowsThemeService = null)
+        IWindowsThemeService? windowsThemeService = null,
+        ISystemInfoService? systemInfoService = null)
     {
         _engine = engine;
         _diagnostics = diagnostics;
@@ -322,6 +325,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             _componentRestart,
             ShowSnackbar,
             () => NeedsRestart = true);
+        var resolvedCmd = commandRunner ?? new ProcessCommandRunner();
+        HardwareInfo = new SystemInfoViewModel(
+            systemInfoService ?? new SystemInfoService(new BatteryHealthService(resolvedCmd)),
+            fileDialogs,
+            ShowSnackbar);
         Appearance = new AppearanceViewModel(themeService, msg => ShowSnackbar(msg, null, null), updateChecker);
 
         InitCategorySummaries();
@@ -338,6 +346,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         WindowsUpdate.RefreshLocalizedText();
         WindowsThemes.RefreshLocalizedText();
         FlbTweaks.RefreshLocalizedText();
+        HardwareInfo.RefreshLocalizedText();
         CategorySummaries.Clear();
         InitCategorySummaries();
         UpdateCategorySummaries();
@@ -371,6 +380,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         CancelSafe(Interlocked.Exchange(ref _snackbarCts, null));
         CancelSafe(Interlocked.Exchange(ref _scanCts, null));
         Toolbox.Cleanup();
+        HardwareInfo.Cleanup();
         _ownedThemeService?.Dispose();
     }
 
@@ -644,6 +654,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
         ActiveSection = section;
+        if (section != NavSection.SystemInfo)
+        {
+            HardwareInfo.StopLiveMonitoring();
+        }
         if (section == NavSection.Backups)
         {
             RunSafeFireAndForget(BackupsHistory.LoadAsync(), L("История", "History"));
@@ -655,6 +669,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         else if (section == NavSection.FlbTweaks)
         {
             RunSafeFireAndForget(FlbTweaks.RefreshStatesAsync(), "FLBTWEAKS");
+        }
+        else if (section == NavSection.SystemInfo && !HardwareInfo.HasReport)
+        {
+            RunSafeFireAndForget(HardwareInfo.RefreshAllAsync(), L("О системе", "System Info"));
         }
         else if (section == NavSection.Debloat)
         {
