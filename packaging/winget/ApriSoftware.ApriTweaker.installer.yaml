@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 PackageIdentifier: ApriSoftware.ApriTweaker
-PackageVersion: 6.2.2
+PackageVersion: 6.3.0
 InstallerType: portable
 Commands:
   - apritweaker
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/Aprilarius/apritweak/releases/download/v6.2.2/ApriTweaker.exe
-    InstallerSha256: 00F71BBA43CB7B5D3AF86CD1A926241E2A495EEFB205E7B1C5F1F3280F0DCE36
+    InstallerUrl: https://github.com/Aprilarius/apritweak/releases/download/v6.3.0/ApriTweaker.exe
+    InstallerSha256: 2CEDAF8D13423401F3150DB69F859554FE8E74605678C4D89154EBF31903BE57
 ManifestType: installer
 ManifestVersion: 1.6.0

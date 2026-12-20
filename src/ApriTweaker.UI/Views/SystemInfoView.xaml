@@ -162,11 +162,11 @@
                                 <Border Style="{StaticResource M3CardBorder}" Padding="14,10" Margin="0,0,0,8">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition Width="Auto" MinWidth="165" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0">
+                                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
                                             <TextBlock Text="{Binding Slot}" FontWeight="Bold" FontSize="13.5" Foreground="{DynamicResource M3OnSurfaceBrush}" />
                                             <TextBlock Text="{Binding FormFactor}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
                                         </StackPanel>
@@ -390,48 +390,77 @@
                     </ItemsControl>
                 </StackPanel>
 
-                <!-- 8. LIVE SENSORS -->
+                <!-- 8. LIVE SENSORS (HWMonitor-style Table with Current / Min / Avg / Max Today) -->
                 <StackPanel Visibility="{Binding IsSensorsTab, Converter={StaticResource BoolToVis}}">
-                    <Border Style="{StaticResource M3CardBorder}" Padding="16" Margin="0,0,0,12">
+                    <Border Style="{StaticResource M3CardBorder}" Padding="14,12" Margin="0,0,0,12">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Left">
-                                <TextBlock Text="{DynamicResource S_SysSensorsHeading}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" />
-                                <TextBlock Text="{DynamicResource S_SysSensorsHint}" FontSize="12" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" Margin="0,2,0,0" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{DynamicResource S_SysSensorsHeading}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" VerticalAlignment="Center" />
+                                    <Border CornerRadius="8" Padding="8,2" Margin="10,0,0,0" Background="{DynamicResource M3PrimaryContainerBrush}" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding SensorsLastUpdated}" FontSize="11" FontWeight="Bold" FontFamily="Consolas, monospace" Foreground="{DynamicResource M3OnPrimaryContainerBrush}" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{DynamicResource S_SysSensorsHint}" FontSize="11.5" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" Margin="0,2,0,0" />
                             </StackPanel>
-                            <Button Content="{Binding LiveToggleLabel}" Style="{StaticResource M3FilledButton}"
-                                    Command="{Binding ToggleLiveMonitoringCommand}" DockPanel.Dock="Right" VerticalAlignment="Center" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="{DynamicResource S_SysSensorsReset}" Style="{StaticResource M3OutlinedButton}"
+                                        Command="{Binding ResetDailySensorStatsCommand}" Margin="0,0,8,0" />
+                                <Button Content="{Binding LiveToggleLabel}" Style="{StaticResource M3FilledButton}"
+                                        Command="{Binding ToggleLiveMonitoringCommand}" />
+                            </StackPanel>
                         </DockPanel>
                     </Border>
 
-                    <Border Style="{StaticResource M3CardBorder}" Padding="16" Margin="0,0,0,10">
-                        <UniformGrid Columns="3">
-                            <StackPanel>
-                                <TextBlock Text="{DynamicResource S_SysLblCpuLoad}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
-                                <TextBlock FontSize="22" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}">
-                                    <Run Text="{Binding LiveSensors.CpuLoadPercent, Mode=OneWay, FallbackValue=0}" /><Run Text="%" />
-                                </TextBlock>
-                            </StackPanel>
-                            <StackPanel>
-                                <TextBlock Text="{DynamicResource S_SysLblRamUsage}" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
-                                <TextBlock Text="{Binding LiveSensors.RamDisplay, FallbackValue='—'}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,4,0,0" />
-                            </StackPanel>
-                            <StackPanel>
-                                <TextBlock Text="ACPI Thermal / Updated" FontSize="11" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
-                                <TextBlock FontSize="15" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,4,0,0">
-                                    <Run Text="{Binding LiveSensors.AcpiTempDisplay, Mode=OneWay, FallbackValue='—'}" /><Run Text=" · " /><Run Text="{Binding LiveSensors.TimeDisplay, Mode=OneWay, FallbackValue='--:--:--'}" />
-                                </TextBlock>
-                            </StackPanel>
-                        </UniformGrid>
+                    <!-- Column Header Bar -->
+                    <Border Background="{DynamicResource M3SurfaceContainerHighestBrush}" CornerRadius="10" Padding="14,8" Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="105" />
+                                <ColumnDefinition Width="105" />
+                                <ColumnDefinition Width="105" />
+                                <ColumnDefinition Width="105" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource S_SysColSensor}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" />
+                            <TextBlock Grid.Column="1" Text="{DynamicResource S_SysColCurrent}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="2" Text="{DynamicResource S_SysColMin}" FontSize="11.5" FontWeight="Bold" Foreground="#2E7D32" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="3" Text="{DynamicResource S_SysColAvg}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="4" Text="{DynamicResource S_SysColMax}" FontSize="11.5" FontWeight="Bold" Foreground="#D32F2F" HorizontalAlignment="Right" />
+                        </Grid>
                     </Border>
 
-                    <ItemsControl ItemsSource="{Binding LiveDiskTemps}">
+                    <!-- Grouped HWMonitor Sensor Cards -->
+                    <ItemsControl ItemsSource="{Binding SensorGroups}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Style="{StaticResource M3CardBorder}" Padding="12,8" Margin="0,0,0,6">
-                                    <DockPanel>
-                                        <TextBlock Text="{Binding DiskName}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource M3OnSurfaceBrush}" DockPanel.Dock="Left" />
-                                        <TextBlock Text="{Binding TempDisplay}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource M3OnSurfaceBrush}" HorizontalAlignment="Right" />
-                                    </DockPanel>
+                                <Border Style="{StaticResource M3CardBorder}" Padding="14,10" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding DisplayName}" FontSize="13.5" FontWeight="Bold"
+                                                   Foreground="{DynamicResource M3OnSurfaceBrush}" Margin="0,0,0,6" />
+                                        <ItemsControl ItemsSource="{Binding Sensors}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border BorderBrush="{DynamicResource M3OutlineVariantBrush}" BorderThickness="0,1,0,0" Padding="0,6">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="105" />
+                                                                <ColumnDefinition Width="105" />
+                                                                <ColumnDefinition Width="105" />
+                                                                <ColumnDefinition Width="105" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="12.5" Foreground="{DynamicResource M3OnSurfaceBrush}" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding CurrentDisplay}" FontSize="12.5" FontWeight="Bold" FontFamily="Consolas, monospace" Foreground="{DynamicResource M3OnSurfaceBrush}" HorizontalAlignment="Right" />
+                                                            <TextBlock Grid.Column="2" Text="{Binding MinDisplay}" FontSize="12" FontFamily="Consolas, monospace" Foreground="#2E7D32" HorizontalAlignment="Right" />
+                                                            <TextBlock Grid.Column="3" Text="{Binding AvgDisplay}" FontSize="12" FontFamily="Consolas, monospace" Foreground="{DynamicResource M3OnSurfaceVariantBrush}" HorizontalAlignment="Right" />
+                                                            <TextBlock Grid.Column="4" Text="{Binding MaxDisplay}" FontSize="12" FontFamily="Consolas, monospace" Foreground="#D32F2F" HorizontalAlignment="Right" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
                                 </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

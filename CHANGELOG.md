@@ -2,6 +2,18 @@
 
 All notable changes to **ApriTweaker** by **ApriSoftware** are documented in this file.
 
+## [6.3.0] - 2026-12-20
+### Added
+- **HWMonitor-style Live Sensors Table (`Датчики (Live)`):**
+  - 5-column real-time table (**Sensor | Current | Min (Today) | Average | Max (Today)**) with 1-second flicker-free in-place updates and auto-start/auto-pause on tab navigation.
+  - Persistent daily Min/Avg/Max tracking (`%LocalAppData%\ApriTweaker\sensor-daily-stats.json`, auto-resets at midnight + manual Reset button).
+  - 6 grouped sensor categories (zero kernel drivers): **CPU** (Utilization %, live Turbo Boost MHz, ACPI Thermal), **Memory** (Load %, Used GB, Available GB), **GPU** (3D Engine %, Dedicated VRAM GB, Shared MB), **Storage** (NVMe/SATA temps °C, Active Time %, Read/Write MB/s), **Network** (live RX/TX KB/s), and **System** (Processes, Threads).
+
+### Fixed
+- **CPU & Socket Accuracy:** Decodes SMBIOS socket codes (`U3E1 → LGA 1700 (U3E1)`, `LGA 1200`, `LGA 1851`, `AM4`, `AM5`), reads live Turbo Boost clock via `PercentProcessorPerformance`, and checks `HypervisorPresent` for accurate virtualization detection under Hyper-V/WSL2.
+- **True SSD Health (SATA + NVMe):** Reads real SATA SSD wear via `MSStorageDriver_ATAPISmartData` (ID `169/231/233/202/177`) and real NVMe SMART Log Page `0x02` (`PercentageUsed`, `PowerOnHours`, `Temperature`, `MediaErrors`) via native Windows `IOCTL_STORAGE_QUERY_PROPERTY`; stops displaying fake SSD wear on HDDs/USB drives.
+- **RAM / SPD:** Displays DDR speed in `MT/s`, detects channel mode (`Dual Channel`), and widens slot column (`MinWidth=165`) to prevent clipping.
+
 ## [6.2.2] - 2026-12-20
 ### Added
 - **System Info & Hardware Inspector (`О системе` — HWiNFO + CrystalDiskInfo style):**

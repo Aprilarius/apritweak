@@ -57,7 +57,7 @@ public sealed record RamModuleInfo(
     string SerialNumber)
 {
     public string CapacityDisplay => $"{(CapacityBytes / (1024d * 1024 * 1024)).ToString("F0", CultureInfo.InvariantCulture)} GB";
-    public string SpeedDisplay => SpeedMhz > 0 ? $"{SpeedMhz} MHz" : "—";
+    public string SpeedDisplay => SpeedMhz > 0 ? $"{SpeedMhz} MT/s" : "—";
 }
 
 public sealed record RamSummaryInfo(
@@ -70,8 +70,16 @@ public sealed record RamSummaryInfo(
 {
     public long UsedBytes => Math.Max(0, TotalBytes - AvailableBytes);
     public double UsedPercent => TotalBytes > 0 ? Math.Round(UsedBytes * 100d / TotalBytes, 1) : 0d;
+    public string ChannelMode => UsedSlots switch
+    {
+        <= 0 => "—",
+        1 => "Single Channel",
+        2 => "Dual Channel",
+        4 => "Dual / Quad Channel",
+        _ => $"{UsedSlots} Modules"
+    };
     public string SummaryDisplay =>
-        $"{(UsedBytes / (1024d * 1024 * 1024)).ToString("F1", CultureInfo.InvariantCulture)} / {(TotalBytes / (1024d * 1024 * 1024)).ToString("F1", CultureInfo.InvariantCulture)} GB ({UsedPercent.ToString("F1", CultureInfo.InvariantCulture)}%)";
+        $"{(UsedBytes / (1024d * 1024 * 1024)).ToString("F1", CultureInfo.InvariantCulture)} / {(TotalBytes / (1024d * 1024 * 1024)).ToString("F1", CultureInfo.InvariantCulture)} GB ({UsedPercent.ToString("F1", CultureInfo.InvariantCulture)}%) · {ChannelMode}";
     public string SlotsDisplay => TotalSlots > 0
         ? $"{UsedSlots} / {TotalSlots}" + (MaxCapacityBytes > 0 ? $" (Max {(MaxCapacityBytes / (1024d * 1024 * 1024)).ToString("F0", CultureInfo.InvariantCulture)} GB)" : string.Empty)
         : $"{UsedSlots}";
@@ -122,7 +130,11 @@ public sealed record PhysicalDiskDetailInfo(
         : $"{(SizeBytes / (1024d * 1024 * 1024)).ToString("F0", CultureInfo.InvariantCulture)} GB";
     public string InterfaceDisplay => $"{MediaType} · {BusType}";
     public string TempDisplay => TemperatureC.HasValue ? $"{TemperatureC.Value} °C" : "—";
-    public string WearDisplay => WearPercent.HasValue ? $"{Math.Clamp(100 - WearPercent.Value, 0, 100)}% (wear {WearPercent.Value}%)" : "—";
+    public string WearDisplay => !MediaType.Equals("SSD", StringComparison.OrdinalIgnoreCase)
+        ? "—"
+        : WearPercent.HasValue
+            ? $"{Math.Clamp(100 - WearPercent.Value, 0, 100)}% (wear {WearPercent.Value}%)"
+            : "—";
     public string HoursDisplay => PowerOnHours.HasValue ? $"{PowerOnHours.Value} h" : "—";
     public string ErrorsDisplay => (ReadErrors.HasValue || WriteErrors.HasValue)
         ? $"R:{ReadErrors ?? 0} / W:{WriteErrors ?? 0}"
@@ -175,6 +187,14 @@ public sealed record PeripheralDeviceInfo(
     public string StatusBadge => HasError ? $"ERR {ErrorCode}" : Status;
 }
 
+public sealed record HardwareSensorReading(
+    string Id,
+    string Group,
+    string Name,
+    double Value,
+    string Unit,
+    string Format = "F1");
+
 public sealed record LiveSensorSnapshot(
     DateTimeOffset Timestamp,
     int CpuLoadPercent,
@@ -182,7 +202,8 @@ public sealed record LiveSensorSnapshot(
     double RamTotalGb,
     double RamUsedPercent,
     double? AcpiTempC,
-    IReadOnlyList<(string DiskName, int? TempC)> DiskTemperatures)
+    IReadOnlyList<(string DiskName, int? TempC)> DiskTemperatures,
+    IReadOnlyList<HardwareSensorReading>? Readings = null)
 {
     public string TimeDisplay => Timestamp.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture);
     public string RamDisplay =>

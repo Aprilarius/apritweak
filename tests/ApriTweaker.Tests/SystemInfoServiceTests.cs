@@ -29,6 +29,8 @@ public sealed class SystemInfoServiceTests
         Assert.Equal("ASUS", SystemInfoService.MapEdidManufacturer("AUS"));
         Assert.Equal("LG", SystemInfoService.MapEdidManufacturer("GSM"));
         Assert.Equal("Samsung", SystemInfoService.MapEdidManufacturer("SAM"));
+        Assert.Equal("LGA 1700 (U3E1)", SystemInfoService.ResolveSocketDisplay("U3E1", "Intel(R) Core(TM) i5-14600K"));
+        Assert.Equal("AM5", SystemInfoService.ResolveSocketDisplay("", "AMD Ryzen 7 7800X3D"));
     }
 
     [Fact]

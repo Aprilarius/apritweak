@@ -19,6 +19,10 @@ namespace ApriTweaker.Engine.Services;
 public sealed class SystemInfoService : ISystemInfoService
 {
     private readonly IBatteryHealthService _batteryService;
+    private int _cachedBaseCpuClockMhz;
+    private long _lastNetRxBytes;
+    private long _lastNetTxBytes;
+    private DateTimeOffset _lastNetSampleAt;
 
     private static readonly JsonSerializerOptions PrettyJson = new()
     {
@@ -81,31 +85,175 @@ public sealed class SystemInfoService : ISystemInfoService
         return Task.Run(() =>
         {
             ct.ThrowIfCancellationRequested();
+            var readings = new List<HardwareSensorReading>(24);
+
+            // 1. CPU Load & Live Turbo Clock (fast PerfFormattedData)
             var cpuLoad = 0;
+            var cpuClockMhz = 0;
+            if (_cachedBaseCpuClockMhz <= 0)
+            {
+                try
+                {
+                    using var s = new ManagementObjectSearcher("SELECT MaxClockSpeed FROM Win32_Processor");
+                    foreach (ManagementObject o in s.Get())
+                    {
+                        using (o) { _cachedBaseCpuClockMhz = ReadInt(o, "MaxClockSpeed"); break; }
+                    }
+                }
+                catch { }
+            }
+
             try
             {
-                using var searcher = new ManagementObjectSearcher("SELECT LoadPercentage FROM Win32_Processor");
-                var loads = new List<int>();
+                using var searcher = new ManagementObjectSearcher(
+                    "SELECT PercentProcessorTime, PercentProcessorPerformance FROM Win32_PerfFormattedData_Counters_ProcessorInformation WHERE Name='_Total'");
                 foreach (ManagementObject obj in searcher.Get())
                 {
                     using (obj)
                     {
-                        var val = ReadInt(obj, "LoadPercentage");
-                        if (val >= 0) loads.Add(val);
+                        cpuLoad = Math.Clamp(ReadInt(obj, "PercentProcessorTime"), 0, 100);
+                        var perfPct = ReadInt(obj, "PercentProcessorPerformance");
+                        if (perfPct > 0 && _cachedBaseCpuClockMhz > 0)
+                            cpuClockMhz = (int)Math.Round(_cachedBaseCpuClockMhz * (perfPct / 100.0));
+                        break;
                     }
                 }
-                if (loads.Count > 0) cpuLoad = (int)Math.Round(loads.Average());
             }
             catch { }
 
+            readings.Add(new("cpu.load", "CPU", "Total CPU Utilization", cpuLoad, "%", "F0"));
+            if (cpuClockMhz > 0)
+                readings.Add(new("cpu.clock", "CPU", "Effective Clock (Turbo)", cpuClockMhz, "MHz", "F0"));
+
+            var acpiTemp = ReadAcpiTemperatureC();
+            if (acpiTemp.HasValue)
+                readings.Add(new("cpu.acpi_temp", "CPU", "ACPI Thermal Zone", acpiTemp.Value, "°C", "F1"));
+
+            // 2. Memory (RAM)
             var (totalRam, availRam) = ReadOsMemoryBytes();
             var usedRam = Math.Max(0, totalRam - availRam);
             var totalGb = totalRam / (1024d * 1024 * 1024);
             var usedGb = usedRam / (1024d * 1024 * 1024);
+            var freeGb = availRam / (1024d * 1024 * 1024);
             var ramPct = totalRam > 0 ? Math.Round(usedRam * 100d / totalRam, 1) : 0d;
 
-            var acpiTemp = ReadAcpiTemperatureC();
+            readings.Add(new("ram.load", "Memory", "Memory Load", ramPct, "%", "F1"));
+            readings.Add(new("ram.used", "Memory", "Memory Used", usedGb, "GB", "F2"));
+            readings.Add(new("ram.free", "Memory", "Memory Available", freeGb, "GB", "F2"));
+
+            // 3. GPU Dedicated & Shared VRAM + 3D Engine Utilization (Driver-free Windows WDDM counters)
+            try
+            {
+                long maxDed = 0, maxShared = 0;
+                using var memSearcher = new ManagementObjectSearcher("SELECT DedicatedUsage, SharedUsage FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUAdapterMemory");
+                foreach (ManagementObject obj in memSearcher.Get())
+                {
+                    using (obj)
+                    {
+                        var ded = ReadLong(obj, "DedicatedUsage");
+                        var sh = ReadLong(obj, "SharedUsage");
+                        if (ded > maxDed) maxDed = ded;
+                        if (sh > maxShared) maxShared = sh;
+                    }
+                }
+                if (maxDed > 0)
+                    readings.Add(new("gpu.vram_used", "GPU", "Dedicated VRAM Used", maxDed / (1024d * 1024 * 1024), "GB", "F2"));
+                if (maxShared > 0)
+                    readings.Add(new("gpu.shared_used", "GPU", "Shared GPU Memory Used", maxShared / (1024d * 1024), "MB", "F0"));
+            }
+            catch { }
+
+            try
+            {
+                double gpu3d = 0;
+                using var engSearcher = new ManagementObjectSearcher("SELECT Name, UtilizationPercentage FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine");
+                foreach (ManagementObject obj in engSearcher.Get())
+                {
+                    using (obj)
+                    {
+                        var n = obj["Name"]?.ToString() ?? string.Empty;
+                        if (n.Contains("engtype_3D", StringComparison.OrdinalIgnoreCase))
+                        {
+                            gpu3d += ReadInt(obj, "UtilizationPercentage");
+                        }
+                    }
+                }
+                readings.Add(new("gpu.load_3d", "GPU", "GPU 3D Engine Load", Math.Clamp(gpu3d, 0, 100), "%", "F0"));
+            }
+            catch { }
+
+            // 4. Storage Temperatures (NVMe SMART Log + SATA/Storage Reliability) & Disk Activity
             var diskTemps = ReadDiskTemperatures();
+            foreach (var (diskName, tempC) in diskTemps)
+            {
+                if (tempC.HasValue)
+                {
+                    readings.Add(new($"disk.temp.{diskName}", "Storage", $"{diskName} · Temperature", tempC.Value, "°C", "F0"));
+                }
+            }
+
+            try
+            {
+                using var diskPerf = new ManagementObjectSearcher("SELECT Name, PercentDiskTime, DiskReadBytesPersec, DiskWriteBytesPersec FROM Win32_PerfFormattedData_PerfDisk_PhysicalDisk WHERE Name <> '_Total'");
+                foreach (ManagementObject obj in diskPerf.Get())
+                {
+                    using (obj)
+                    {
+                        var name = (obj["Name"]?.ToString() ?? string.Empty).Trim();
+                        if (string.IsNullOrWhiteSpace(name)) continue;
+                        var active = Math.Clamp(ReadInt(obj, "PercentDiskTime"), 0, 100);
+                        var readMb = ReadLong(obj, "DiskReadBytesPersec") / (1024d * 1024);
+                        var writeMb = ReadLong(obj, "DiskWriteBytesPersec") / (1024d * 1024);
+                        readings.Add(new($"disk.active.{name}", "Storage", $"Disk {name} · Active Time", active, "%", "F0"));
+                        readings.Add(new($"disk.read.{name}", "Storage", $"Disk {name} · Read Speed", readMb, "MB/s", "F2"));
+                        readings.Add(new($"disk.write.{name}", "Storage", $"Disk {name} · Write Speed", writeMb, "MB/s", "F2"));
+                    }
+                }
+            }
+            catch { }
+
+            // 5. Network Throughput (Live RX/TX delta)
+            try
+            {
+                long totalRx = 0, totalTx = 0;
+                foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (nic.OperationalStatus != OperationalStatus.Up) continue;
+                    if (nic.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel) continue;
+                    var stats = nic.GetIPStatistics();
+                    totalRx += stats.BytesReceived;
+                    totalTx += stats.BytesSent;
+                }
+                var now = DateTimeOffset.UtcNow;
+                if (_lastNetSampleAt != default)
+                {
+                    var sec = Math.Max(0.2, (now - _lastNetSampleAt).TotalSeconds);
+                    var rxKb = Math.Max(0, (totalRx - _lastNetRxBytes) / 1024.0 / sec);
+                    var txKb = Math.Max(0, (totalTx - _lastNetTxBytes) / 1024.0 / sec);
+                    readings.Add(new("net.rx", "Network", "Download Speed (RX)", rxKb, "KB/s", "F1"));
+                    readings.Add(new("net.tx", "Network", "Upload Speed (TX)", txKb, "KB/s", "F1"));
+                }
+                _lastNetRxBytes = totalRx;
+                _lastNetTxBytes = totalTx;
+                _lastNetSampleAt = now;
+            }
+            catch { }
+
+            // 6. OS System Counters (Processes & Threads)
+            try
+            {
+                var procs = System.Diagnostics.Process.GetProcesses();
+                var procCount = procs.Length;
+                var threadCount = 0;
+                foreach (var p in procs)
+                {
+                    try { threadCount += p.Threads.Count; } catch { }
+                    finally { p.Dispose(); }
+                }
+                readings.Add(new("sys.processes", "System", "Active Processes", procCount, "", "F0"));
+                readings.Add(new("sys.threads", "System", "Active Threads", threadCount, "", "F0"));
+            }
+            catch { }
 
             return new LiveSensorSnapshot(
                 DateTimeOffset.Now,
@@ -114,7 +262,8 @@ public sealed class SystemInfoService : ISystemInfoService
                 totalGb,
                 ramPct,
                 acpiTemp,
-                diskTemps);
+                diskTemps,
+                readings);
         }, ct);
     }
 
@@ -285,7 +434,8 @@ public sealed class SystemInfoService : ISystemInfoService
                 {
                     name = (obj["Name"]?.ToString() ?? name).Trim();
                     vendor = (obj["Manufacturer"]?.ToString() ?? vendor).Trim();
-                    socket = (obj["SocketDesignation"]?.ToString() ?? socket).Trim();
+                    var rawSocket = (obj["SocketDesignation"]?.ToString() ?? socket).Trim();
+                    socket = ResolveSocketDisplay(rawSocket, name);
                     cores = Math.Max(1, ReadInt(obj, "NumberOfCores"));
                     logical = Math.Max(cores, ReadInt(obj, "NumberOfLogicalProcessors"));
                     maxClock = ReadInt(obj, "MaxClockSpeed");
@@ -299,6 +449,16 @@ public sealed class SystemInfoService : ISystemInfoService
             }
         }
         catch { }
+
+        // If Hyper-V / VBS / WSL2 is active, Win32_Processor.VirtualizationFirmwareEnabled reports False; check HypervisorPresent.
+        if (!virt && IsHypervisorPresent())
+        {
+            virt = true;
+        }
+
+        // Read live Turbo Boost clock via Processor Performance counter (matches Task Manager).
+        var liveClock = ReadLiveCpuClockMhz(maxClock);
+        if (liveClock > 0) curClock = liveClock;
 
         return new CpuDetailInfo(
             name, vendor, socket, RuntimeInformation.ProcessArchitecture.ToString(),
@@ -422,6 +582,7 @@ public sealed class SystemInfoService : ISystemInfoService
     private static IReadOnlyList<PhysicalDiskDetailInfo> CollectPhysicalDisks()
     {
         var list = new List<PhysicalDiskDetailInfo>();
+        var ataSmartList = ReadAtaSmartDataList();
         try
         {
             using var searcher = new ManagementObjectSearcher(
@@ -442,9 +603,44 @@ public sealed class SystemInfoService : ISystemInfoService
                     var health = MapHealthStatus(ReadInt(obj, "HealthStatus"));
 
                     var rel = ReadRelatedStorageReliability(obj);
+                    int? tempC = rel.TempC;
+                    int? wearPct = media.Equals("SSD", StringComparison.OrdinalIgnoreCase) && rel.WearPct is > 0 ? rel.WearPct : null;
+                    long? hours = rel.PowerOnHours;
+                    long? readErr = rel.ReadErrors;
+                    long? writeErr = rel.WriteErrors;
+
+                    if (bus.Equals("NVMe", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var nvme = TryReadNvmeSmartLog(idx);
+                        if (nvme.HasValue)
+                        {
+                            if (nvme.Value.TempC is > 0 and < 120) tempC = nvme.Value.TempC;
+                            if (nvme.Value.PercentageUsed is >= 0 and <= 100) wearPct = nvme.Value.PercentageUsed;
+                            if (nvme.Value.PowerOnHours > 0) hours = nvme.Value.PowerOnHours;
+                            if (nvme.Value.MediaErrors >= 0) readErr = nvme.Value.MediaErrors;
+                        }
+                        else if (media.Equals("SSD", StringComparison.OrdinalIgnoreCase) && wearPct is null && rel.WearPct == 0)
+                        {
+                            wearPct = 0;
+                        }
+                    }
+                    else
+                    {
+                        var ata = FindMatchingAtaSmart(ataSmartList, model);
+                        if (ata.HasValue)
+                        {
+                            if (ata.Value.TempC is > 0 and < 120) tempC ??= ata.Value.TempC;
+                            if (ata.Value.PowerOnHours > 0) hours ??= ata.Value.PowerOnHours;
+                            if (media.Equals("SSD", StringComparison.OrdinalIgnoreCase) && ata.Value.WearPercent is >= 0 and <= 100)
+                                wearPct = ata.Value.WearPercent;
+                        }
+                        if (!media.Equals("SSD", StringComparison.OrdinalIgnoreCase))
+                            wearPct = null;
+                    }
+
                     list.Add(new PhysicalDiskDetailInfo(
                         idx, model, media, bus, size, fw, sn, health,
-                        rel.TempC, rel.WearPct, rel.PowerOnHours, rel.ReadErrors, rel.WriteErrors));
+                        tempC, wearPct, hours, readErr, writeErr));
                 }
             }
         }
@@ -648,15 +844,27 @@ public sealed class SystemInfoService : ISystemInfoService
         {
             using var searcher = new ManagementObjectSearcher(
                 @"root\Microsoft\Windows\Storage",
-                "SELECT ObjectId, DeviceId, FriendlyName FROM MSFT_PhysicalDisk");
+                "SELECT ObjectId, DeviceId, FriendlyName, BusType FROM MSFT_PhysicalDisk");
             foreach (ManagementObject obj in searcher.Get())
             {
                 using (obj)
                 {
                     var id = obj["DeviceId"]?.ToString() ?? string.Empty;
+                    _ = int.TryParse(id, NumberStyles.Integer, CultureInfo.InvariantCulture, out var idx);
                     var name = (obj["FriendlyName"]?.ToString() ?? $"Disk {id}").Trim();
-                    var r = ReadRelatedStorageReliability(obj);
-                    result.Add((name, r.TempC));
+                    var bus = MapStorageBusType(ReadInt(obj, "BusType"));
+                    int? tempC = null;
+                    if (bus.Equals("NVMe", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var nvme = TryReadNvmeSmartLog(idx);
+                        if (nvme.HasValue && nvme.Value.TempC is > 0 and < 120) tempC = nvme.Value.TempC;
+                    }
+                    if (!tempC.HasValue)
+                    {
+                        var r = ReadRelatedStorageReliability(obj);
+                        tempC = r.TempC;
+                    }
+                    result.Add((name, tempC));
                 }
             }
         }
@@ -798,6 +1006,219 @@ public sealed class SystemInfoService : ISystemInfoService
         catch { }
         return "Desktop PC";
     }
+
+    public static string ResolveSocketDisplay(string rawSocket, string cpuName)
+    {
+        var s = (rawSocket ?? string.Empty).Trim();
+        var cpu = (cpuName ?? string.Empty).ToUpperInvariant();
+
+        if (string.IsNullOrWhiteSpace(s) || s.Equals("U3E1", StringComparison.OrdinalIgnoreCase) || s.Equals("CPU 1", StringComparison.OrdinalIgnoreCase))
+        {
+            if (cpu.Contains("12") || cpu.Contains("13") || cpu.Contains("14"))
+            {
+                if (cpu.Contains("I3-12") || cpu.Contains("I5-12") || cpu.Contains("I7-12") || cpu.Contains("I9-12")
+                    || cpu.Contains("I3-13") || cpu.Contains("I5-13") || cpu.Contains("I7-13") || cpu.Contains("I9-13")
+                    || cpu.Contains("I3-14") || cpu.Contains("I5-14") || cpu.Contains("I7-14") || cpu.Contains("I9-14"))
+                {
+                    return string.IsNullOrWhiteSpace(s) ? "LGA 1700" : $"LGA 1700 ({s})";
+                }
+            }
+            if (cpu.Contains("I3-10") || cpu.Contains("I5-10") || cpu.Contains("I7-10") || cpu.Contains("I9-10")
+                || cpu.Contains("I3-11") || cpu.Contains("I5-11") || cpu.Contains("I7-11") || cpu.Contains("I9-11"))
+            {
+                return string.IsNullOrWhiteSpace(s) ? "LGA 1200" : $"LGA 1200 ({s})";
+            }
+            if (cpu.Contains("CORE(TM) ULTRA") || cpu.Contains("CORE ULTRA"))
+            {
+                return string.IsNullOrWhiteSpace(s) ? "LGA 1851" : $"LGA 1851 ({s})";
+            }
+            if (cpu.Contains("RYZEN") && (cpu.Contains(" 7") || cpu.Contains(" 8") || cpu.Contains(" 9")))
+            {
+                return "AM5";
+            }
+            if (cpu.Contains("RYZEN"))
+            {
+                return "AM4";
+            }
+        }
+
+        return string.IsNullOrWhiteSpace(s) ? "—" : s;
+    }
+
+    private static bool IsHypervisorPresent()
+    {
+        try
+        {
+            using var searcher = new ManagementObjectSearcher("SELECT HypervisorPresent FROM Win32_ComputerSystem");
+            foreach (ManagementObject obj in searcher.Get())
+            {
+                using (obj)
+                {
+                    return obj["HypervisorPresent"] is true;
+                }
+            }
+        }
+        catch { }
+        return false;
+    }
+
+    private static int ReadLiveCpuClockMhz(int baseClockMhz)
+    {
+        if (baseClockMhz <= 0) return 0;
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(
+                "SELECT PercentProcessorPerformance FROM Win32_PerfFormattedData_Counters_ProcessorInformation WHERE Name='_Total'");
+            foreach (ManagementObject obj in searcher.Get())
+            {
+                using (obj)
+                {
+                    var pct = ReadInt(obj, "PercentProcessorPerformance");
+                    if (pct > 0)
+                        return (int)Math.Round(baseClockMhz * (pct / 100.0));
+                }
+            }
+        }
+        catch { }
+        return 0;
+    }
+
+    private readonly record struct AtaSmartSummary(string InstanceName, int? TempC, int? WearPercent, long? PowerOnHours);
+    private readonly record struct NvmeSmartSummary(int? TempC, int? PercentageUsed, long PowerOnHours, long MediaErrors);
+
+    private static List<AtaSmartSummary> ReadAtaSmartDataList()
+    {
+        var list = new List<AtaSmartSummary>();
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(@"root\WMI", "SELECT InstanceName, VendorSpecific FROM MSStorageDriver_ATAPISmartData");
+            foreach (ManagementObject obj in searcher.Get())
+            {
+                using (obj)
+                {
+                    var inst = obj["InstanceName"]?.ToString() ?? string.Empty;
+                    if (obj["VendorSpecific"] is not byte[] v || v.Length < 14) continue;
+
+                    int? temp = null;
+                    int? wear = null;
+                    long? hours = null;
+
+                    for (int i = 2; i <= v.Length - 12; i += 12)
+                    {
+                        byte id = v[i];
+                        if (id == 0) continue;
+                        byte cur = v[i + 3];
+                        uint raw = BitConverter.ToUInt32(v, i + 5);
+
+                        switch (id)
+                        {
+                            case 9: // Power-On Hours
+                                if (raw > 0 && raw < 2_000_000) hours = raw;
+                                break;
+                            case 194: // Temperature (low byte is Celsius)
+                                int t = (int)(raw & 0xFF);
+                                if (t is > 5 and < 110) temp = t;
+                                break;
+                            case 169: // Remaining Lifetime % (Transcend, Kingston, Realtek)
+                                if (raw is > 0 and <= 100) wear = 100 - (int)raw;
+                                else if (cur is > 0 and <= 100) wear = 100 - cur;
+                                break;
+                            case 231: // SSD Life Left (Kingston, Intel, SandForce)
+                            case 233: // Media Wearout Indicator
+                            case 177: // Wear Leveling Count (Samsung)
+                                if (wear is null && cur is > 0 and <= 100) wear = 100 - cur;
+                                break;
+                            case 202: // Percentage Lifetime Used (Crucial/Micron)
+                                if (wear is null && raw <= 100) wear = (int)raw;
+                                break;
+                        }
+                    }
+
+                    list.Add(new AtaSmartSummary(inst, temp, wear, hours));
+                }
+            }
+        }
+        catch { }
+        return list;
+    }
+
+    private static AtaSmartSummary? FindMatchingAtaSmart(List<AtaSmartSummary> list, string model)
+    {
+        if (list.Count == 0 || string.IsNullOrWhiteSpace(model)) return null;
+        var tokens = model.Split([' ', '-', '_'], StringSplitOptions.RemoveEmptyEntries)
+            .Where(t => t.Length >= 4)
+            .ToArray();
+        foreach (var item in list)
+        {
+            if (tokens.Any(t => item.InstanceName.Contains(t, StringComparison.OrdinalIgnoreCase)))
+                return item;
+        }
+        return null;
+    }
+
+    private static NvmeSmartSummary? TryReadNvmeSmartLog(int physicalDriveIndex)
+    {
+        const uint GENERIC_READ = 0x80000000;
+        const uint FILE_SHARE_READ = 1;
+        const uint FILE_SHARE_WRITE = 2;
+        const uint OPEN_EXISTING = 3;
+        const uint IOCTL_STORAGE_QUERY_PROPERTY = 0x002D1400;
+
+        using var handle = CreateFileW($@"\\.\PhysicalDrive{physicalDriveIndex}", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
+        if (handle.IsInvalid) return null;
+
+        try
+        {
+            // STORAGE_PROPERTY_QUERY (12 bytes) + STORAGE_PROTOCOL_SPECIFIC_DATA (40 bytes) + 512-byte NVMe SMART log
+            const int queryHeaderSize = 8;  // PropertyId (4) + QueryType (4)
+            const int protoDataSize = 40;   // STORAGE_PROTOCOL_SPECIFIC_DATA
+            const int logSize = 512;
+            var buffer = new byte[queryHeaderSize + protoDataSize + logSize];
+
+            BitConverter.GetBytes(49).CopyTo(buffer, 0);              // StorageAdapterProtocolSpecificProperty = 49 (or Device = 50)
+            BitConverter.GetBytes(0).CopyTo(buffer, 4);               // PropertyStandardQuery = 0
+            BitConverter.GetBytes(3).CopyTo(buffer, 8);               // ProtocolTypeNvme = 3
+            BitConverter.GetBytes(2).CopyTo(buffer, 12);              // NVMeDataTypeLogPage = 2
+            BitConverter.GetBytes(2).CopyTo(buffer, 16);              // NVME_LOG_PAGE_HEALTH_INFO = 0x02
+            BitConverter.GetBytes(0).CopyTo(buffer, 20);              // ProtocolDataRequestSubValue = 0
+            BitConverter.GetBytes(protoDataSize).CopyTo(buffer, 24);  // ProtocolDataOffset
+            BitConverter.GetBytes(logSize).CopyTo(buffer, 28);        // ProtocolDataLength
+
+            if (!DeviceIoControl(handle, IOCTL_STORAGE_QUERY_PROPERTY, buffer, buffer.Length, buffer, buffer.Length, out _, IntPtr.Zero))
+            {
+                // Fallback to StorageDeviceProtocolSpecificProperty = 50
+                BitConverter.GetBytes(50).CopyTo(buffer, 0);
+                if (!DeviceIoControl(handle, IOCTL_STORAGE_QUERY_PROPERTY, buffer, buffer.Length, buffer, buffer.Length, out _, IntPtr.Zero))
+                    return null;
+            }
+
+            // Output: STORAGE_PROTOCOL_DATA_DESCRIPTOR (Version=4, Size=4, ProtocolSpecificData=40) -> log starts at offset 48
+            const int logOffset = 8 + protoDataSize;
+            int tempKelvin = BitConverter.ToUInt16(buffer, logOffset + 1);
+            int? tempC = tempKelvin > 273 ? tempKelvin - 273 : null;
+            int pctUsed = buffer[logOffset + 5];
+            long powerOnHours = (long)BitConverter.ToUInt64(buffer, logOffset + 128);
+            long mediaErrors = (long)BitConverter.ToUInt64(buffer, logOffset + 160);
+
+            return new NvmeSmartSummary(tempC, pctUsed <= 100 ? pctUsed : 100, powerOnHours, mediaErrors);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(
+        string lpFileName, uint dwDesiredAccess, uint dwShareMode, IntPtr lpSecurityAttributes,
+        uint dwCreationDisposition, uint dwFlagsAndAttributes, IntPtr hTemplateFile);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool DeviceIoControl(
+        Microsoft.Win32.SafeHandles.SafeFileHandle hDevice, uint dwIoControlCode,
+        byte[] lpInBuffer, int nInBufferSize, byte[] lpOutBuffer, int nOutBufferSize,
+        out uint lpBytesReturned, IntPtr lpOverlapped);
 
     public static string MapMemoryType(int code) => code switch
     {

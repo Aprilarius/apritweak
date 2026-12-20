@@ -466,4 +466,10 @@
     <sys:String x:Key="S_SysLblNetAdapters">Network Adapters</sys:String>
     <sys:String x:Key="S_SysLblAudioDevices">Audio Devices</sys:String>
     <sys:String x:Key="S_SysLblCpuLoad">CPU Load</sys:String>
+    <sys:String x:Key="S_SysSensorsReset">Reset Min/Max</sys:String>
+    <sys:String x:Key="S_SysColSensor">Sensor</sys:String>
+    <sys:String x:Key="S_SysColCurrent">Current</sys:String>
+    <sys:String x:Key="S_SysColMin">Min (Today)</sys:String>
+    <sys:String x:Key="S_SysColAvg">Average</sys:String>
+    <sys:String x:Key="S_SysColMax">Max (Today)</sys:String>
 </ResourceDictionary>

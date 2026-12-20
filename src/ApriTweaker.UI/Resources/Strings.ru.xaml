@@ -466,4 +466,10 @@
     <sys:String x:Key="S_SysLblNetAdapters">Сетевые адаптеры</sys:String>
     <sys:String x:Key="S_SysLblAudioDevices">Аудиоустройства</sys:String>
     <sys:String x:Key="S_SysLblCpuLoad">Загрузка CPU</sys:String>
+    <sys:String x:Key="S_SysSensorsReset">Сбросить Min/Max</sys:String>
+    <sys:String x:Key="S_SysColSensor">Датчик</sys:String>
+    <sys:String x:Key="S_SysColCurrent">Текущее</sys:String>
+    <sys:String x:Key="S_SysColMin">Мин. (сегодня)</sys:String>
+    <sys:String x:Key="S_SysColAvg">Среднее</sys:String>
+    <sys:String x:Key="S_SysColMax">Макс. (сегодня)</sys:String>
 </ResourceDictionary>

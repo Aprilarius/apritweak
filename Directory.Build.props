@@ -1,9 +1,9 @@
 <Project>
   <PropertyGroup>
-    <Version>6.2.2</Version>
-    <AssemblyVersion>6.2.2.0</AssemblyVersion>
-    <FileVersion>6.2.2.0</FileVersion>
-    <InformationalVersion>6.2.2</InformationalVersion>
+    <Version>6.3.0</Version>
+    <AssemblyVersion>6.3.0.0</AssemblyVersion>
+    <FileVersion>6.3.0.0</FileVersion>
+    <InformationalVersion>6.3.0</InformationalVersion>
     <StoreBuild Condition="'$(StoreBuild)' == ''">false</StoreBuild>
     <DefineConstants Condition="'$(StoreBuild)' == 'true'">$(DefineConstants);STORE_BUILD</DefineConstants>
   </PropertyGroup>

@@ -26,7 +26,7 @@ public sealed class GitHubUpdateCheckService : IUpdateCheckService, IDisposable
         _httpClient.MaxResponseContentBufferSize = 2 * 1024 * 1024;
         var assemblyVersion = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3)
             ?? typeof(GitHubUpdateCheckService).Assembly.GetName().Version?.ToString(3)
-            ?? "6.2.2";
+            ?? "6.3.0";
         _httpClient.DefaultRequestHeaders.UserAgent.Clear();
         _httpClient.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("ApriTweaker", assemblyVersion));
         _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));

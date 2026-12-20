@@ -10,7 +10,7 @@
   -->
   <Identity Name="ApriSoftware.ApriTweaker"
             Publisher="CN=ApriSoftware"
-            Version="6.2.2.0"
+            Version="6.3.0.0"
             ProcessorArchitecture="x64" />
 
   <Properties>
